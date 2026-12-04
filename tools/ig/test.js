@@ -524,6 +524,49 @@ test('token-info a refresh nevypisují token', async () => {
   assert.ok(!/POZOR/.test(stejny.text));
 });
 
+/* ---------- Vánoční kalamita (tools/ig/kalamita.js) ---------- */
+const KAL = require('./kalamita.js');
+const mkObec = (id, n, body) => ({ id, nazev: id, pocet_hracu: n, specialni_budovy: [], hraci: Array.from({ length: n }, (_, i) => ({ ig: id + i, cislo_obyvatele: i + 1, datum: '2026-12-08T08:00:00Z', odznaky: [] })), body_dny: body || {} });
+test('kalamita: uzávěrka a den komentáře (po 17:00 patří k dalšímu dni)', () => {
+  assert.strictEqual(KAL.denUzaverky('2026-12-09T10:00:00Z'), '2026-12-09');   // 11:00 Praha
+  assert.strictEqual(KAL.denUzaverky('2026-12-09T16:30:00Z'), '2026-12-10');   // 17:30 Praha
+  assert.strictEqual(KAL.uzaverka('2026-12-10'), '2026-12-10T16:00:00Z');
+});
+test('kalamita: úroveň opevnění podle bodů na obyvatele', () => {
+  assert.deepStrictEqual([0, 1.9, 2, 6, 12, 25, 50, 99].map(x => KAL.uroven(x)), [0, 0, 1, 2, 3, 4, 5, 5]);
+});
+test('kalamita: před první uzávěrkou nikdo nevypadá a mráz je 0', () => {
+  const w = { obce: [mkObec('a', 3), mkObec('b', 3)] };
+  const s = KAL.stavKalamity(w, '2026-12-08T10:00:00Z');
+  assert.strictEqual(s.zivych, 2); assert.strictEqual(s.mraz, 0); assert.strictEqual(s.obce.a.zamrznuti, 0);
+});
+test('kalamita: vánice smaže nejslabší, silná obec zamrzá méně', () => {
+  const w = { obce: [mkObec('a', 4, { '2026-12-09': 100 }), mkObec('b', 4, { '2026-12-09': 4 }), mkObec('c', 4, {}), mkObec('d', 4, { '2026-12-09': 40 }), mkObec('e', 4, { '2026-12-09': 20 }), mkObec('f', 4, { '2026-12-09': 30 }), mkObec('g', 4, { '2026-12-09': 60 }), mkObec('h', 4, { '2026-12-09': 80 }), mkObec('i', 4, { '2026-12-09': 50 }), mkObec('j', 4, { '2026-12-09': 70 })] };
+  const s = KAL.stavKalamity(w, '2026-12-10T17:00:00Z');
+  assert.strictEqual(s.mraz, 1); assert.strictEqual(s.zivych, 9);
+  assert.strictEqual(s.obce.c.zije, false); assert.strictEqual(s.obce.c.zamrznuti, 5);
+  assert.strictEqual(s.obce.a.zije, true); assert.strictEqual(s.obce.a.zamrznuti, 0);   // 25 b/obyv. = úroveň 4 > mráz 1
+  assert.strictEqual(s.obce.b.opevneni, 0); assert.strictEqual(s.obce.b.zamrznuti, 1);
+});
+test('kalamita: Bigfoot smaže nejvíc hlasovanou obec, jen když je slabě opevněná', () => {
+  const w = { obce: [mkObec('a', 4, { '2026-12-09': 100 }), mkObec('b', 4, {})], bigfoot: { '2026-12-11': { a: 5, b: 9 } } };
+  const BF = { plan: KAL.PLAN.filter(p => p.typ === 'bigfoot' && p.den === '2026-12-11') };
+  const s = KAL.stavKalamity(w, '2026-12-11T17:00:00Z', BF);
+  assert.strictEqual(s.obce.b.zije, false); assert.strictEqual(s.obce.b.duvod, 'bigfoot');
+  const w2 = { obce: [mkObec('a', 4, { '2026-12-09': 100 }), mkObec('b', 4, {})], bigfoot: { '2026-12-11': { a: 9, b: 5 } } };
+  const s2 = KAL.stavKalamity(w2, '2026-12-11T17:00:00Z', BF);
+  assert.strictEqual(s2.obce.a.zije, true); assert.strictEqual(s2.udalosti[s2.udalosti.length - 1].vypadla, false);
+});
+test('kalamita: finále nechá jednoho vítěze', () => {
+  const w = { obce: ['a', 'b', 'c', 'd'].map((id, i) => mkObec(id, 4, { '2026-12-09': (i + 1) * 30 })) };
+  const s = KAL.stavKalamity(w, '2026-12-18T17:00:00Z');
+  assert.strictEqual(s.zivych, 1); assert.strictEqual(s.vitez, 'd');
+});
+test('kalamita: je deterministická (stejný vstup = stejný výstup)', () => {
+  const w = { obce: [mkObec('a', 3, { '2026-12-09': 5 }), mkObec('b', 3, { '2026-12-09': 5 }), mkObec('c', 2, {})] };
+  assert.deepStrictEqual(KAL.stavKalamity(w, '2026-12-14T17:00:00Z'), KAL.stavKalamity(JSON.parse(JSON.stringify(w)), '2026-12-14T17:00:00Z'));
+});
+
 (async () => {
   let chyb = 0;
   for (const [jmeno, fn] of testy) {
