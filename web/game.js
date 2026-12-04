@@ -463,6 +463,8 @@ function initInstanced(){const hr=MODELS.b.r;[...HOUSE,ABAND,GARDEN,DRIVE,YARD,L
  YARD=V2?new T.InstancedMesh(TREEGEO[3],treeMat,MAXH):new T.InstancedMesh(MODELS.p.treeS.geo,MODELS.p.treeS.mat,MAXH);YARD.castShadow=true;YARD.frustumCulled=false;scene.add(YARD);
  LAMPS=new T.InstancedMesh(MODELS.p.lamp.geo,MODELS.p.lamp.mat,MAXH);LAMPS.castShadow=true;LAMPS.frustumCulled=false;scene.add(LAMPS);houseShadow=true}
 const born=new Map();
+const FORT_PRAHY=[5,15,40,100,250];
+function fortLevel(t){const q=QS.get("opev");if(q===null)return 0;if(q==="auto")return FORT_PRAHY.reduce((n,x)=>n+(t.players.length>=x?1:0),0);return Math.max(0,Math.min(5,parseInt(q,10)||0))}
 function abandonedN(t){return Math.max(0,CONFIG.REVIVE-t.players.length)}
 function placeHouses(now){{let tot=0;TOWNS.forEach(t=>{tot+=t.items.length});if(tot>MAXH){MAXH=Math.ceil(tot*1.4/4000)*4000;initInstanced()}}const cnt=[0,0,0,0];let gi=0,di=0,yi=0,li=0,ai=0;houseRef.forEach(a=>a.length=0);
  TOWNS.forEach(t=>{const ab=t.noAband?0:abandonedN(t);if(ab){const c=tc(t);const base=t.items.length;for(let k=0;k<ab;k++){const s=base+k<capN(t)?t.slots[base+k]:null;if(!s)break;const w=hashStr(t.n+k)%1000/1000;
@@ -503,6 +505,10 @@ function refreshTown(t){(t.specialObjs||[]).forEach(o=>{if(o.userData.lbl)o.user
   const circ=(x,z,r)=>{const b=lp.length/3;lp.push(x,.044,z);lc.push(1,1,1,1);lu.push(x/14,z/14);ring(x,z,V2?r*.78:r,1);for(let i=0;i<NS;i++)li.push(b,b+1+(i+1)%NS,b+1+i);if(V2){ring(x,z,r*1.08,0);for(let i=0;i<NS;i++){const j=(i+1)%NS;li.push(b+1+i,b+1+j,b+1+NS+j,b+1+i,b+1+NS+j,b+1+NS+i)}}};
   circ(t.lm.x,t.lm.z,t.lm.r+14);(t.usedB||[]).forEach(b=>{circ(b.cx,b.cz,b.lr)});(t.slots||[]).forEach(q=>{if(q.big)circ(q.x,q.z,q.big+4)});
   const lg=new T.BufferGeometry();lg.setAttribute("position",new T.Float32BufferAttribute(lp,3));if(V2){lg.setAttribute("color",new T.Float32BufferAttribute(lc,4));lg.setAttribute("uv",new T.Float32BufferAttribute(lu,2))}lg.setIndex(li);lg.computeVertexNormals();const lawn=new T.Mesh(lg,MAT.lawn);lawn.receiveShadow=true;lawn.renderOrder=V2?-2:0;lawn.userData.tmp=1;g.add(lawn)}
+ // opevnění po obvodu obce (plot→zeď→věž→hrad→pevnost); zatím jen s ?opev=N (pevná úroveň) nebo ?opev=auto (podle počtu obyvatel), ve hře zapne až kalamita
+ {const lvl=fortLevel(t);if(lvl&&window.OPEVNENI){const P=[],ring=(x,z,r)=>{for(let i=0;i<10;i++){const an=i/10*6.2832;P.push([x+Math.cos(an)*r,z+Math.sin(an)*r])}};
+  ring(t.lm.x,t.lm.z,t.lm.r+8);(t.slots||[]).slice(0,Math.min(t.items.length,t.slots.length)).forEach(q=>ring(q.x,q.z,q.big?q.big+3:6));
+  const f=OPEVNENI.build({THREE:T,points:P,center:[t.lm.x,t.lm.z],gates:(t.cutsOk||[]).map(c=>[c.x,c.z]),level:lvl,snow:+(QS.get("mraz")||0)>0?1:0});f.userData.tmp=1;g.add(f);t.fortGrp=f}}
  // zastavěné území (parcely načatých bloků + ulice): podle něj se ořezávají silnice, kácí les a sází parky
  {const ZH=new Hash(14);(t.usedB||[]).forEach(b=>b.lots.forEach(q=>ZH.add(q.x,q.z,1)));ZH.add(t.lm.x,t.lm.z,1);t.ZH=ZH}
  // ulice čtvrti: obvod každého načatého bloku (vodorovné nahoře, příčné o chlup níž), zaoblené rohy
