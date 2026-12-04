@@ -14,8 +14,22 @@ const PLAN = [
   { den: '2026-12-17', typ: 'kalamita', nazev: 'Apokalypsa', mraz: 5, nechat: 3 },
   { den: '2026-12-18', typ: 'finale', nazev: 'Finále', mraz: 5, nechat: 1 },
 ];
-const PRAHY = [2, 6, 12, 25, 50];      // body na obyvatele pro opevnění 1…5 (plot, zeď, věž, hrad, pevnost); ladí se podle skutečného počtu hráčů
-const BIGFOOT_PRAH = 2;                 // opevnění, od kterého se obec Bigfootovi ubrání
+// Opevnění se odemyká počtem obyvatel (hráčů) obce: 1 plot, 2 zeď, 3 věž, 4 hrad, 5 vánoční pevnost. Ladí se podle skutečného počtu hráčů.
+const PRAHY = [5, 15, 40, 100, 250];
+const OPEVNENI_OCHRANA = [0, 1, 2, 4, 6, 8];   // body ochrany za úroveň opevnění 0…5
+// Doplňky se odemykají komentáři (body obce) v tomto pořadí; cena = zaklad + naHlavu × obyvatel. Každý dává body ochrany.
+const DOPLNKY = [
+  { id: 'bundy', nazev: 'Bundy pro všechny', zaklad: 10, naHlavu: 1, ochrana: 2 },
+  { id: 'zatepleni', nazev: 'Zateplení domů', zaklad: 20, naHlavu: 2, ochrana: 3 },
+  { id: 'ohen', nazev: 'Oheň v každém domě', zaklad: 35, naHlavu: 3, ochrana: 3 },
+  { id: 'svarak', nazev: 'Společný svařák', zaklad: 50, naHlavu: 4, ochrana: 2 },
+  { id: 'svetla', nazev: 'Vánoční světýlka', zaklad: 70, naHlavu: 5, ochrana: 2 },
+  { id: 'freza', nazev: 'Sněhová fréza', zaklad: 100, naHlavu: 7, ochrana: 3 },
+  { id: 'kamna', nazev: 'Kamna na každé náměstí', zaklad: 140, naHlavu: 9, ochrana: 3 },
+  { id: 'duch', nazev: 'Vánoční duch obce', zaklad: 200, naHlavu: 12, ochrana: 2 },
+];
+const POTREBA = [0, 4, 8, 13, 19, 26];   // ochrana potřebná k odolání mrazu 1…5 (POTREBA[0] = bez mrazu)
+const BIGFOOT_PRAH = 2;                 // odolnost (úroveň mrazu, které obec odolá), od které se obec Bigfootovi ubrání
 const HODINA = 17;
 
 const PRAHA = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
@@ -34,7 +48,16 @@ function denUzaverky(datumIso) {
   if (prahaCas(den, HODINA) <= d) den = new Date(Date.parse(den + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10);
   return den;
 }
-const uroven = (skore, prahy = PRAHY) => prahy.reduce((n, p) => n + (skore >= p ? 1 : 0), 0);
+const uroven = (obyvatel, prahy = PRAHY) => prahy.reduce((n, p) => n + (obyvatel >= p ? 1 : 0), 0);
+// které doplňky obec má při daném počtu bodů a obyvatel (odemykají se popořadě)
+function doplnky(body, obyvatel) {
+  let zbyva = body; const mam = [];
+  for (const d of DOPLNKY) { const cena = d.zaklad + d.naHlavu * Math.max(1, obyvatel); if (zbyva < cena) break; zbyva -= cena; mam.push(d.id); }
+  return mam;
+}
+const ochrana = (obyvatel, body) => OPEVNENI_OCHRANA[uroven(obyvatel)] + doplnky(body, obyvatel).reduce((s, id) => s + DOPLNKY.find(d => d.id === id).ochrana, 0);
+// největší úroveň mrazu, které obec s touto ochranou odolá
+const odolnost = och => POTREBA.reduce((r, p, i) => (och >= p ? i : r), 0);
 
 /* stav hry k okamžiku `ted` (ISO): započítají se jen dny plánu, jejichž uzávěrka už nastala */
 function stavKalamity(world, ted, opts = {}) {
@@ -47,16 +70,16 @@ function stavKalamity(world, ted, opts = {}) {
   let vitez = null, mrazDnes = 0;
   const body = (o, doDne) => Object.entries(o.body_dny || {}).reduce((s, [d, n]) => s + (d <= doDne ? n : 0), 0);
   const hracuDo = (o, cas) => (o.hraci || []).filter(h => !h.datum || h.datum <= cas).length;
-  const skore = (o, den) => { const s = stav.get(o.id); const h = Math.max(1, hracuDo(o, uzaverka(den))); s.body = body(o, den); s.hracu = h; return s.body / h; };
+  const och = (o, den) => { const s = stav.get(o.id); s.body = body(o, den); s.hracu = Math.max(1, hracuDo(o, uzaverka(den))); s.ochrana = ochrana(s.hracu, s.body); return s.ochrana; };
   const profil = den => obce.filter(o => prvni(o) && prvni(o) <= uzaverka(den));
   for (const p of uzavrene) {
     mrazDnes = p.mraz;
     const zive = profil(p.den).filter(o => !stav.get(o.id).vypadla);
-    for (const o of zive) skore(o, p.den);
+    for (const o of zive) och(o, p.den);
     if (p.typ === 'bigfoot') {
       const hl = (world.bigfoot || {})[p.den] || {}, poradi = Object.entries(hl).filter(([id]) => zive.some(o => o.id === id)).sort((a, b) => b[1] - a[1] || (stav.get(a[0]).body - stav.get(b[0]).body) || a[0].localeCompare(b[0]));
       if (poradi.length && zive.length > 1) {
-        const [id, n] = poradi[0], o = obce.find(x => x.id === id), lvl = uroven(skore(o, p.den), prahy);
+        const [id, n] = poradi[0], o = obce.find(x => x.id === id), lvl = odolnost(och(o, p.den));
         if (lvl < bfPrah) { stav.get(id).vypadla = p.den; stav.get(id).duvod = 'bigfoot'; udalosti.push({ den: p.den, typ: 'bigfoot', obec: id, hlasu: n, vypadla: true }); }
         else udalosti.push({ den: p.den, typ: 'bigfoot', obec: id, hlasu: n, vypadla: false });
       } else udalosti.push({ den: p.den, typ: 'bigfoot', obec: null, hlasu: 0, vypadla: false });
@@ -65,7 +88,7 @@ function stavKalamity(world, ted, opts = {}) {
     const cil = p.nechat != null ? p.nechat : p.pozustane != null ? Math.max(1, Math.min(zive.length - 1, Math.floor(zive.length * p.pozustane))) : null;
     if (cil == null || zive.length <= cil) continue;
     // nejslabší (nejnižší body na obyvatele, pak méně hráčů, pak id) vypadnou
-    const slabi = [...zive].sort((a, b) => skore(a, p.den) - skore(b, p.den) || stav.get(a.id).hracu - stav.get(b.id).hracu || a.id.localeCompare(b.id)).slice(0, zive.length - cil);
+    const slabi = [...zive].sort((a, b) => stav.get(a.id).ochrana - stav.get(b.id).ochrana || stav.get(a.id).body - stav.get(b.id).body || stav.get(a.id).hracu - stav.get(b.id).hracu || a.id.localeCompare(b.id)).slice(0, zive.length - cil);
     for (const o of slabi) { stav.get(o.id).vypadla = p.den; stav.get(o.id).duvod = p.typ; }
     udalosti.push({ den: p.den, typ: p.typ, nazev: p.nazev, vypadly: slabi.map(o => o.id) });
   }
@@ -73,8 +96,8 @@ function stavKalamity(world, ted, opts = {}) {
   const vysledek = {};
   for (const o of obce) {
     const s = stav.get(o.id), den = posledniDen || plan[0].den;
-    const na = skore(o, den), lvl = uroven(na, prahy);
-    vysledek[o.id] = { body: s.body, hracu: s.hracu, na_hlavu: Math.round(na * 100) / 100, opevneni: lvl, zamrznuti: s.vypadla ? 5 : Math.max(0, Math.min(5, mrazDnes - lvl)), zije: !s.vypadla, ...(s.vypadla ? { vypadla: s.vypadla, duvod: s.duvod } : {}) };
+    const ochr = och(o, den), odol = odolnost(ochr);
+    vysledek[o.id] = { body: s.body, hracu: s.hracu, opevneni: uroven(s.hracu), doplnky: doplnky(s.body, s.hracu), ochrana: ochr, odolnost: odol, zamrznuti: s.vypadla ? 5 : Math.max(0, Math.min(5, mrazDnes - odol)), zije: !s.vypadla, ...(s.vypadla ? { vypadla: s.vypadla, duvod: s.duvod } : {}) };
   }
   const zijiciIds = Object.keys(vysledek).filter(id => vysledek[id].zije);
   const konec = plan[plan.length - 1];
@@ -82,4 +105,4 @@ function stavKalamity(world, ted, opts = {}) {
   const dnes = plan.find(p => uzaverka(p.den) > ted) || null;     // nejbližší nezavřený den = co se právě připravuje
   return { dnes: dnes ? { den: dnes.den, typ: dnes.typ, nazev: dnes.nazev, mraz: dnes.mraz } : null, mraz: mrazDnes, posledni_den: posledniDen, obce: vysledek, udalosti, zivych: zijiciIds.length, vitez };
 }
-module.exports = { PLAN, PRAHY, BIGFOOT_PRAH, uzaverka, denUzaverky, uroven, stavKalamity };
+module.exports = { PLAN, PRAHY, OPEVNENI_OCHRANA, DOPLNKY, POTREBA, BIGFOOT_PRAH, uzaverka, denUzaverky, uroven, doplnky, ochrana, odolnost, stavKalamity };

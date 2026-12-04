@@ -532,8 +532,13 @@ test('kalamita: uzávěrka a den komentáře (po 17:00 patří k dalšímu dni)'
   assert.strictEqual(KAL.denUzaverky('2026-12-09T16:30:00Z'), '2026-12-10');   // 17:30 Praha
   assert.strictEqual(KAL.uzaverka('2026-12-10'), '2026-12-10T16:00:00Z');
 });
-test('kalamita: úroveň opevnění podle bodů na obyvatele', () => {
-  assert.deepStrictEqual([0, 1.9, 2, 6, 12, 25, 50, 99].map(x => KAL.uroven(x)), [0, 0, 1, 2, 3, 4, 5, 5]);
+test('kalamita: opevnění podle obyvatel, doplňky podle bodů, ochrana a odolnost', () => {
+  assert.deepStrictEqual([0, 4, 5, 15, 40, 100, 250, 999].map(x => KAL.uroven(x)), [0, 0, 1, 2, 3, 4, 5, 5]);
+  assert.deepStrictEqual(KAL.doplnky(0, 10), []);
+  assert.deepStrictEqual(KAL.doplnky(20, 10), ['bundy']);                    // bundy stojí 10 + 1×10
+  assert.deepStrictEqual(KAL.doplnky(20 + 40, 10), ['bundy', 'zatepleni']);  // zateplení 20 + 2×10
+  assert.strictEqual(KAL.ochrana(5, 20), 1 + 2);
+  assert.deepStrictEqual([0, 3, 4, 8, 12, 13, 26, 40].map(KAL.odolnost), [0, 0, 1, 2, 2, 3, 5, 5]);
 });
 test('kalamita: před první uzávěrkou nikdo nevypadá a mráz je 0', () => {
   const w = { obce: [mkObec('a', 3), mkObec('b', 3)] };
