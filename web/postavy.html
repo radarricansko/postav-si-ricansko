@@ -1,0 +1,23 @@
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Postavy vánočního Říčanska</title>
+<style>html,body{margin:0;height:100%;background:#cfe3ef;font:14px Inter,system-ui,sans-serif;overflow:hidden}canvas{display:block}
+#bar{position:fixed;left:0;right:0;top:0;display:flex;gap:6px;flex-wrap:wrap;padding:10px;z-index:2}
+#bar button{border:0;border-radius:999px;padding:8px 13px;font:600 13px Inter,system-ui;background:#fff;color:#12301f;box-shadow:0 2px 8px #0003;cursor:pointer}#bar button.on{background:#c8312f;color:#fff}
+#info{position:fixed;left:12px;right:12px;bottom:12px;background:#fffaf0e6;border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px #0003;max-width:520px}#info b{font-size:17px}#info small{display:block;color:#5b6a5f;margin-top:2px}</style></head>
+<body><div id="bar"></div><div id="info"></div>
+<script src="vendor/three.min.js"></script><script src="vendor/OrbitControls.js"></script><script src="postavy.js"></script>
+<script>
+const T=THREE,Q=new URLSearchParams(location.search),SHEET=Q.get("sheet");
+const R=new T.WebGLRenderer({antialias:true});R.setSize(innerWidth,innerHeight);R.setPixelRatio(Math.min(2,devicePixelRatio));R.shadowMap.enabled=true;document.body.appendChild(R.domElement);
+const S=new T.Scene();S.background=new T.Color("#cfe3ef");S.fog=new T.Fog("#cfe3ef",20,60);
+S.add(new T.HemisphereLight("#e6f2ff","#8aa07a",.85));const sun=new T.DirectionalLight("#fff0d6",.9);sun.position.set(6,10,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-14,right:14,top:12,bottom:-8});S.add(sun);
+const gr=new T.Mesh(new T.CircleGeometry(60,40).rotateX(-Math.PI/2),new T.MeshLambertMaterial({color:"#f1f7fb"}));gr.receiveShadow=true;S.add(gr);
+const cam=new T.PerspectiveCamera(35,innerWidth/innerHeight,.1,200);const ctr=new T.OrbitControls(cam,R.domElement);ctr.target.set(0,1.6,0);ctr.enableDamping=true;
+const items=[];let cur=null;
+function show(id){document.querySelectorAll("#bar button").forEach(b=>b.classList.toggle("on",b.dataset.id===id));items.forEach(o=>S.remove(o.g));items.length=0;
+ const d=POSTAVY.LIST.find(x=>x.id===id);const g=POSTAVY.build(id);S.add(g);items.push({g});document.getElementById("info").innerHTML=`<b>${d.jmeno}</b><small>${d.popis}</small><small>Navrhovaný den: ${d.den}</small>`;cam.position.set(4.2,3.3,6.2);ctr.target.set(0,1.6,0);}
+POSTAVY.LIST.forEach(d=>{const b=document.createElement("button");b.textContent=d.jmeno;b.dataset.id=d.id;b.onclick=()=>show(d.id);document.getElementById("bar").appendChild(b)});
+if(SHEET){document.getElementById("bar").style.display=document.getElementById("info").style.display="none";POSTAVY.LIST.forEach((d,i)=>{const g=POSTAVY.build(d.id);g.position.x=(i-3)*3.6;g.rotation.y=-.35;S.add(g);items.push({g})});cam.position.set(0,3.4,17);ctr.target.set(0,1.6,0);}
+else show(Q.get("id")||"bigfoot");
+function loop(now){requestAnimationFrame(loop);items.forEach(o=>{o.g.userData.upd&&o.g.userData.upd(now)});ctr.update();R.render(S,cam)}requestAnimationFrame(loop);
+onresize=()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};window.__ok=1;
+</script></body></html>
