@@ -47,7 +47,8 @@ const PAL=V2?{sky:["#5fa4e2","#a8cff0","#dfeaf0","#c6dcd8"],fog:"#c6dcd8",fogK:[
   field:["#c8b46a","#b7c36a","#9dbd59","#d0b878","#a7b75d","#c3a75a","#8db15a","#bfc77c"],
   road:"#6f7480",lane:"#7d828c",d1:"#666b76",cap:"#6f7480",shore:"#7fb05a",lawnPad:"#93c063",lawn:"#8fbd5f",garden:"#9ccb6a",drive:"#b9bcc4",plaza:"#d8ccb4",plazaRim:"#b2a284",
   trees:["#2f6a3a","#3d7d3f","#4f8f3c","#6aa046"],roofs:["#c45c3e","#9c3f2c","#4e5260","#8a6646"],sat:1.14,con:1.07,vig:.72};
-const ROOFS=PAL.roofs,ROOF_W=[.42,.26,.18,.14];
+const ROOFS0=PAL.roofs,ROOF_W=[.42,.26,.18,.14];/* střechy: 4 barvy × 3 stupně sněhu (0 bez, 1 zaprášené, 2 zasněžené) */
+const ROOFS=[...ROOFS0,...ROOFS0.map(c=>new T.Color(c).lerp(new T.Color('#e4ecf2'),.55).getStyle()),...ROOFS0.map(()=>'#eef3f7')];
 const CLS={M:{w:4.8,y:.078},L:{w:V2?1.2:1.5,y:.063},P:{w:2.7,y:.070},S:{w:2.3,y:.068},T:{w:V2?1.6:1.9,y:.066},Z:{w:1.6,y:.05},G:{w:1.9,y:.061}};
 let S=0.05,Starget=0.05;
 
@@ -61,8 +62,8 @@ const TOUCH=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches)&&!QS.g
 R.setPixelRatio(Math.min(devicePixelRatio,TOUCH?1.5:2));R.setSize(innerWidth,innerHeight);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 R.setClearColor(0x000000,0);R.autoClear=true;
 const scene=new T.Scene();
-const FOGC=new T.Color(PAL.fog);scene.fog=new T.Fog(FOGC,600,2600);
-{const c=document.createElement("canvas");c.width=4;c.height=256;const g=c.getContext("2d");const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,PAL.sky[0]);gr.addColorStop(.55,PAL.sky[1]);gr.addColorStop(.8,PAL.sky[2]);gr.addColorStop(1,PAL.sky[3]);g.fillStyle=gr;g.fillRect(0,0,4,256);scene.background=new T.CanvasTexture(c)}
+let SKYTEX,SKYC;const FOGC=new T.Color(PAL.fog);scene.fog=new T.Fog(FOGC,600,2600);
+{const c=document.createElement("canvas");c.width=4;c.height=256;const g=c.getContext("2d");const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,PAL.sky[0]);gr.addColorStop(.55,PAL.sky[1]);gr.addColorStop(.8,PAL.sky[2]);gr.addColorStop(1,PAL.sky[3]);g.fillStyle=gr;g.fillRect(0,0,4,256);SKYC=c;scene.background=SKYTEX=new T.CanvasTexture(c)}
 const cam=new T.PerspectiveCamera(34,innerWidth/innerHeight,2,24000);
 const ctr=new T.OrbitControls(cam,canvas);ctr.enableDamping=true;ctr.dampingFactor=.08;ctr.maxPolarAngle=1.32;ctr.minDistance=14;ctr.maxDistance=2600;ctr.screenSpacePanning=false;ctr.zoomSpeed=1.2;ctr.touches={ONE:T.TOUCH.PAN,TWO:T.TOUCH.DOLLY_ROTATE};ctr.mouseButtons={LEFT:T.MOUSE.PAN,MIDDLE:T.MOUSE.DOLLY,RIGHT:T.MOUSE.ROTATE};
 /* klávesnice: WSAD / šipky = posun, Q/E = otočení, R/F nebo +/− = přiblížení, Shift = rychleji */
@@ -320,6 +321,16 @@ function growPoly(p,d){const n=p.length;let ar=0;for(let i=0;i<n;i++){const a=p[
  for(let i=0;i<n;i++){const a=p[(i+n-1)%n],b=p[i],c=p[(i+1)%n];const e1x=b[0]-a[0],e1y=b[1]-a[1],e2x=c[0]-b[0],e2y=c[1]-b[1],l1=Math.hypot(e1x,e1y),l2=Math.hypot(e2x,e2y);
   let n1x=l1>1e-6?e1y/l1*s:0,n1y=l1>1e-6?-e1x/l1*s:0,n2x=l2>1e-6?e2y/l2*s:0,n2y=l2>1e-6?-e2x/l2*s:0;if(l1<=1e-6){n1x=n2x;n1y=n2y}if(l2<=1e-6){n2x=n1x;n2y=n1y}
   let mx=n1x+n2x,my=n1y+n2y;const ml=Math.hypot(mx,my);if(ml<1e-6){mx=n1x;my=n1y}else{mx/=ml;my/=ml}const k=Math.min(1.8,1/Math.max(.4,mx*n1x+my*n1y));out.push([b[0]+mx*d*k,b[1]+my*d*k])}return out}
+/* krajina za hranicí dat (±16 km): plochy polí, luk a lesů ze šumu, aby za Říčanskem nebyla holá zelená plocha; jen barevné plochy bez jednotlivých stromů */
+function extraLand(){const r=rng(917),X={A:[],M:[],F:[],T:[]};const IN=[-15300,-11100,15300,11000],LIM=48000;
+ const h2=(i,j)=>{let h=Math.imul(i*374761393+j*668265263,1274126177);h=(h^h>>>13)>>>0;return(h%10007)/10007};
+ const vn=(x,y,sc)=>{const gx=x/sc,gy=y/sc,i=Math.floor(gx),j=Math.floor(gy),fx=gx-i,fy=gy-j,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);const a=h2(i,j),b=h2(i+1,j),c=h2(i,j+1),d=h2(i+1,j+1);return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy};
+ const blob=(cx,cy,rad)=>{const n=10+(r()*5|0),a=[],ph=r()*6.28;for(let k=0;k<n;k++){const an=ph+k/n*6.283,q=rad*(.6+r()*.55);a.push(Math.round(cx+Math.cos(an)*q*(1+.35*Math.sin(ph))),Math.round(cy+Math.sin(an)*q))}return a};
+ /* vzdálenost od okraje dat; tři pásma: jemné plochy a stromy hned za hranicí, pak středně velké, daleko velké */
+ for(const [cell,d0,d1,trees] of [[420,0,5000,1],[900,5000,18000,0],[2200,18000,60000,0]]){for(let x=-LIM;x<LIM;x+=cell)for(let y=-LIM;y<LIM;y+=cell){const cx=x+r()*cell,cy=y+r()*cell;if(cx>IN[0]&&cx<IN[2]&&cy>IN[1]&&cy<IN[3])continue;const d=Math.max(Math.abs(cx)-IN[2],Math.abs(cy)-IN[3]);if(d<d0||d>=d1)continue;
+  const n=vn(cx,cy,5200)*.6+vn(cx,cy,1500)*.4,rad=cell*(.62+r()*.3);const k=n<.4?"F":n<.66?"A":"M";if(k==="F"&&trees)X.T.push(blob(cx,cy,rad));else X[k].push(blob(cx,cy,rad));if(k==="F"&&r()<.3)X.A.push(blob(cx+cell*.5,cy+cell*.3,rad*.7))}}
+ return X}
+const EXTRA=extraLand();EXTRA.T.forEach(a=>LAND.F.push(a));   // les hned za hranicí dat dostane i stromy (jako skutečný les)
 let landMesh,waterMesh,shoreMesh,landSrc=null,waterSrc=null,shoreSrc=null;
 function buildLandSource(){const r=rng(5);
  // každá plocha má vlastní výšku (pole < ostatní < louky < les), aby se překrývající plochy neprolínaly
@@ -327,8 +338,8 @@ function buildLandSource(){const r=rng(5);
  const mk=(arr,kind,out)=>arr.forEach((a,pi)=>{const p=kind==="S"?growPoly(polyFromFlat(a),SHORE):polyFromFlat(a);if(p.length<3)return;const yy=LY[kind]+(pi%7)*.0009;let tri;try{tri=T.ShapeUtils.triangulateShape(p.map(q=>new T.Vector2(q[0],q[1])),[])}catch(e){return}if(!tri.length)return;
   const base=out.m.length/2;let col;if(kind==="A")col=new T.Color(FIELD[Math.floor(r()*FIELD.length)]);else if(kind==="M")col=new T.Color(r()<.5?PAL.meadow[0]:PAL.meadow[1]);else if(kind==="O")col=new T.Color(PAL.orchard);else if(kind==="F")col=new T.Color(PAL.forest);else col=new T.Color("#4f9ccc");
   const an=r()*Math.PI,ca=Math.cos(an),sa=Math.sin(an);const sc=V2?(kind==="A"?34:kind==="F"?140:kind==="W"?260:90):kind==="A"?26:60;
-  p.forEach(q=>{out.m.push(q[0],q[1]);out.y.push(yy);out.c.push(col.r,col.g,col.b);if(V2&&kind==="F")out.u.push(.5,.043);else out.u.push((q[0]*ca+q[1]*sa)/sc,(-q[0]*sa+q[1]*ca)/sc)});tri.forEach(t3=>{const a=p[t3[0]],b=p[t3[1]],c=p[t3[2]];const cr=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);if(cr>0)out.i.push(base+t3[0],base+t3[1],base+t3[2]);else out.i.push(base+t3[0],base+t3[2],base+t3[1])})});
- landSrc={m:[],y:[],c:[],u:[],i:[]};mk(LAND.A,"A",landSrc);mk(LAND.O,"O",landSrc);mk(LAND.M,"M",landSrc);mk(LAND.F,"F",landSrc);// pořadí = pořadí kreslení: pole dole, les navrchu (plochy nezapisují hloubku, viz landMesh)
+  p.forEach(q=>{out.m.push(q[0],q[1]);out.y.push(yy);out.c.push(col.r,col.g,col.b);(out.k=out.k||[]).push(kind);if(V2&&kind==="F")out.u.push(.5,.043);else out.u.push((q[0]*ca+q[1]*sa)/sc,(-q[0]*sa+q[1]*ca)/sc)});tri.forEach(t3=>{const a=p[t3[0]],b=p[t3[1]],c=p[t3[2]];const cr=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);if(cr>0)out.i.push(base+t3[0],base+t3[1],base+t3[2]);else out.i.push(base+t3[0],base+t3[2],base+t3[1])})});
+ landSrc={m:[],y:[],c:[],u:[],i:[]};{mk(EXTRA.A,"A",landSrc);mk(EXTRA.M,"M",landSrc);mk(EXTRA.F,"F",landSrc)}mk(LAND.A,"A",landSrc);mk(LAND.O,"O",landSrc);mk(LAND.M,"M",landSrc);mk(LAND.F,"F",landSrc);// pořadí = pořadí kreslení: pole dole, les navrchu (plochy nezapisují hloubku, viz landMesh)
  waterSrc={m:[],y:[],c:[],u:[],i:[]};mk(LAND.W,"W",waterSrc);shoreSrc={m:[],y:[],c:[],u:[],i:[]};if(V2)mk(LAND.W,"S",shoreSrc);
  const g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(new Float32Array(landSrc.m.length/2*3),3));g.setAttribute("color",new T.Float32BufferAttribute(landSrc.c,3));g.setAttribute("uv",new T.Float32BufferAttribute(landSrc.u,2));
  const N=new Float32Array(landSrc.m.length/2*3);for(let i=1;i<N.length;i+=3)N[i]=1;g.setAttribute("normal",new T.BufferAttribute(N,3));g.setIndex(landSrc.i);
@@ -453,7 +464,7 @@ function buildRoads(){roadGroup.children.forEach(c=>c.geometry.dispose());roadGr
  const cm=new T.Mesh(geoFrom(caps.P,caps.U,caps.I),MAT.cap);cm.receiveShadow=true;roadGroup.add(cm)}
 
 /* ---------- domy, zahrady, lampy ---------- */
-let MAXH=+QS.get("maxh")||4000;let HOUSE=[],ABAND=null,GARDEN,DRIVE,YARD,LAMPS;const houseRef=[[],[],[],[]];
+let MAXH=+QS.get("maxh")||4000;let HOUSE=[],ABAND=null,GARDEN,DRIVE,YARD,LAMPS;const houseRef=Array.from({length:12},()=>[]);
 function initInstanced(){const hr=MODELS.b.r;[...HOUSE,ABAND,GARDEN,DRIVE,YARD,LAMPS].forEach(m=>{if(m){scene.remove(m);m.dispose&&m.dispose()}});
  HOUSE=ROOFS.map(c=>{const m=new T.InstancedMesh(hr.geo,MODELS.roofMat(hr,c),MAXH);m.castShadow=m.receiveShadow=true;m.count=0;m.frustumCulled=false;scene.add(m);return m});
  {const img=hr.map.image;const c=document.createElement("canvas");c.width=img.width;c.height=img.height;const g=c.getContext("2d");g.filter="grayscale(1) brightness(.5) contrast(1.15) sepia(.18)";g.drawImage(img,0,0);const tx=new T.CanvasTexture(c);tx.flipY=false;
@@ -466,20 +477,59 @@ const born=new Map();
 const FORT_PRAHY=[5,15,40,100,250];
 function fortLevel(t){const q=QS.get("opev");if(q===null)return 0;if(q==="auto")return FORT_PRAHY.reduce((n,x)=>n+(t.players.length>=x?1:0),0);return Math.max(0,Math.min(5,parseInt(q,10)||0))}
 function abandonedN(t){return Math.max(0,CONFIG.REVIVE-t.players.length)}
-function placeHouses(now){{let tot=0;TOWNS.forEach(t=>{tot+=t.items.length});if(tot>MAXH){MAXH=Math.ceil(tot*1.4/4000)*4000;initInstanced()}}const cnt=[0,0,0,0];let gi=0,di=0,yi=0,li=0,ai=0;houseRef.forEach(a=>a.length=0);
+function placeHouses(now){{let tot=0;TOWNS.forEach(t=>{tot+=t.items.length});if(tot>MAXH){MAXH=Math.ceil(tot*1.4/4000)*4000;initInstanced()}}const cnt=new Array(12).fill(0);let gi=0,di=0,yi=0,li=0,ai=0;houseRef.forEach(a=>a.length=0);
  TOWNS.forEach(t=>{const ab=t.noAband?0:abandonedN(t);if(ab){const c=tc(t);const base=t.items.length;for(let k=0;k<ab;k++){const s=base+k<capN(t)?t.slots[base+k]:null;if(!s)break;const w=hashStr(t.n+k)%1000/1000;
    Q.setFromEuler(new T.Euler((w-.5)*.24,s.ry-Math.PI/2+(w-.5)*.3,(w-.3)*.2));V.set(c.x+s.x,-.55-w*.3,c.z+s.z);SC.set(HOUSE_S*.96,HOUSE_S*(.72+w*.12),HOUSE_S*.96);M4.compose(V,Q,SC);ABAND.setMatrixAt(ai++,M4)}}});
  if(ABAND){ABAND.count=ai;ABAND.instanceMatrix.needsUpdate=true}
  TOWNS.forEach(t=>{if(!t.items.length)return;const c=tc(t);t.items.forEach((it,idx)=>{const s=idx<capN(t)?t.slots[idx]:null;if(!s)return;
-   if(it.k==="s"){return}if(gi>=MAXH||cnt[s.roof]>=MAXH)return;
+   if(it.k==="s"){return}const ri=s.roof+4*roofStage(t);if(gi>=MAXH||cnt[ri]>=MAXH)return;
    let k=1;const key=t.n+"#"+idx;if(born.has(key)){const a=(now-born.get(key))/650;if(a<0)k=0.001;else if(a<1)k=a<.7?a/.7*1.12:1.12-(a-.7)/.3*.12;else born.delete(key)}
    const hv=s.hv||(s.hv=hashStr(key)+1),j1=V2?(hv&255)/255:.5,j2=V2?(hv>>8&255)/255:.5,j3=V2?(hv>>16&255)/255:.5;
-   Q.setFromAxisAngle(UP,s.ry-Math.PI/2+(j1-.5)*.14);V.set(c.x+s.x+(j2-.5)*.5,0,c.z+s.z+(j3-.5)*.5);SC.set(HOUSE_S*k*(V2?.93+j2*.16:1),HOUSE_S*k*(V2?.9+j1*.24:1),HOUSE_S*k*(V2?.93+j3*.16:1));M4.compose(V,Q,SC);houseRef[s.roof][cnt[s.roof]]={t,idx};HOUSE[s.roof].setMatrixAt(cnt[s.roof]++,M4);
-   Q.setFromAxisAngle(UP,s.ry);SC.set(1,1,1);V.set(c.x+s.x,.02,c.z+s.z);M4.compose(V,Q,SC);GARDEN.setMatrixAt(gi++,M4);
+   Q.setFromAxisAngle(UP,s.ry-Math.PI/2+(j1-.5)*.14);V.set(c.x+s.x+(j2-.5)*.5,0,c.z+s.z+(j3-.5)*.5);SC.set(HOUSE_S*k*(V2?.93+j2*.16:1),HOUSE_S*k*(V2?.9+j1*.24:1),HOUSE_S*k*(V2?.93+j3*.16:1));M4.compose(V,Q,SC);houseRef[ri][cnt[ri]]={t,idx};HOUSE[ri].setMatrixAt(cnt[ri]++,M4);
+   Q.setFromAxisAngle(UP,s.ry);SC.set(1,1,1);V.set(c.x+s.x,.02,c.z+s.z);M4.compose(V,Q,SC);if(!(t.frostLvl>=3))GARDEN.setMatrixAt(gi++,M4);
    const dx=s.sx-s.x,dz=s.sz-s.z,Ld=Math.hypot(dx,dz);const len=Math.max(.3,Ld-1.9);V.set(c.x+s.x+dx/Ld*(1.9+len/2),.03,c.z+s.z+dz/Ld*(1.9+len/2));SC.set(1.25,1,len);M4.compose(V,Q,SC);DRIVE.setMatrixAt(di++,M4);
    if(s.tree){const side=s.tr<.5?1:-1;const fx=dx/Ld,fz=dz/Ld;V.set(c.x+s.x-fx*2.3+fz*2.2*side,0,c.z+s.z-fz*2.3-fx*2.2*side);const h=V2?.95+s.tr*.5:3.6+s.tr*1.6;SC.set(h*k,h*k,h*k);M4.compose(V,Q,SC);YARD.setMatrixAt(yi++,M4)}
    if(s.lamp){const fx=dx/Ld,fz=dz/Ld;V.set(c.x+s.sx+fz*2.9-fx*.35,0,c.z+s.sz-fx*2.9-fz*.35);Q.setFromAxisAngle(UP,Math.atan2(fx,fz)+Math.PI/2);SC.set(4.2,4.2,4.2);M4.compose(V,Q,SC);LAMPS.setMatrixAt(li++,M4)}})});
  HOUSE.forEach((h,i)=>{h.count=cnt[i];h.instanceMatrix.needsUpdate=true});[[GARDEN,gi],[DRIVE,di],[YARD,yi],[LAMPS,li]].forEach(([m,n])=>{m.count=n;m.instanceMatrix.needsUpdate=true})}
+
+
+/* ---------- MRÁZ: úrovně 0–5 (zelená → jinovatka → sníh → led → zasypáno) ----------
+   FR.g = mráz dne (krajina, voda, obloha, sněžení); FR.tw[obec] = úroveň konkrétní obce (trávník, střechy, sníh na opevnění).
+   Chráněná obec má úroveň nižší než okolí, takže zůstane zelenější. ?mraz=N nastaví vše, GAME.setFrost(g,{obec:úroveň}) za běhu. */
+const FR={g:0,tw:{}};
+const FRL=[{m:0,snow:"#ffffff"},{m:.18,snow:"#f0f6fa"},{m:.46,snow:"#f1f7fb"},{m:.74,snow:"#eef5fa"},{m:.9,snow:"#e3f0f8"},{m:1,snow:"#d9eaf6"}];
+const FRKIND={A:1,M:1,O:1,F:.62,W:0,S:0};              // kolik sněhu lehne na jaký druh plochy (les míň)
+const roofStage=t=>{const l=t.frostLvl||0;return l>=3?2:l>=2?1:0};
+const lawnMatsF={};function lawnMatL(t){const l=t.frostLvl||0;if(!l)return MAT.lawn;return lawnMatsF[l]||(lawnMatsF[l]=(()=>{const m=MAT.lawn.clone();if(l>=3)m.map=null;m.color=new T.Color(PAL.lawn).lerp(new T.Color(FRL[l].snow),Math.min(1,FRL[l].m*1.05));m.needsUpdate=true;return m})())}
+const mixC=(a,b,k)=>new T.Color(a).lerp(new T.Color(b),k);
+function drawSky(m){if(!SKYC)return;const g=SKYC.getContext("2d"),gr=g.createLinearGradient(0,0,0,256),cold=["#9fb6c9","#cbd9e3","#e3ebf0","#dfe8ee"];[0,.55,.8,1].forEach((s,i)=>gr.addColorStop(s,mixC(PAL.sky[i],cold[i],m*.8).getStyle()));g.fillStyle=gr;g.fillRect(0,0,4,256);SKYTEX.needsUpdate=true}
+function applyFrost(){
+ const L=FRL[Math.max(0,Math.min(5,FR.g|0))],m=L.m,sn=new T.Color(L.snow);
+ // krajina: barvy plošek
+ if(landMesh&&landSrc&&landSrc.k){const ca=landMesh.geometry.attributes.color,arr=ca.array,c0=landSrc.c,k=landSrc.k,tmp=new T.Color();for(let i=0;i<k.length;i++){const f=m*(FRKIND[k[i]]==null?1:FRKIND[k[i]]);tmp.setRGB(c0[i*3],c0[i*3+1],c0[i*3+2]).lerp(sn,f);arr[i*3]=tmp.r;arr[i*3+1]=tmp.g;arr[i*3+2]=tmp.b}ca.needsUpdate=true}
+ ground.material.color.copy(mixC(PAL.ground,L.snow,m));{const nm=m>.3?null:groundTex;if(ground.material.map!==nm){ground.material.map=nm;ground.material.needsUpdate=true}}if(groundPatch)groundPatch.material.opacity=1-m*.7;
+ if(waterMesh)waterMesh.material.color.copy(mixC(PAL.water,"#cfe3ee",Math.min(1,m*1.15)));if(shoreMesh)shoreMesh.material.color.copy(mixC(PAL.shore,L.snow,m));
+ MAT.garden.color.copy(mixC(PAL.garden,L.snow,m*.8));MAT.drive.color.copy(mixC(PAL.drive,L.snow,m*.4));
+ // stromy: ztmavit (násobí) a přisvětlit emisí, aby zbělely jen z části
+ treeMat.color.setScalar(1-m*.34);treeMat.emissive.copy(sn).multiplyScalar(m*.30);treeMatLo.color.setScalar(1-m*.34);treeMatLo.emissive.copy(sn).multiplyScalar(m*.30);treeMat.needsUpdate=treeMatLo.needsUpdate=true;
+ // obloha, mlha a světlo
+ const fc=mixC(PAL.fog,"#e9f1f6",m*.9);FOGC.copy(fc);scene.fog.color.copy(fc);drawSky(m);
+ hemi.color.copy(mixC(PAL.hemi[0],"#dfeaff",m));hemi.groundColor.copy(mixC(PAL.hemi[1],"#8d98a4",m));hemi.intensity=PAL.hemi[2]*(1-m*.12);
+ // obce: úroveň každé z nich
+ let ch=[];TOWNS.forEach(t=>{const lv=FR.tw[t.n]!=null?FR.tw[t.n]:FR.g;const nl=Math.max(0,Math.min(5,lv|0));if(nl!==(t.frostLvl||0)){t.frostLvl=nl;ch.push(t)}else t.frostLvl=nl});
+ if(ch.length&&window.__ready){ch.forEach(t=>{try{refreshTown(t)}catch(e){}});placeHouses(performance.now())}
+ snowSetup()}
+/* sněžení: body kolem cíle kamery, padají ve vertex shaderu */
+let SNOW=null;const SNOWN=[0,1400,3200,5600,8200,11000];
+function snowSetup(){const n=Math.round((SNOWN[FR.g|0]||0)*(TOUCH?.55:1));if(SNOW){scene.remove(SNOW);SNOW.geometry.dispose();SNOW=null}if(!n)return;
+ const g=new T.BufferGeometry(),r=rng(31),a=new Float32Array(n*3);for(let i=0;i<n*3;i++)a[i]=r();g.setAttribute("position",new T.BufferAttribute(a,3));
+ const mt=new T.ShaderMaterial({transparent:true,depthWrite:false,fog:false,uniforms:{t:{value:0},c:{value:new T.Vector3()},b:{value:200},px:{value:Math.min(devicePixelRatio,2)}},
+  vertexShader:"uniform float t,b,px;uniform vec3 c;varying float a;void main(){vec3 q=position;float sp=.5+q.z*.6;vec3 p=vec3(q.x,fract(q.y-t*sp*.06),q.z);vec3 w=c+vec3((p.x-.5)*2.*b+sin(t*.35+q.z*20.)*b*.04,p.y*b*1.1,(q.z*7.31-floor(q.z*7.31)-.5)*2.*b);vec4 mv=viewMatrix*vec4(w,1.);gl_Position=projectionMatrix*mv;gl_PointSize=(1.8+q.z*2.4)*px;a=.55+q.x*.4;}",
+  fragmentShader:"varying float a;void main(){vec2 d=gl_PointCoord-.5;float r=smoothstep(.5,.15,length(d));gl_FragColor=vec4(1.,1.,1.,r*a);}"});
+ SNOW=new T.Points(g,mt);SNOW.frustumCulled=false;SNOW.renderOrder=50;scene.add(SNOW)}
+function updFrost(now,dist){if(!SNOW)return;const u=SNOW.material.uniforms;u.t.value=now/1000;u.c.value.copy(ctr.target);u.c.value.y=0;u.b.value=Math.max(70,Math.min(1500,dist*1.05))}
+function setFrost(g,tw){FR.g=Math.max(0,Math.min(5,g|0));FR.tw=tw||{};applyFrost()}
+{const q=QS.get("mraz");if(q!==null){FR.g=Math.max(0,Math.min(5,parseInt(q,10)||0))}}
 
 /* ---------- obec: památka, náměstíčko, uličky, speciální budovy ---------- */
 function monument(lm){const g=new T.Group();const Mm=SPECIALS.M;const add=(geo,c,x=0,y=0,z=0)=>{const m=new T.Mesh(geo,Mm(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;g.add(m);return m};
@@ -504,11 +554,11 @@ function refreshTown(t){(t.specialObjs||[]).forEach(o=>{if(o.userData.lbl)o.user
   /* střed + plný kruh + ve vzhledu 2 ještě prstenec, který se do okolní trávy ztrácí (žádná ostrá hrana) */
   const circ=(x,z,r)=>{const b=lp.length/3;lp.push(x,.044,z);lc.push(1,1,1,1);lu.push(x/14,z/14);ring(x,z,V2?r*.78:r,1);for(let i=0;i<NS;i++)li.push(b,b+1+(i+1)%NS,b+1+i);if(V2){ring(x,z,r*1.08,0);for(let i=0;i<NS;i++){const j=(i+1)%NS;li.push(b+1+i,b+1+j,b+1+NS+j,b+1+i,b+1+NS+j,b+1+NS+i)}}};
   circ(t.lm.x,t.lm.z,t.lm.r+14);(t.usedB||[]).forEach(b=>{circ(b.cx,b.cz,b.lr)});(t.slots||[]).forEach(q=>{if(q.big)circ(q.x,q.z,q.big+4)});
-  const lg=new T.BufferGeometry();lg.setAttribute("position",new T.Float32BufferAttribute(lp,3));if(V2){lg.setAttribute("color",new T.Float32BufferAttribute(lc,4));lg.setAttribute("uv",new T.Float32BufferAttribute(lu,2))}lg.setIndex(li);lg.computeVertexNormals();const lawn=new T.Mesh(lg,MAT.lawn);lawn.receiveShadow=true;lawn.renderOrder=V2?-2:0;lawn.userData.tmp=1;g.add(lawn)}
+  const lg=new T.BufferGeometry();lg.setAttribute("position",new T.Float32BufferAttribute(lp,3));if(V2){lg.setAttribute("color",new T.Float32BufferAttribute(lc,4));lg.setAttribute("uv",new T.Float32BufferAttribute(lu,2))}lg.setIndex(li);lg.computeVertexNormals();const lawn=new T.Mesh(lg,lawnMatL(t));lawn.receiveShadow=true;lawn.renderOrder=V2?-2:0;lawn.userData.tmp=1;g.add(lawn)}
  // opevnění po obvodu obce (plot→zeď→věž→hrad→pevnost); zatím jen s ?opev=N (pevná úroveň) nebo ?opev=auto (podle počtu obyvatel), ve hře zapne až kalamita
  {const lvl=fortLevel(t);if(lvl&&window.OPEVNENI){const P=[],ring=(x,z,r)=>{for(let i=0;i<10;i++){const an=i/10*6.2832;P.push([x+Math.cos(an)*r,z+Math.sin(an)*r])}};
   ring(t.lm.x,t.lm.z,t.lm.r+8);(t.slots||[]).slice(0,Math.min(t.items.length,t.slots.length)).forEach(q=>ring(q.x,q.z,q.big?q.big+3:6));
-  const f=OPEVNENI.build({THREE:T,points:P,center:[t.lm.x,t.lm.z],gates:(t.cutsOk||[]).map(c=>[c.x,c.z]),level:lvl,snow:+(QS.get("mraz")||0)>0?1:0});f.userData.tmp=1;g.add(f);t.fortGrp=f}}
+  const f=OPEVNENI.build({THREE:T,points:P,center:[t.lm.x,t.lm.z],gates:(t.cutsOk||[]).map(c=>[c.x,c.z]),level:lvl,snow:(t.frostLvl||0)>=2?1:0});f.userData.tmp=1;g.add(f);t.fortGrp=f}}
  // zastavěné území (parcely načatých bloků + ulice): podle něj se ořezávají silnice, kácí les a sází parky
  {const ZH=new Hash(14);(t.usedB||[]).forEach(b=>b.lots.forEach(q=>ZH.add(q.x,q.z,1)));ZH.add(t.lm.x,t.lm.z,1);t.ZH=ZH}
  // ulice čtvrti: obvod každého načatého bloku (vodorovné nahoře, příčné o chlup níž), zaoblené rohy
@@ -703,7 +753,7 @@ function buildLinks(){if(!linkGroup){linkGroup=new T.Group();scene.add(linkGroup
  if(cP.length){const m=new T.Mesh(geoFrom(cP,cU,cI),new T.MeshLambertMaterial({color:V2?PAL.lane:"#7d828c",polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));m.receiveShadow=true;linkGroup.add(m)}
  if(ready&&fresh.length)toast(`🤝 ${fresh[0][0]} a ${fresh[0][1]} se spojily!`,"ulice obou obcí se propojily");return fresh}
 function relayout(full){updTownParams();TOWNS.forEach(t=>{const c=tc(t);t.group.position.copy(c)});if(window.NAMESTI&&NAMESTI.group){F(CENTER.x,CENTER.y,tmp2);NAMESTI.group.position.set(tmp2[0],0,tmp2[1])}
- const span=60000*S;ground.scale.set(span,span,1);if(groundTex)groundTex.repeat.set(span/14,span/14);if(groundPatch){groundPatch.scale.set(span,span,1);patchTex.repeat.set(span/420,span/420)}if(cloudShade){cloudShade.scale.set(span,span,1);shadeTex.repeat.set(span/2600,span/2600)}ground.position.set(0,0,0);
+ const span=110000*S;ground.scale.set(span,span,1);if(groundTex)groundTex.repeat.set(span/14,span/14);if(groundPatch){groundPatch.scale.set(span,span,1);patchTex.repeat.set(span/420,span/420)}if(cloudShade){cloudShade.scale.set(span,span,1);shadeTex.repeat.set(span/2600,span/2600)}ground.position.set(0,0,0);
  mapLand();buildRoads();TOWNS.forEach(townDecor);placeHouses(performance.now());placeStations();buildLinks();
  SIGNS.forEach(s=>{if(!s.g)s.g=bigSign(s.txt);const q=s.get();F(q[0],q[1],tmp2);s.g.position.set(tmp2[0]+(s.txt[0]==="↖"?-8:8),0,tmp2[1]+(s.txt[0]==="↖"?-8:8));s.g.lookAt(cam.position.x,0,cam.position.z)});
  if(full){sampleForest();placeForest()}
@@ -839,7 +889,7 @@ function loop(now){requestAnimationFrame(loop);const rawDt=(now-last)/1000;const
  if(fly){const a=Math.min(1,(now-fly.t0)/fly.ms),e=fly.ease==="out"?1-Math.pow(1-a,3):fly.ease==="lin"?a:a<.5?4*a*a*a:1-Math.pow(-2*a+2,3)/2;ctr.target.lerpVectors(fly.from,fly.to,e);cam.position.lerpVectors(fly.cf,fly.ct,e);if(a>=1){const ok=fly.ok;fly=null;ok&&ok()}}
  if(orbitSpeed){const off=cam.position.clone().sub(ctr.target);off.applyAxisAngle(UP,orbitSpeed*dt);cam.position.copy(ctr.target).add(off)}
  if(!fly)keyMove(dt);ctr.update();moveCars(dt);
- const dist=cam.position.distanceTo(ctr.target);updClouds(now,dist);cam.near=Math.max(.8,dist*.05);cam.far=Math.max(3000,dist*12);/* bližší rovina dál od kamery = přesnější hloubka v dálce (silnice a plochy neproblikávají) */cam.updateProjectionMatrix();
+ const dist=cam.position.distanceTo(ctr.target);updClouds(now,dist);updFrost(now,dist);cam.near=Math.max(.8,dist*.05);cam.far=Math.max(3000,dist*12);/* bližší rovina dál od kamery = přesnější hloubka v dálce (silnice a plochy neproblikávají) */cam.updateProjectionMatrix();
  {const fs=PERF.lvl<3&&dist<420*S/0.09;if(fs!==forestShadow){forestShadow=fs;FOREST.forEach(m=>m.castShadow=fs&&m.userData.k>=0)}const hs=dist<(aspectLock?2400:1000);if(hs!==houseShadow){houseShadow=hs;HOUSE.forEach(h=>h.castShadow=hs);if(ABAND)ABAND.castShadow=hs;if(YARD)YARD.castShadow=hs;if(LAMPS)LAMPS.castShadow=hs}}/* z výšky stíny domků nejsou vidět, ale stály polovinu trojúhelníků */forestLod();townLod();scene.fog.near=dist*(PAL.fogK?PAL.fogK[0]:.9);scene.fog.far=dist*(PAL.fogK?PAL.fogK[1]:3.2)+(PAL.fogK?PAL.fogK[2]:200);
  const sh0=Math.min(Math.max(dist*.9,18),700),sh=Math.min(700,18*Math.pow(1.25,Math.ceil(Math.log(sh0/18)/Math.log(1.25)-1e-6)));/* zblízka menší výřez stínů = ostré stíny na domku; po krocích, ať se stíny při jízdě kamery nechvějí */const sc=sun.shadow.camera;if(Math.abs(sc.right-sh)>.01){sc.left=-sh;sc.right=sh;sc.top=sh;sc.bottom=-sh;sc.near=1;sc.far=sh*4;sc.updateProjectionMatrix()}
  sun.position.copy(ctr.target).addScaledVector(SUNDIR,sh*1.8);sun.target.position.copy(ctr.target);
@@ -858,7 +908,7 @@ addEventListener("resize",()=>{if(aspectLock)return;cam.aspect=innerWidth/innerH
 let orbitSpeed=0,aspectLock=false;
 
 /* ---------- API pro generátor reelů ---------- */
-window.GAME={canvas,THREE:T,look:()=>({scene,cam,ctr,sun,hemi,fill,ground,landMesh,waterMesh,MAT,PAL,POST,FOGC,R,lawnMats}),
+window.GAME={setFrost,frost:()=>({g:FR.g,tw:FR.tw}),canvas,THREE:T,look:()=>({scene,cam,ctr,sun,hemi,fill,ground,landMesh,waterMesh,MAT,PAL,POST,FOGC,R,lawnMats}),
  state:()=>({day:DAY,totalPlayers:POP,towns:TOWNS.map(t=>{const c=tc(t);return{name:t.n,players:t.players.length,abandoned:abandonedN(t),revive:CONFIG.REVIVE,open:!!t.open,tier:tierOf(t.players.length),erbUrl:t.erbUrl||null,erbSvg:(()=>{const d=ERB.E.find(e=>e[0]===t.n);return d?ERB.erb(d,tierOf(t.players.length)):''})(),center:{x:c.x,y:0,z:c.z},lm:{x:c.x+t.lm.x,y:0,z:c.z+t.lm.z,r:t.lm.r},radius:t.R,
   houses:t.items.map((it,i)=>{const s=t.slots[i];return s&&it.k==="h"?{id:t.n+"#"+i,owner:it.p.nick,no:it.p.no,x:c.x+s.x,y:0,z:c.z+s.z}:null}).filter(Boolean)}})}),
  setAspect:(w,h)=>{aspectLock=!!w;if(w){const k=Math.min(1,+QS.get("render")||1);R.setPixelRatio(1);R.setSize(Math.round(w*k),Math.round(h*k),false);cam.aspect=w/h}else{R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight}cam.updateProjectionMatrix();POST.resize()},
@@ -914,6 +964,6 @@ window.GAME={canvas,THREE:T,look:()=>({scene,cam,ctr,sun,hemi,fill,ground,landMe
  setMsg("krajina, lesy a pole…");await new Promise(r=>setTimeout(r,20));
  buildLandSource();TOWNS.forEach(buildTown);TOWNS.forEach(t=>{setFog(t);setErb(t)});relayout(true);initCars();updateUI();
  const t0=byName["Říčany"];const c=tc(t0);ctr.target.set(c.x,0,c.z);cam.position.set(c.x+260,300,c.z+420);
- $("load").remove();if(window.NAMESTI){F(CENTER.x,CENTER.y,tmp2);NAMESTI.build({scene,x:tmp2[0],z:tmp2[1],scale:CENTER.scale,cathedralScale:1.5,towns:TOWNS.map(t=>t.n),signTex:townSignTex(CENTER.name)});TOWNS.forEach(t=>{t.erbKey=null;setErb(t)});buildRoads()}buildCenterMarks();updCrown();updateUI();ready=true;PERF.t0=performance.now()+4000;requestAnimationFrame(loop);window.done=1;
+ $("load").remove();window.__ready=true;try{applyFrost()}catch(e){console.error(e)}if(window.NAMESTI){F(CENTER.x,CENTER.y,tmp2);NAMESTI.build({scene,x:tmp2[0],z:tmp2[1],scale:CENTER.scale,cathedralScale:1.5,towns:TOWNS.map(t=>t.n),signTex:townSignTex(CENTER.name)});TOWNS.forEach(t=>{t.erbKey=null;setErb(t)});buildRoads()}buildCenterMarks();updCrown();updateUI();ready=true;PERF.t0=performance.now()+4000;requestAnimationFrame(loop);window.done=1;
  setTimeout(()=>focusTown(t0,2600,true),300);if(real)setInterval(pollWorld,CONFIG.POLL_MS)})();
 })();
