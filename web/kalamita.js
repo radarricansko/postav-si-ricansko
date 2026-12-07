@@ -20,14 +20,14 @@ const PRAHY = [5, 15, 40, 100, 250];
 const OPEVNENI_OCHRANA = [0, 1, 2, 4, 6, 8];   // body ochrany za úroveň opevnění 0…5
 // Doplňky se odemykají komentáři (body obce) v tomto pořadí; cena = zaklad + naHlavu × obyvatel. Každý dává body ochrany.
 const DOPLNKY = [
-  { id: 'bundy', nazev: 'Bundy pro všechny', zaklad: 10, naHlavu: 1, ochrana: 2 },
-  { id: 'zatepleni', nazev: 'Zateplení domů', zaklad: 20, naHlavu: 2, ochrana: 3 },
-  { id: 'ohen', nazev: 'Oheň v každém domě', zaklad: 35, naHlavu: 3, ochrana: 3 },
-  { id: 'svarak', nazev: 'Společný svařák', zaklad: 50, naHlavu: 4, ochrana: 2 },
-  { id: 'svetla', nazev: 'Vánoční světýlka', zaklad: 70, naHlavu: 5, ochrana: 2 },
-  { id: 'freza', nazev: 'Sněhová fréza', zaklad: 100, naHlavu: 7, ochrana: 3 },
-  { id: 'kamna', nazev: 'Kamna na každé náměstí', zaklad: 140, naHlavu: 9, ochrana: 3 },
-  { id: 'duch', nazev: 'Vánoční duch obce', zaklad: 200, naHlavu: 12, ochrana: 2 },
+  { id: 'bundy', emoji: '🧥', nazev: 'Bundy pro všechny', popis: 'Každý obyvatel dostane péřovku.', zaklad: 10, naHlavu: 1, ochrana: 2 },
+  { id: 'zatepleni', emoji: '🧱', nazev: 'Zateplení domů', popis: 'Izolace do střech a oken.', zaklad: 20, naHlavu: 2, ochrana: 3 },
+  { id: 'ohen', emoji: '🔥', nazev: 'Oheň v každém domě', popis: 'Z komínů se kouří, v oknech svítí.', zaklad: 35, naHlavu: 3, ochrana: 3 },
+  { id: 'svarak', emoji: '🍷', nazev: 'Společný svařák', popis: 'Hrnky pro celou obec.', zaklad: 50, naHlavu: 4, ochrana: 2 },
+  { id: 'svetla', emoji: '✨', nazev: 'Vánoční světýlka', popis: 'Světelné řetězy mezi domky.', zaklad: 70, naHlavu: 5, ochrana: 2 },
+  { id: 'freza', emoji: '🚜', nazev: 'Sněhová fréza', popis: 'Silnice zůstanou průjezdné.', zaklad: 100, naHlavu: 7, ochrana: 3 },
+  { id: 'kamna', emoji: '🪵', nazev: 'Kamna na návsi', popis: 'Místo, kde se ohřeje celá obec.', zaklad: 140, naHlavu: 9, ochrana: 3 },
+  { id: 'duch', emoji: '🎅', nazev: 'Vánoční duch obce', popis: 'Sněhuláci, koledy a dobrá nálada.', zaklad: 200, naHlavu: 12, ochrana: 2 },
 ];
 const POTREBA = [0, 4, 8, 13, 19, 26];   // ochrana potřebná k odolání mrazu 1…5 (POTREBA[0] = bez mrazu)
 const BIGFOOT_PRAH = 2;                 // odolnost (úroveň mrazu, které obec odolá), od které se obec Bigfootovi ubrání

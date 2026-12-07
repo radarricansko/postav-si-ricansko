@@ -31,7 +31,7 @@ const $=id=>document.getElementById(id);
 const setMsg=t=>{const e=$("loadMsg");if(e)e.textContent=t};
 
 /* ---------- konstanty ---------- */
-const CENTER={x:-2353,y:-1346,name:"Vánoční strom",scale:.72};const FIXED_MAP=true;
+const CENTER={x:-2353,y:-1346,name:"Vánoční strom",scale:1.1};const FIXED_MAP=true;
 const L=0.23;              // měřítko uvnitř obce (jednotek na metr)
 const GAP=5, SPREAD=1.15;  // rozestup obcí při roztahování světa
 const LOT=6.6, MAXR=170, HOUSE_S=3.6;
@@ -684,7 +684,7 @@ const norm=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u03
 const townByNorm=Object.fromEntries(TOWNS.map(t=>[norm(t.n),t]));
 let WORLD_REV=null;const KNOWN=new Set();
 function worldEvents(w){const ev=[];(w.obce||[]).forEach(o=>{const t=townByNorm[norm(o.nazev)]||townByNorm[norm(String(o.id||"").replace(/-/g," "))];if(!t)return;
-  (o.hraci||[]).forEach(h=>ev.push({d:h.datum||"",t,k:"h",h}));(o.specialni_budovy||[]).forEach(b=>ev.push({d:b.datum||"",t,k:"s",b}))});
+  (o.hraci||[]).forEach(h=>ev.push({d:h.datum||"",t,k:"h",h}));0});
  ev.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);return ev}
 function applyEvents(ev,anim){const d0=ev.length?Date.parse(ev[0].d)||Date.now():Date.now();const now=performance.now();const changed=new Set();let k=0;
  ev.forEach(e=>{const key=e.k==="h"?"h:"+e.h.ig:"s:"+e.t.n+":"+(e.b.nazev_cedule||e.b.typ)+":"+e.d;if(KNOWN.has(key))return;KNOWN.add(key);const t=e.t;
@@ -716,13 +716,13 @@ function cleanName(text,id){const t=String(text||"").replace(/\s+/g," ").trim();
 function addItem(t,it){if(it.k==="s")it.text=cleanName(it.text,it.id);t.items.push(it);return t.items.length-1}
 function jobCounts(t){const c={};t.players.forEach(p=>{if(p.job)c[p.job]=(c[p.job]||0)+1});return c}
 function jobBuild(t,day){if(!CONFIG.JOBS)return -1;const c=jobCounts(t);for(const [j,n] of Object.entries(c)){if(n<CONFIG.JOB_N)continue;const J=JOBS[j];if(t.items.some(x=>x.k==="s"&&(x.job===j||x.id===J.b)))continue;return addItem(t,{k:"s",id:J.b,text:J.t(t.n).slice(0,30),author:"cech "+J.n.toLowerCase()+"ů",job:j,day})}return -1}
-function unlockedCatalog(t){return SPECIALS.CAT.filter(c=>t.players.length>=c.th)}
+function unlockedCatalog(t){return []}
 function seedDemo(){const r=rng(77);const big={"Říčany":72,"Mnichovice":34,"Velké Popovice":26,"Mukařov":22,"Kamenice":24,"Kostelec nad Černými lesy":18,"Strančice":16,"Světice":14,"Ondřejov":12,"Kunice":11,"Sulice":9,"Senohraby":8,"Mirošovice":7,"Tehovec":6,"Babice":5};
  const order=[];TOWNS.forEach(t=>{const n=big[t.n]!==undefined?big[t.n]:Math.floor(r()*r()*5);for(let i=0;i<n;i++)order.push(t)});
  for(let i=order.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
  const demoNames={"Říčany":[["kebab","Kebab u Alenky"],["hospoda","U Zlatého Radaru"],["fotbal","Okresní přebor Arena"],["kavarna","Kafe & drby"],["skatepark","Skatepark Odřená kolena"]],"Mnichovice":[["hasicarna","SDH Rychlí jak Wi-Fi"],["vecerka","Večerka do kdy se mi chce"]],"Velké Popovice":[["hospoda","Hospoda U Kozla"]],"Mukařov":[["workout","Workout pro ty, co tam chodí"]],"Kamenice":[["pizzerie","Pizza Alla Kamenice"]],"Kostelec nad Černými lesy":[["zastavka","Zastávka Poslední 3 minuty"]],"Strančice":[["lavicka","Lavička, kde se řeší všechno"]]};
  order.forEach((t,i)=>{const day=1+Math.floor(i/order.length*11);newPlayer(t,day);addItem(t,{k:"h",p:t.players[t.players.length-1]});jobBuild(t,day);
-  const dn=demoNames[t.n];if(dn){const nb=t.items.filter(x=>x.k==="s").length;const want=dn.filter((d,k)=>t.players.length>=[6,12,20,30,45][k]).length;
+  const dn=null;if(dn){const nb=t.items.filter(x=>x.k==="s").length;const want=dn.filter((d,k)=>t.players.length>=[6,12,20,30,45][k]).length;
    if(want>nb){const [id,text]=dn[nb];addItem(t,{k:"s",id,text,author:t.players[Math.floor(r()*t.players.length)].nick,day})}}});
  DAY=12}
 
@@ -814,13 +814,13 @@ function randomSplit(N){const w=TOWNS.map(t=>t.players.length+1.5);const sum=w.r
 if($("add100"))$("add100").onclick=()=>{const t=byName[sel.value];bulkAdd(new Map([[t,100]]));toast(`${t.n}: +100 obyvatel`,`celkem ${t.players.length}`)};
 if($("add500"))$("add500").onclick=()=>{const t=byName[sel.value];bulkAdd(new Map([[t,500]]));toast(`${t.n}: +500 obyvatel`,`celkem ${t.players.length}`)};
 if($("wave2k"))$("wave2k").onclick=()=>{DAY++;const add=randomSplit(2000);const ms=bulkAdd(add);toast(`Den ${DAY}: +2 000 nových obyvatel`,`celkem ${POP} · přepočet ${ms} ms`)};
-$("build").onclick=()=>buildSpecial(byName[sel.value]);
+
 $("wave").onclick=()=>{DAY++;const w=TOWNS.map(t=>t.players.length+1.5);const sum=w.reduce((a,b)=>a+b,0);const add=new Map();for(let k=0;k<40;k++){let v=Math.random()*sum,i=0;while(v>w[i]){v-=w[i];i++}add.set(TOWNS[i],(add.get(TOWNS[i])||0)+1)}
  const now=performance.now();const ch=[];add.forEach((n,t)=>{for(let k=0;k<n;k++){newPlayer(t,DAY);const idx=addItem(t,{k:"h",p:t.players[t.players.length-1]});born.set(t.n+"#"+idx,now+k*90)}ch.push(t)});refreshAll(ch);toast(`Den ${DAY}: +40 nových obyvatel`,[...add.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([t,n])=>`${t.n} +${n}`).join(" · "))};
 $("over").onclick=()=>overview();
 $("toggleHud").onclick=()=>$("hud").classList.toggle("open");
 $("infoX").onclick=()=>closeInfo();
-$("catBtn").onclick=()=>openCatalog();$("catX").onclick=()=>$("cat").classList.remove("on");
+
 
 /* ---------- výběr domku ---------- */
 const ray=new T.Raycaster(),mouse=new T.Vector2();let downAt=null;const ring=new T.Mesh(new T.RingGeometry(3.6,4.3,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:"#ffd23f",transparent:true,opacity:.95,depthWrite:false}));ring.visible=false;scene.add(ring);
@@ -939,7 +939,7 @@ window.GAME={setFrost,frost:()=>({g:FR.g,tw:FR.tw}),canvas,THREE:T,look:()=>({sc
  links:()=>[...LINKS].map(k=>k.split('|')),linkSegs:()=>LINKSEG,buildSpecial:n=>buildSpecial(byName[n]),dbgItems:n=>byName[n].items.map((it,i)=>({k:it.k,id:it.id,pos:it.pos||null,slot:!!byName[n].slots[i]})),buildSpecialId:(n,id,text)=>{const t=byName[n];if(!t)return;const idx=addItem(t,{k:"s",id,text:text||id,author:"admin",day:DAY});born.set(t.n+"#"+idx,performance.now());refreshAll([t]);const s=itemPos(t,idx);if(s)flyToLocal(t,s,30)},
  dbg:n=>{const t=byName[n];return {lm:[t.lm.x|0,t.lm.z|0,t.lm.type],R:t.R|0,pat:t.plan.pat,blocks:t.usedB.length,Rb:t.Rb|0,cuts:(t.cutsOk||[]).length,slots:t.slots.slice(0,Math.min(t.items.length,t.slots.length)).map(s=>Math.round(Math.hypot(s.x,s.z))).join(",")}},select:(n,idx)=>selectItem(byName[n],idx),closeInfo:()=>closeInfo(),
  find:q=>{q=String(q||"").toLowerCase().replace(/^@/,"").trim();if(!q)return [];const out=[];TOWNS.forEach(t=>t.items.forEach((it,i)=>{if(it.k==="h"&&t.slots[i]){const p=it.p;const nk=p.nick.toLowerCase().slice(1);if(nk.includes(q)||String(p.no)===q.replace(/^#|^0+/,""))out.push({town:t.n,idx:i,nick:CONFIG.SHOW_NICKS?p.nick:"Obyvatel č. "+String(p.no).padStart(4,"0"),no:p.no,open:t.open})}}));return out.slice(0,8)},
- townInfo:n=>{const t=byName[n];const _ab=abandonedN(t);const nx=SPECIALS.CAT.find(c=>c.th>t.players.length);return{name:t.n,players:t.players.length,abandoned:_ab,revive:CONFIG.REVIVE,full:false,linked:[...LINKS].filter(k=>k.split('|').includes(t.n)).map(k=>k.split('|').find(x=>x!==t.n)),crown:t===crownT,weekGain:weekGain(t),open:!!t.open,tier:tierOf(t.players.length),erbUrl:t.erbUrl,landmark:t.lm.name,specials:t.items.filter(x=>x.k==="s").map(x=>({text:x.text,id:x.id,author:CONFIG.SHOW_NICKS?x.author:null})),next:nx?{name:nx.name,th:nx.th,emoji:nx.emoji}:null,jobs:Object.entries(jobCounts(t)).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([j,n])=>({n:JOBS[j].n,e:JOBS[j].e,c:n,need:CONFIG.JOB_N,built:t.items.some(x=>x.k==="s"&&(x.job===j||x.id===JOBS[j].b)),b:SPECIALS.CAT.find(c=>c.id===JOBS[j].b).name})),founders:t.players.slice(0,5).map(p=>CONFIG.SHOW_NICKS?p.nick:"#"+String(p.no).padStart(4,"0"))}},
+ townInfo:n=>{const t=byName[n];const _ab=abandonedN(t);const nx=null;const _kr=KAL_STATE&&KAL_ID[t.n]&&KAL_STATE.obce[KAL_ID[t.n]]||null;return{kal:_kr,name:t.n,players:t.players.length,abandoned:_ab,revive:CONFIG.REVIVE,full:false,linked:[...LINKS].filter(k=>k.split('|').includes(t.n)).map(k=>k.split('|').find(x=>x!==t.n)),crown:t===crownT,weekGain:weekGain(t),open:!!t.open,tier:tierOf(t.players.length),erbUrl:t.erbUrl,landmark:t.lm.name,specials:t.items.filter(x=>x.k==="s").map(x=>({text:x.text,id:x.id,author:CONFIG.SHOW_NICKS?x.author:null})),next:nx?{name:nx.name,th:nx.th,emoji:nx.emoji}:null,jobs:Object.entries(jobCounts(t)).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([j,n])=>({n:JOBS[j].n,e:JOBS[j].e,c:n,need:CONFIG.JOB_N,built:t.items.some(x=>x.k==="s"&&(x.job===j||x.id===JOBS[j].b)),b:SPECIALS.CAT.find(c=>c.id===JOBS[j].b).name})),founders:t.players.slice(0,5).map(p=>CONFIG.SHOW_NICKS?p.nick:"#"+String(p.no).padStart(4,"0"))}},
  ranking:()=>TOWNS.map(t=>({name:t.n,crown:t===crownT,players:t.players.length,open:t.players.length>=CONFIG.REVIVE,tier:tierOf(t.players.length),erbUrl:t.erbUrl,week:t.players.filter(p=>p.day>DAY-7).length})).sort((a,b)=>b.players-a.players||a.name.localeCompare(b.name,"cs")),
  jobs:()=>Object.entries(JOBS).map(([k,v])=>({k,n:v.n,e:v.e,b:SPECIALS.CAT.find(c=>c.id===v.b).name})),jobN:()=>CONFIG.JOB_N,openAt:()=>CONFIG.OPEN_AT,history:()=>{const days=[];for(let d=1;d<=DAY;d++)days.push(d);const tot=days.map(d=>ALLP.filter(p=>p.day<=d).length);const towns={};TOWNS.forEach(t=>{if(t.players.length)towns[t.n]=days.map(d=>t.players.filter(p=>p.day<=d).length)});return{days,total:tot,towns}},
  dayLog:d=>{const np=ALLP.filter(p=>p.day===d);const byT={};np.forEach(p=>byT[p.town]=(byT[p.town]||0)+1);const top=Object.entries(byT).sort((a,b)=>b[1]-a[1]).slice(0,3);

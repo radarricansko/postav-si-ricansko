@@ -25,13 +25,13 @@ const STORY={
  9:{t:"Apokalypsa",x:"Zůstávají poslední obce. Vánoční strom svítí, mráz je nejsilnější."},
  11:{t:"Finále",x:"Vánoční ostrov přežila jediná obec. Která to bude?"}
 };
-const TABN={rank:"Obce",story:"Příběh",build:"Stavby",stats:"Čísla",info:"Jak hrát"};
-const TABI={rank:"🏆",story:"📅",build:"🏗️",stats:"📈",info:"❓"};
+const TABN={rank:"Obce",story:"Příběh",build:"Vylepšení",stats:"Čísla",info:"Jak hrát"};
+const TABI={rank:"🏆",story:"📅",build:"🛡️",stats:"📈",info:"❓"};
 const TABS=["rank","story","build","stats","info"];
 
 const root=document.createElement("div");root.id="pui";root.innerHTML=`
 <div id="pTop" class="glass">
- <div class="pTitle"><h1 id="pH1">Postav si <span>Říčansko</span></h1><span id="pSub" class="pDay">Den 1</span><button id="pSearchBtn" class="ico" aria-label="Hledat">🔍</button></div>
+ <div class="pTitle"><h1 id="pH1">Vánoční kalamita <span>na Říčansku</span></h1><span id="pSub" class="pDay">Den 1</span><button id="pSearchBtn" class="ico" aria-label="Hledat">🔍</button></div>
  <div class="pStats">
   <span class="chip"><b id="kPop">0</b>obyvatel</span>
   <span class="chip"><b id="kAlive">0<i id="kTot"></i></b>oživených obcí</span>
@@ -84,10 +84,9 @@ function renderStory(){const d0=GAME.info().day;let h=`<div class="paneHead"><b>
  if(d0>1){h+=`<details class="old"><summary><span>Starší dny</span><em>${d0-1}</em></summary><div class="tl">`;for(let d=d0-1;d>=1;d--)h+=storyDay(d,false);h+=`</div></details>`}
  h+=`<p class="next">Co bude dál? Sleduj reely na <a href="${IGD()}" target="_blank" rel="noopener">@radar_ricansko</a>.</p>`;$("pane-story").innerHTML=h}
 
-/* ---------- katalog staveb ---------- */
-let buildDone=false;
-function renderBuild(){if(buildDone)return;const el=$("pane-build");el.innerHTML=`<div class="paneHead"><b>Katalog staveb</b><small>Inspirace, co jde postavit. Rozhodují komentáře: nejlajkovanější nápad dne se postaví a dostane ceduli s názvem a nickem autora.</small></div><div class="loading">Připravuji náhledy…</div>`;
- setTimeout(()=>{const th=GAME.catalogThumbs();el.innerHTML=el.querySelector(".paneHead").outerHTML+`<div class="cgrid">`+th.map(c=>`<div class="cit"><img src="${c.img}" alt=""><div><b>${c.emoji} ${esc(c.name)}</b><span class="th">od ${c.th} ${plural(c.th,"obyvatele","obyvatel","obyvatel")}</span><small>„${esc(c.example)}“</small></div></div>`).join("")+`</div>`;buildDone=true},30)}
+/* ---------- vylepšení obce ---------- */
+function renderBuild(){const D=(window.KALAMITA&&KALAMITA.DOPLNKY)||[];const P=(window.KALAMITA&&KALAMITA.PRAHY)||[];const el=$("pane-build");
+ el.innerHTML=`<div class="paneHead"><b>Vylepšení obce</b><small>Každý komentář s názvem obce je bod. Obec si za body odemyká vylepšení v tomto pořadí a každé dává ochranu proti mrazu.</small></div><div class="cgrid">`+D.map((d,k)=>`<div class="cit"><div class="av" style="font-size:34px;width:54px;text-align:center">${d.emoji||"✨"}</div><div><b>${k+1}. ${esc(d.nazev)}</b><span class="th">+${d.ochrana} ochrany</span><small>${esc(d.popis||"")} Cena: ${d.zaklad} bodů + ${d.naHlavu} za obyvatele.</small></div></div>`).join("")+`</div><p class="next">Opevnění roste podle počtu obyvatel: plot (od ${P[0]||5}), zeď (${P[1]||15}), věž (${P[2]||40}), hrad (${P[3]||100}), vánoční pevnost (${P[4]||250}).</p>`}
 
 /* ---------- čísla ---------- */
 function renderStats(){const H=GAME.history();const r=GAME.ranking();const i=GAME.info();const rv=GAME.revive();
@@ -134,14 +133,14 @@ GAME.onTownFocus=n=>{curTown=n;GAME.closeInfo();renderTown()};
 function renderTown(){document.body.classList.toggle("card-open",!!curTown||info.classList.contains("on"));if(!curTown)return;const t=GAME.townInfo(curTown);const rv=t.revive;const alive=t.players>=rv;const nt=nextTier(t.players);const el=$("pTown");el.hidden=false;
  const H=GAME.history();const ser=H.towns[t.name]||[];
  el.innerHTML=`<button class="x" id="pTownX" aria-label="Zavřít">×</button><div class="tHead">${erbImg(t.erbUrl,"erbL")}<div><h3>${esc(t.name)}</h3><span class="tier" style="--c:${alive?TIERC[t.tier]:"#9b8b6e"}">${alive?TIERN[t.tier]:"🏚️ Opuštěná obec"}</span></div></div>
- <div class="tStats"><div><b>${t.players}</b><span>obyvatel</span></div><div><b>${t.specials.length}</b><span>staveb</span></div><div><b>${alive?(nt?nt.to-t.players:"✓"):rv-t.players}</b><span>${alive?(nt?nt.lab:"už je město"):"do oživení"}</span></div></div>
+ <div class="tStats"><div><b>${t.players}</b><span>obyvatel</span></div><div><b>${t.kal?t.kal.doplnky.length:0}</b><span>vylepšení</span></div><div><b>${alive?(nt?nt.to-t.players:"✓"):rv-t.players}</b><span>${alive?(nt?nt.lab:"už je město"):"do oživení"}</span></div></div>
  ${t.crown?`<p class="note gold">👑 <b>Koruna!</b> Největší obec Říčanska. Kdo ji předběhne?</p>`:""}
  ${alive?"":`<p class="note">🏚️ V obci stojí ${t.abandoned} ${plural(t.abandoned,"opuštěný dům","opuštěné domy","opuštěných domů")}. Každý nový obyvatel jeden opraví. Při ${rv} obyvatelích obec ožije!</p>`}
  ${t.linked&&t.linked.length?`<p class="note">🤝 Spojeno s: <b>${t.linked.map(esc).join(", ")}</b></p>`:""}
  ${ser.length>1&&t.players?`<canvas id="tSpark" height="54"></canvas>`:""}
  <p class="lm">📍 ${esc(t.landmark)}</p>
- ${t.specials.length?`<div class="sp">${t.specials.map(x=>`<span>🏗️ ${esc(x.text)}</span>`).join("")}</div>`:""}
- ${t.next?`<p class="nx">Další stavba se odemkne při <b>${t.next.th} obyvatelích</b> ${t.next.emoji}</p>`:""}
+ ${t.kal&&t.kal.doplnky.length&&window.KALAMITA?`<div class="sp">${t.kal.doplnky.map(id=>{const d=KALAMITA.DOPLNKY.find(x=>x.id===id);return d?`<span>${d.emoji} ${esc(d.nazev)}</span>`:""}).join("")}</div>`:""}
+ 
  ${t.founders.length?`<p class="fd"><small>Zakladatelé</small>${t.founders.map(esc).join(" · ")}</p>`:""}
  <a class="cta" id="pTownGo" href="${IGD()}" target="_blank" rel="noopener">Bydlím tady · zkopírovat „${esc(t.name)}“</a>`;
  {const go=$("pTownGo");if(go)go.addEventListener("click",()=>{try{navigator.clipboard&&navigator.clipboard.writeText(t.name)}catch(e){}go.textContent="Zkopírováno ✓ vlož do komentáře pod díl"})}
@@ -169,7 +168,7 @@ q.addEventListener("keydown",e=>{if(e.key==="Enter"){const b=res.querySelector("
 document.addEventListener("pointerdown",e=>{if(res.innerHTML&&!e.target.closest(".pSearch"))res.innerHTML=""});
 
 /* ---------- název státu a vlajka v hlavičce (po dílu 1; game.js volá GAME.onStat) ---------- */
-(function(){const h=$("pH1");if(!h)return;const set=st=>{if(!st||!st.nazev){h.innerHTML="Postav si <span>Říčansko</span>";return}
+(function(){const h=$("pH1");if(!h)return;const set=st=>{if(!st||!st.nazev){h.innerHTML="Vánoční kalamita <span>na Říčansku</span>";return}
  h.innerHTML=(st.svg?`<img alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(st.svg)}" style="height:.8em;border-radius:3px;margin-right:.35em;vertical-align:-.06em;box-shadow:0 0 0 1px rgba(10,18,51,.15)">`:"")+`<span>${esc(st.nazev)}</span>`};
  GAME.onStat=set;if(GAME.stat)set(GAME.stat())})();
 /* ---------- kompas: popisky na dial zůstávají vzpřímené (game.js otáčí #compass .n) ---------- */
