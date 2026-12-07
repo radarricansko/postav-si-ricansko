@@ -29,31 +29,89 @@
   }
   const hand = (a, y, c, nail, s) => { sph(a, .2 * s, c, 0, y, 0, 1, 1, .9); [-.11, -.04, .04, .11].forEach((x, i) => { box(a, .06 * s, .2 * s, .07 * s, c, x * s, y - .17 * s, .03 * s, .15 - i * .02, 0, x * 1.2); box(a, .05 * s, .06 * s, .05 * s, nail, x * s, y - .29 * s, .04 * s); }); box(a, .07 * s, .16 * s, .07 * s, c, .17 * s, y - .06 * s, .07 * s, 0, 0, -.7); };
 
+    /* ---------- pomocné: hrudkovatý hladký povrch + chlupy v instancích ---------- */
+  function blob(rx, ry, rz, x, y, z, o) {
+    o = o || {};
+    const geo = new T.SphereGeometry(1, 28, 20); geo.scale(rx, ry, rz); geo.computeVertexNormals();
+    const p = geo.attributes.position, n = geo.attributes.normal, col = new Float32Array(p.count * 3), sd = o.seed || 1, amp = o.lump == null ? .06 : o.lump;
+    const top = new T.Color(o.top || "#3f2a1c"), mid = new T.Color(o.mid || "#5a3e2a"), low = new T.Color(o.low || "#6e4f37"), tmp = new T.Color();
+    for (let i = 0; i < p.count; i++) {
+      const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i), nx = n.getX(i), ny = n.getY(i), nz = n.getZ(i);
+      const d = (Math.sin(X * 3.1 + sd) * Math.sin(Y * 2.7 + sd * 1.3) + Math.sin(Z * 3.3 + sd * .7) * Math.sin(X * 2.2 + Y * 1.9 + sd)) * .5 * amp;
+      p.setXYZ(i, X + nx * d, Y + ny * d, Z + nz * d);
+      const t = ny; if (t > 0) tmp.copy(mid).lerp(top, t * .8); else tmp.copy(mid).lerp(low, -t * .9 * (o.belly == null ? 1 : o.belly));
+      const k = .9 + (Math.sin(X * 9 + Z * 7 + sd) * .5 + .5) * .2; col[i * 3] = tmp.r * k; col[i * 3 + 1] = tmp.g * k; col[i * 3 + 2] = tmp.b * k;
+    }
+    geo.setAttribute("color", new T.BufferAttribute(col, 3)); geo.computeVertexNormals();
+    const m = new T.Mesh(geo, new T.MeshLambertMaterial({ vertexColors: true })); m.position.set(x || 0, y || 0, z || 0); m.castShadow = true; m.receiveShadow = true;
+    if (o.parent !== false) (o.parent || null) && o.parent.add(m);
+    if (o.fur) furOn(m, geo, o.fur, o.furLen || .3, o.furW || .05, o.furCol || o.mid || "#6b4a32", sd, o.grav == null ? .9 : o.grav, o.furMask);
+    return m;
+  }
+  function furOn(mesh, geo, count, len, w, base, seed, grav, mask) {
+    const cg = new T.ConeGeometry(w, len, 4); cg.translate(0, len / 2, 0);
+    const im = new T.InstancedMesh(cg, new T.MeshLambertMaterial({ color: "#ffffff" }), count), p = geo.attributes.position, n = geo.attributes.normal, M = new T.Matrix4(), q = new T.Quaternion(), s = new T.Vector3(), pos = new T.Vector3(), dir = new T.Vector3(), c = new T.Color(), b = new T.Color(base);
+    let k = 0, tries = 0;
+    while (k < count && tries < count * 8) {
+      tries++; const i = Math.floor(rnd(seed * 17 + tries * 3.7) * p.count);
+      const nx = n.getX(i), ny = n.getY(i), nz = n.getZ(i); if (mask && !mask(nx, ny, nz, p.getX(i), p.getY(i), p.getZ(i))) continue;
+      pos.set(p.getX(i), p.getY(i), p.getZ(i)); dir.set(nx + (rnd(tries + seed) - .5) * .5, ny - grav * .55 + (rnd(tries * 2 + seed) - .5) * .3, nz + (rnd(tries * 3 + seed) - .5) * .5).normalize();
+      q.setFromUnitVectors(UP, dir); const sc = .7 + rnd(tries * 5 + seed) * .8; s.set(sc, sc * (.8 + rnd(tries) * .6), sc);
+      M.compose(pos, q, s); im.setMatrixAt(k, M);
+      const sh = .75 + rnd(tries * 7 + seed) * .5; c.copy(b).multiplyScalar(sh); im.setColorAt(k, c); k++;
+    }
+    im.count = k; im.castShadow = true; mesh.add(im);
+  }
   /* ---------- Bigfoot ---------- */
   function bigfoot() {
-    const g = new T.Group(), F = "#6b4a32", F2 = "#8a6445", F3 = "#4d3322", S = "#eef6fb", SK = "#b99273";
-    const legL = pivot(g, -.34, 1.1, 0), legR = pivot(g, .34, 1.1, 0);
-    [legL, legR].forEach((l, i) => {
-      sph(l, .36, F, 0, -.1, 0, 1, 1.5, 1); box(l, .5, .7, .5, F, 0, -.6, 0); fur(l, 0, -.5, 0, .32, .55, .32, 14, .22, F3, 10 + i * 40, .06);
-      box(l, .62, .2, .85, SK, 0, -1.02, .16); [-.2, -.07, .07, .2].forEach(x => sph(l, .08, "#d9c1a3", x, -1.0, .6)); cone(l, .06, .12, "#2b1d12", 0, -1.0, .66, Math.PI / 2, 0, 0, 5);
+    const g = new T.Group(), SKIN = "#c29a7a", NO = { parent: null };
+    const add = (par, m) => { par.add(m); return m; };
+    const legs = [-1, 1].map((s, i) => {
+      const l = pivot(g, s * .42, 1.2, 0);
+      add(l, blob(.43, .85, .45, 0, -.55, 0, { seed: 3 + i, lump: .07, fur: 700, furLen: .2, furW: .03 }));
+      add(l, blob(.5, .2, .7, 0, -1.08, .22, { seed: 8, top: SKIN, mid: SKIN, low: "#9a7a5e", lump: .03 }));
+      [-.28, -.14, 0, .14, .28].forEach((x, k) => add(l, blob(.1 - Math.abs(x) * .1, .1, .12, x, -1.05, .85 - Math.abs(x) * .25, { seed: 20 + k, top: "#d8bfa3", mid: "#d8bfa3", low: "#bba083", lump: 0 })));
+      return l;
     });
-    const body = pivot(g, 0, 1.75, 0);
-    sph(body, .9, F, 0, 0, 0, 1.05, 1.2, .85); sph(body, .62, F2, 0, -.1, .45, 1, 1.15, .5);
-    fur(body, 0, 0, 0, .92, 1.0, .74, 70, .3, F3, 100, .08); fur(body, 0, -.1, .32, .5, .7, .3, 24, .22, "#a07650", 300, .06, true);
-    sph(body, .72, S, 0, .98, -.05, 1.5, .3, 1.15); [-.7, -.3, .2, .6].forEach((x, i) => sph(body, .17, S, x, 1.15 + (i % 2) * .05, -.05 + (i % 3) * .1));
-    const head = pivot(body, 0, .95, .12);
-    sph(head, .52, F, 0, .25, 0, 1.08, 1.0, 1); sph(head, .38, SK, 0, .17, .4, 1, .9, .55); fur(head, 0, .3, -.05, .55, .5, .5, 26, .2, F3, 500, .06);
-    cone(head, .1, .35, F, -.5, .55, .1, 0, 0, .9, 5); cone(head, .1, .35, F, .5, .55, .1, 0, 0, -.9, 5);
-    box(head, .74, .1, .14, "#2b1d12", 0, .43, .44); eye(head, -.17, .32, .52, .07); eye(head, .17, .32, .52, .07);
-    sph(head, .11, "#8a6a52", 0, .14, .62, 1.2, .8, .8); box(head, .34, .07, .06, "#3b1810", 0, -.04, .56);
-    [-.1, .1].forEach(x => cone(head, .035, .1, "#f5f1e4", x, -.1, .58, Math.PI, 0, 0, 4));
-    const aL = pivot(body, -1.0, .75, 0), aR = pivot(body, 1.0, .75, 0);
-    [aL, aR].forEach((a, i) => { sph(a, .38, F, 0, 0, 0); sph(a, .3, F, 0, -.6, 0, 1, 1.5, 1); fur(a, 0, -.6, 0, .32, .6, .32, 20, .2, F3, 700 + i * 30, .06); sph(a, .26, F2, 0, -1.2, 0); hand(a, -1.5, "#7a563b", "#2b1d12", 1.1); });
-    g.userData.upd = now => { const t = now * .003; body.rotation.x = .05 + Math.sin(t * 2) * .02; aL.rotation.x = Math.sin(t) * .5; aR.rotation.x = -Math.sin(t) * .5; aL.rotation.z = .18; aR.rotation.z = -.18; legL.rotation.x = -Math.sin(t) * .35; legR.rotation.x = Math.sin(t) * .35; head.rotation.y = Math.sin(t * .6) * .25; g.position.y = Math.abs(Math.sin(t)) * .06; };
+    const body = pivot(g, 0, 1.95, 0);
+    add(body, blob(1.0, 1.2, .82, 0, 0, 0, { seed: 5, lump: .08, fur: 2600, furLen: .26, furW: .034, grav: 1.6 }));
+    add(body, blob(.78, .85, .5, 0, -.15, .42, { seed: 6, top: "#8a6445", mid: "#9a7351", low: "#b08a64", lump: .05, fur: 500, furLen: .16, furW: .028, furCol: "#a07650", furMask: (nx, ny, nz) => nz > .2 }));
+    add(body, blob(1.2, .4, .75, 0, .8, -.05, { seed: 9, lump: .06, fur: 500, furLen: .2, furW: .03, grav: 1.4 }));              // záda a ramena
+    const snow = add(body, blob(1.15, .3, .8, 0, 1.12, -.05, { seed: 11, top: "#ffffff", mid: "#f2f8fc", low: "#dfeaf3", lump: .1 }));
+    [-.7, -.25, .3, .72].forEach((x, i) => add(body, blob(.2 + (i % 2) * .05, .15, .2, x, 1.18 + (i % 2) * .05, -.1 + (i % 3) * .12, { seed: 30 + i, top: "#ffffff", mid: "#f4f9fc", low: "#e3edf5", lump: .1 })));
+    const head = pivot(body, 0, 1.0, .18);
+    add(head, blob(.72, .64, .64, 0, .24, 0, { seed: 14, lump: .05, fur: 900, furLen: .16, furW: .026, furMask: (nx, ny, nz) => nz < .55 }));
+    add(head, blob(.48, .42, .32, 0, .12, .48, { seed: 15, top: SKIN, mid: SKIN, low: "#a8826a", lump: .03 }));                            // obličej
+    add(head, blob(.46, .05, .16, 0, .45, .56, { seed: 16, top: "#2e1f14", mid: "#3a281a", low: "#2e1f14", lump: .03, fur: 60, furLen: .09, furW: .02 })); // nadočnicový oblouk
+    [-1, 1].forEach((s, i) => {
+      add(head, blob(.16, .13, .1, s * .2, .29, .62, { seed: 40, top: "#1a1008", mid: "#241709", low: "#1a1008", lump: 0 }));
+      const e = add(head, blob(.075, .075, .05, s * .2, .29, .69, { top: "#ffe45a", mid: "#ffdf3d", low: "#ffcc2a", lump: 0 })); e.material = new T.MeshBasicMaterial({ color: "#ffe45a" });
+      add(head, blob(.032, .045, .02, s * .2, .29, .735, { top: "#111", mid: "#111", low: "#111", lump: 0 }));
+      add(head, blob(.1, .14, .07, s * .6, .25, .02, { seed: 50 + i, lump: .02, fur: 12, furLen: .1 }));                                    // uši
+      add(head, blob(.05, .035, .04, s * .07, .08, .74, { top: "#2a1a12", mid: "#2a1a12", low: "#2a1a12", lump: 0 }));                        // nozdry
+    });
+    add(head, blob(.17, .12, .12, 0, .13, .72, { seed: 18, top: "#a07a60", mid: "#94705a", low: "#7a5a46", lump: .02 }));                   // nos
+    const jaw = pivot(head, 0, -.04, .5);
+    add(jaw, blob(.32, .1, .22, 0, -.06, .02, { seed: 19, top: "#a8826a", mid: "#a8826a", low: "#8a6a54", lump: .02 }));
+    add(jaw, blob(.26, .05, .17, 0, .0, .03, { top: "#4a1410", mid: "#4a1410", low: "#3a0e0a", lump: 0 }));
+    [-.15, -.07, .07, .15].forEach(x => cone(jaw, .022, .09, "#f3eedc", x, .06, .12, Math.PI, 0, 0, 5));
+    [-.1, .1].forEach(x => cone(head, .03, .1, "#f3eedc", x, -.05, .66, Math.PI, 0, 0, 5));
+    const arms = [-1, 1].map((s, i) => {
+      const a = pivot(body, s * 1.12, .72, 0);
+      add(a, blob(.4, .55, .4, 0, -.38, 0, { seed: 60 + i, lump: .06, fur: 650, furLen: .2, furW: .03 }));
+      const fa = pivot(a, 0, -.9, 0);
+      add(fa, blob(.34, .7, .34, 0, -.5, .05, { seed: 70 + i, lump: .06, fur: 750, furLen: .2, furW: .03 }));
+      const h = pivot(fa, 0, -1.2, .08);
+      add(h, blob(.25, .22, .17, 0, -.05, 0, { seed: 80, top: "#7a563b", mid: "#7a563b", low: "#b99273", lump: .03, belly: .5 }));
+      [-.14, -.047, .047, .14].forEach((x, k) => { const f = pivot(h, x, -.2, .05); f.rotation.x = -.4 - k % 2 * .1; cyl(f, .045, .035, .26, "#8a6445", 0, -.12, 0, 0, 0, 0, 7); cone(f, .04, .1, "#1e130b", 0, -.28, 0, Math.PI, 0, 0, 6); });
+      const th = pivot(h, s * -.2, -.08, .05); th.rotation.z = s * .8; cyl(th, .05, .04, .2, "#8a6445", 0, -.1, 0, 0, 0, 0, 7); cone(th, .04, .1, "#1e130b", 0, -.24, 0, Math.PI, 0, 0, 6);
+      return { a, fa };
+    });
+    g.userData.upd = now => { const t = now * .003; body.rotation.x = .05 + Math.sin(t * 2) * .02; arms[0].a.rotation.x = Math.sin(t) * .45; arms[1].a.rotation.x = -Math.sin(t) * .45; arms[0].a.rotation.z = .12; arms[1].a.rotation.z = -.12; arms[0].fa.rotation.x = -.35 - Math.max(0, Math.sin(t)) * .3; arms[1].fa.rotation.x = -.35 - Math.max(0, -Math.sin(t)) * .3; legs[0].rotation.x = -Math.sin(t) * .3; legs[1].rotation.x = Math.sin(t) * .3; head.rotation.y = Math.sin(t * .6) * .25; jaw.rotation.x = Math.max(0, Math.sin(t * 1.4)) * .25; g.position.y = Math.abs(Math.sin(t)) * .05; };
     return g;
   }
 
-  /* ---------- Světlokrad: zloděj světýlek (originál) ---------- */
+/* ---------- Světlokrad: zloděj světýlek (originál) ---------- */
   function svetlokrad() {
     const g = new T.Group(), SK = "#6e5d82", CL = "#2a1e3a", CL2 = "#3d2c52", RED = "#d94a4a";
     const lL = pivot(g, -.2, .95, 0), lR = pivot(g, .2, .95, 0);

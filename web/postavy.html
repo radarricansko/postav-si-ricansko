@@ -14,7 +14,7 @@ const gr=new T.Mesh(new T.CircleGeometry(60,40).rotateX(-Math.PI/2),new T.MeshLa
 const cam=new T.PerspectiveCamera(35,innerWidth/innerHeight,.1,200);const ctr=new T.OrbitControls(cam,R.domElement);ctr.target.set(0,1.6,0);ctr.enableDamping=true;
 const items=[];let cur=null;
 function show(id){document.querySelectorAll("#bar button").forEach(b=>b.classList.toggle("on",b.dataset.id===id));items.forEach(o=>S.remove(o.g));items.length=0;
- const d=POSTAVY.LIST.find(x=>x.id===id);const g=POSTAVY.build(id);S.add(g);items.push({g});document.getElementById("info").innerHTML=`<b>${d.jmeno}</b><small>${d.popis}</small><small>Navrhovaný den: ${d.den}</small>`;cam.position.set(4.2,3.3,6.2);ctr.target.set(0,1.6,0);}
+ const d=POSTAVY.LIST.find(x=>x.id===id);const g=POSTAVY.build(id);S.add(g);items.push({g});document.getElementById("info").innerHTML=`<b>${d.jmeno}</b><small>${d.popis}</small><small>Navrhovaný den: ${d.den}</small>`;cam.position.set(5.2,4,10);ctr.target.set(0,1.9,0);}
 POSTAVY.LIST.forEach(d=>{const b=document.createElement("button");b.textContent=d.jmeno;b.dataset.id=d.id;b.onclick=()=>show(d.id);document.getElementById("bar").appendChild(b)});
 if(SHEET){document.getElementById("bar").style.display=document.getElementById("info").style.display="none";POSTAVY.LIST.forEach((d,i)=>{const g=POSTAVY.build(d.id);g.position.x=(i-3)*3.6;g.rotation.y=-.35;S.add(g);items.push({g})});cam.position.set(0,3.4,17);ctr.target.set(0,1.6,0);}
 else show(Q.get("id")||"bigfoot");
