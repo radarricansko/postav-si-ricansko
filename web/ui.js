@@ -17,12 +17,13 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const plural=(n,a,b,c)=>n===1?a:n>=2&&n<=4?b:c;
 /* příběh po dnech (scénář), doplněný o automatické hlášení z dat */
 const STORY={
- 1:{t:"Co kdyby se Říčansko osamostatnilo?",x:"Představ si, že 52 obcí Říčanska vyhlásí vlastní stát. Uprostřed vzniká Náměstí sjednocení se sochou 52 mečů a 52 erby. Zatím jsou všechny šedé: každý nový obyvatel opraví jeden dům, při 5 lidech obec ožije a její erb se rozsvítí. První úkol: jak se nový stát bude jmenovat a jakou bude mít vlajku?",ph:"Díl 1"},
- 2:{t:"Jméno a vlajka",x:"Hlasuje se o názvu nového státu a o jeho vlajce. Vítězný návrh zavlaje na Náměstí sjednocení."},
- 3:{t:"Zakladatelé",x:"Prvních 5 obyvatel každé obce jsou její zakladatelé. Napořád."},
- 5:{t:"Koruna",x:"Nad největší obcí se vznáší zlatá koruna. Kdo ji předběhne, ten ji vezme."},
- 8:{t:"Co postavíme?",x:"Nový stát potřebuje všechno. Metro? Letiště? Zoo s pandami? Nejlajkovanější nápad dne se postaví i s cedulí autora."},
- 15:{t:"Sousedé",x:"Když se dvě obce rozrostou až k sobě, jejich ulice se propojí."}
+ 1:{t:"Vánoční ostrov",x:"Říčansko se proměnilo ve vánoční ostrov. Uprostřed stojí obří vánoční strom a každý den přijde větší vánoční kalamita. Napiš „Chci bydlet v Mukařově“ a postavíme ti tam domek. Přežije jediná obec.",ph:"Díl 1"},
+ 2:{t:"Příprava",x:"Každý komentář s názvem obce je bod. Body se mění v opevnění a doplňky: bundy pro všechny, zateplení, oheň v domech. Čím víc komentářů, tím líp se obec ubrání."},
+ 3:{t:"Vánice",x:"První vánice dopadla na Říčansko. Nejslabší obce zamrzly a vypadly ze hry. Domky zůstanou jako ruiny."},
+ 4:{t:"Bigfoot",x:"Bigfoot je zpátky. Komentářem „bigfoot - obec“ rozhodnete, kterou obec napadne. Slabě opevněná obec zmizí."},
+ 5:{t:"Grinch",x:"Grinch ukradl světýlka. Mráz sílí a sníh zasypává další obce."},
+ 9:{t:"Apokalypsa",x:"Zůstávají poslední obce. Vánoční strom svítí, mráz je nejsilnější."},
+ 11:{t:"Finále",x:"Vánoční ostrov přežila jediná obec. Která to bude?"}
 };
 const TABN={rank:"Obce",story:"Příběh",build:"Stavby",stats:"Čísla",info:"Jak hrát"};
 const TABI={rank:"🏆",story:"📅",build:"🏗️",stats:"📈",info:"❓"};
@@ -35,7 +36,7 @@ const root=document.createElement("div");root.id="pui";root.innerHTML=`
   <span class="chip"><b id="kPop">0</b>obyvatel</span>
   <span class="chip"><b id="kAlive">0<i id="kTot"></i></b>oživených obcí</span>
   <button id="pCrown" class="chip crown" hidden></button><span id="pDemo" class="chip" hidden title="Hra ještě nezačala, na mapě jsou vymyšlení hráči">🧪 ukázková data</span>
-  <button id="pCenter" class="chip center" title="Střed nového státu">⛪ Náměstí sjednocení</button>
+  <button id="pCenter" class="chip center" title="Střed ostrova">🎄 Vánoční strom</button>
   <div class="pSearch"><input id="pQ" type="search" placeholder="Tvůj nick z IG nebo obec" autocomplete="off" spellcheck="false"><div id="pRes"></div></div>
  </div>
 </div>
@@ -113,17 +114,19 @@ let infoDone=false;
 function renderInfo(){if(infoDone)return;infoDone=true;const rv=GAME.revive();const jn=GAME.jobN();
  const frames=["wood","silver","gold","plat"].map(t=>{const d=ERB.E.find(e=>e[0]==="Říčany");return`<div class="lg"><img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(ERB.erb(d,t))}" alt=""><b>${TIERN[t]}</b><small>${{wood:"5–19",silver:"20–49",gold:"50–99",plat:"100+"}[t]} obyvatel</small></div>`}).join("");
  $("pane-info").innerHTML=`<div class="paneHead"><b>Jak hrát</b></div>
- <p class="lead">Co kdyby se Říčansko osamostatnilo? 52 obcí, jeden nový stát a uprostřed Náměstí sjednocení se sochou 52 erbů. <b>Kdo se přidá, dostane domek se svým nickem</b> a rozsvítí erb své obce.</p>
+ <p class="lead">Říčansko je vánoční ostrov a každý den ho zasáhne větší vánoční kalamita. <b>Kdo se přidá, dostane domek se svým nickem</b>. Přežije jediná obec.</p>
  <ol class="steps"><li><b>Sleduj @radar_ricansko</b><span>Hra běží na Instagramu Radaru.</span></li>
- <li><b>Napiš svou obec pod nejnovější díl</b><span>Stačí název, třeba „Mukařov“. Jeden účet = jeden domek.</span></li>
+ <li><b>Připoj se: „Chci bydlet v Mukařově“</b><span>První komentář s obcí ti postaví domek. Jeden účet = jeden domek.</span></li>
+ <li><b>Pak piš jen název obce</b><span>Každý další komentář („Mukařov, Mukařov…“) je bod pro obec: z bodů roste opevnění a doplňky proti mrazu. Čím víc, tím líp.</span></li>
  <li><b>Ráno v 9 najdi svůj domek</b><span>Mapa se mění jednou denně, s novým dílem. Kdo napíše do 17:00, je tam hned další ráno. Hledej podle nicku.</span></li></ol>
  <h5>🏚️ Opuštěné obce</h5><p>Pod ${rv} obyvatel je obec opuštěná: šedé domy, šedý erb. Každý nový obyvatel jeden dům opraví, při ${rv} obec <b>ožije</b>.</p>
  <h5>🛡️ Z osady město</h5><p>Obec roste s počtem obyvatel a s ní i rámeček erbu.</p><div class="lgs">${frames}</div>
  <h5>👑 Koruna</h5><p>Vznáší se nad obcí s <b>nejvíc obyvateli</b>. Kdo ji předběhne, ten ji vezme.</p>
  <h5>🏅 Zakladatelé</h5><p>Prvních 5 obyvatel každé obce jsou její zakladatelé.</p>
- <h5>🏗️ Nápad dne</h5><p>Napiš pod díl, co má nový stát postavit: „nápad - metro do Mukařova“. Hlasuje se lajky do 17:00, vítěz se postaví i s cedulí a tvým nickem.</p>
+ <h5>🧊 Mráz a kalamity</h5><p>Každý večer po 17:00 zasáhne ostrov kalamita. Mráz sílí od jinovatky po zasypané Říčansko. Obec s opevněním (plot, zeď, věž, hrad, pevnost) a doplňky vydrží víc.</p>
+ <h5>🦶 Bigfoot</h5><p>V některé dny se objeví Bigfoot. Napiš „bigfoot - Mukařov“ a hlasuješ, kterou obec napadne. Slabě opevněná obec zmizí.</p>
  <a class="cta" href="${IGD()}" target="_blank" rel="noopener">Hrát na Instagramu</a>
- <p class="fine">Nechceš být ve hře? Napiš nám DM a domek odstraníme. Hra je fikce a zábava: žádné skutečné osamostatnění ani slučování obcí, bez cen. Mapa © OpenStreetMap.</p>`}
+ <p class="fine">Nechceš být ve hře? Napiš nám DM a domek odstraníme. Hra je fikce a zábava: bez cen. Mapa © OpenStreetMap.</p>`}
 
 /* ---------- karta obce ---------- */
 let curTown=null;
@@ -191,10 +194,10 @@ function showDecChip(){const d=decToday();if(!d||$("pDec"))return;document.body.
  const w=setInterval(()=>{if(!window.done)return;clearInterval(w);setTimeout(()=>{
   const el=document.createElement("div");el.id="pWelcome";el.setAttribute("role","dialog");el.setAttribute("aria-label","Jak to funguje");
   const late=pragueHour()>=17;
-  el.innerHTML=`<div class="wCard"><small>#postavsiricansko</small><h2>Postav si Říčansko</h2>
-   <ol><li><b>Napiš svou obec</b><span>do komentáře pod nejnovější díl na Instagramu @radar_ricansko</span></li>
+  el.innerHTML=`<div class="wCard"><small>#postavsiricansko</small><h2>Vánoční kalamita na Říčansku</h2>
+   <ol><li><b>Napiš „Chci bydlet v ...“</b><span>a svou obec, do komentáře pod nejnovější díl na Instagramu @radar_ricansko. Postavíme ti tam domek.</span></li>
    <li><b>${late?"Pozítří":"Zítra"} ráno tu stojí tvůj domek</b><span>${late?"dnešní uzávěrka v 17:00 už byla":"stačí napsat dnes do 17:00"}, mapa se mění jednou denně po 9:00</span></li>
-   <li><b>Rozhoduj komentářem</b><span>nejlajkovanější nápad dne se postaví</span></li></ol>
+   <li><b>Pak piš jen název obce</b><span>každý komentář je bod: obec se opevní a přežije vánoční kalamitu</span></li></ol>
    <a class="wGo" href="${IGD()}" target="_blank" rel="noopener">Napsat obec pod díl</a><button class="wFind" type="button">Už mám napsáno · najít můj domek</button><button class="wSkip" type="button">Jen se rozhlédnu</button></div>`;
   const close=()=>{el.classList.add("out");try{localStorage.setItem("psr_uvod","1")}catch(e){}setTimeout(()=>el.remove(),300)};
   el.querySelector(".wSkip").onclick=close;el.querySelector(".wGo").addEventListener("click",()=>{try{localStorage.setItem("psr_uvod","1")}catch(e){}});
@@ -210,7 +213,7 @@ function showDecChip(){const d=decToday();if(!d||$("pDec"))return;document.body.
 /* ---------- sdílení domku: odkaz ?nick=… (telefon nabídne sdílení, jinde se zkopíruje) ---------- */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".shareMine");if(!b)return;const n=(b.dataset.nick||"").replace(/^@/,"");if(!n)return;
  const url=location.origin+location.pathname+"?nick="+encodeURIComponent(n);const done=t=>{b.textContent=t};
- if(navigator.share){navigator.share({title:"Postav si Říčansko",text:"Můj domek na mapě Říčanska",url}).catch(()=>{})}
+ if(navigator.share){navigator.share({title:"Vánoční kalamita na Říčansku",text:"Můj domek na vánočním Říčansku",url}).catch(()=>{})}
  else{try{navigator.clipboard.writeText(url).then(()=>done("Odkaz zkopírován ✓"),()=>done(url))}catch(err){done(url)}}});
 
 /* ---------- aktualizace ---------- */

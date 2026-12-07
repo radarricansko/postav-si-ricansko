@@ -20,7 +20,7 @@ Instagramová hra RADARu Říčansko (regionální médium pro mladé, Radar s.r
 
 ## Rozhodnutí, která platí
 - **Denní rytmus:** díl v 9:00; 9–17 komentáře a hlasy; 17:00 uzávěrka; 17–20 Maty + Claude vybírají vítěze a staví do mapy; mapa se překlopí najednou s dalším dílem. Follow se neověřuje (na důvěru). Jeden účet = jeden domek. Komentáře se čtou pod všemi díly.
-- **Mapa:** přijatá ("zatím nejideálnější"). Čeká se max. ~2 000 lidí, nepřekomplikovat. Mlha zůstává ve hře. Náměstí sjednocení zůstává.
+- **Mapa:** přijatá ("zatím nejideálnější"). Čeká se max. ~2 000 lidí, nepřekomplikovat. Mlha zůstává ve hře. Náměstí sjednocení je od 7. 12. nahrazeno Vánočním stromem (příběh v5, docs/vanocni-ostrov.md).
 - **Hlas:** Gemini Sadaltager "živě" zůstává. Tarify: jen jména. Jeden dotaz na díl (bezplatná kvóta je malá).
 - **Hudba:** vybíráme spolu s Matym, ne v Instagramu.
 - **Koruna** = největší obec. Každý díl vyzve jednu prázdnou obec.

@@ -31,7 +31,7 @@ const $=id=>document.getElementById(id);
 const setMsg=t=>{const e=$("loadMsg");if(e)e.textContent=t};
 
 /* ---------- konstanty ---------- */
-const CENTER={x:-2353,y:-1346,name:"Náměstí sjednocení",scale:.72};const FIXED_MAP=true;
+const CENTER={x:-2353,y:-1346,name:"Vánoční strom",scale:.72};const FIXED_MAP=true;
 const L=0.23;              // měřítko uvnitř obce (jednotek na metr)
 const GAP=5, SPREAD=1.15;  // rozestup obcí při roztahování světa
 const LOT=6.6, MAXR=170, HOUSE_S=3.6;
@@ -702,8 +702,8 @@ function flagSvg(v){if(v&&v.svg)return v.svg;const pr=(v&&v.pruhy&&v.pruhy.lengt
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">${bands}${sym}</svg>`}
 function applyStat(st){const nazev=(st&&st.nazev?String(st.nazev):"").slice(0,40),svg=st&&st.vlajka?flagSvg(st.vlajka):"";if(nazev===STAT.nazev&&svg===STAT.svg)return;STAT.nazev=nazev;STAT.svg=svg;
  const h=document.querySelector("#brand h1");if(h){h.innerHTML="";if(svg){const im=new Image();im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);im.alt="";im.style.cssText="height:18px;border-radius:3px;margin-right:7px;vertical-align:-3px;box-shadow:0 0 0 1px rgba(0,0,0,.15)";h.appendChild(im)}
-  h.appendChild(document.createTextNode(nazev||"Postav si Říčansko"));if(nazev){const sm=document.createElement("small");sm.textContent="Postav si Říčansko";sm.style.cssText="display:block;font:600 11px Inter,sans-serif;opacity:.6;margin-top:2px";h.appendChild(sm)}}
- document.title=nazev?nazev+" · Postav si Říčansko":"Postav si Říčansko";
+  h.appendChild(document.createTextNode(nazev||"Vánoční kalamita na Říčansku"));if(nazev){const sm=document.createElement("small");sm.textContent="Vánoční kalamita na Říčansku";sm.style.cssText="display:block;font:600 11px Inter,sans-serif;opacity:.6;margin-top:2px";h.appendChild(sm)}}
+ document.title=nazev?nazev+" · Vánoční kalamita na Říčansku":"Vánoční kalamita na Říčansku";
  if(svg){const im=new Image();im.onload=()=>{const c=FLAG_TEX.image,x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);FLAG_TEX.needsUpdate=true;FLAG_MAT.visible=true};im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)}else FLAG_MAT.visible=false;
  if(window.GAME&&GAME.onStat)GAME.onStat({nazev,svg})}
 function flagpole(x,z,h){const o=new T.Group();const pole=new T.Mesh(new T.CylinderGeometry(.11,.14,h,8),POLE_MAT);pole.position.y=h/2;pole.castShadow=true;o.add(pole);const knob=new T.Mesh(new T.SphereGeometry(.24,10,8),POLE_MAT);knob.position.y=h+.1;o.add(knob);

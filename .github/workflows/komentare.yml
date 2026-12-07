@@ -29,7 +29,7 @@ jobs:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_MEDIA_ID: ${{ inputs.media || vars.IG_MEDIA_ID }}
           IG_MEDIA_URL: ${{ vars.IG_MEDIA_URL }}
-          START_DATE: ${{ vars.START_DATE }}
+          START_DATE: '2026-12-08'
           IG_USER_ID: ${{ vars.IG_USER_ID }}
           POSTY_OD: ${{ vars.POSTY_OD }}
           PUBLIKACE: ${{ vars.PUBLIKACE }}   # prázdné / dil = web až s novým dílem; hned = web při každém běhu

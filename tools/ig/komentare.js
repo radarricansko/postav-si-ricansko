@@ -7,7 +7,7 @@
      world-live.json = web: stav k uzávěrce před nejnovějším dílem. Mění se tedy jednou denně, ve chvíli, kdy vyjde nový díl.
    --publikovat: web hned ukáže celý koncept (do dalšího dílu). PUBLIKACE=hned: web = koncept při každém běhu.
    Po uzávěrce se jednou uloží tools/ig/navrhy/RRRR-MM-DD.json = nejlajkovanější komentáře dne pod nejnovějším dílem.
-   env: IG_TOKEN, IG_MEDIA_ID, IG_MEDIA_URL (jen jeden post), POSTY_OD (YYYY-MM-DD, starší posty ignorovat), PUBLIKACE, UZAVERKA_HODINA (17), START_DATE (2026-11-16), IG_OWN (radar_ricansko), IG_API_VERSION (v21.0), NAVRHY_MIN_LIKES (1)
+   env: IG_TOKEN, IG_MEDIA_ID, IG_MEDIA_URL (jen jeden post), POSTY_OD (YYYY-MM-DD, starší posty ignorovat), PUBLIKACE, UZAVERKA_HODINA (17), START_DATE (2026-12-08), IG_OWN (radar_ricansko), IG_API_VERSION (v21.0), NAVRHY_MIN_LIKES (1)
    Node 20+, bez závislostí. Token se nikdy nevypisuje (viz redact). */
 const fs = require('fs'), path = require('path');
 
@@ -180,7 +180,7 @@ function zpracuj(world, komentare, opts = {}) {
     .map(c => { const ob = parsuj(c.text).obec; const n = { id: 'ig-' + c.id }; if (ob) n.obec_id = ob; return Object.assign(n, { text: zkrat(c.text, 140), autor: c.username, hlasy: c.likes, datum: c.datum }); });
   w.navrhy_dne = w.navrhy_dne.filter(n => !String(n.id).startsWith('ig-')).concat(top);
 
-  w.den_hry = denHry(opts.start || '2026-11-16', now);
+  w.den_hry = denHry(opts.start || '2026-12-08', now);
   const zmena = bezMeta(w) !== bezMeta(world);
   if (zmena) { w.revize = (parseInt(world.revize, 10) || 0) + 1; w.aktualizovano = now.toISOString().replace(/\.\d{3}Z$/, 'Z'); }
   return { ...prehled, world: zmena ? w : world, zmena };
@@ -407,7 +407,7 @@ async function main(argv = process.argv.slice(2), env = process.env) {
   let blokovane = [];
   try { blokovane = JSON.parse(fs.readFileSync(path.join(__dirname, 'blokovane.json'), 'utf8')); } catch (e) { }   // nepovinný seznam usernamů
   const posledni = posty.length ? posty[posty.length - 1] : null;
-  const v = zpracuj(world, komentare, { navrhyMedia: posledni && posty.length > 1 ? posledni.id : '', navrhyDo: posledni ? bezMs(new Date(Date.parse(uzaverkaPred(iso(posledni.timestamp) || bezMs(ted), hodina).cas) + 864e5)) : '', now: ted, start: (env.START_DATE || '').trim() || '2026-11-16', vlastni, blokovane: Array.isArray(blokovane) ? blokovane : [], minLikes: env.NAVRHY_MIN_LIKES ? parseInt(env.NAVRHY_MIN_LIKES, 10) || 0 : 1 });
+  const v = zpracuj(world, komentare, { navrhyMedia: posledni && posty.length > 1 ? posledni.id : '', navrhyDo: posledni ? bezMs(new Date(Date.parse(uzaverkaPred(iso(posledni.timestamp) || bezMs(ted), hodina).cas) + 864e5)) : '', now: ted, start: (env.START_DATE || '').trim() || '2026-12-08', vlastni, blokovane: Array.isArray(blokovane) ? blokovane : [], minLikes: env.NAVRHY_MIN_LIKES ? parseInt(env.NAVRHY_MIN_LIKES, 10) || 0 : 1 });
 
   log(`komentářů: ${v.komentaru} · nových hráčů: ${v.novi.length} · doplněných povolání: ${v.doplneno.length} · odmítnutých účtů: ${v.odmitnuti.length} · nerozpoznaných: ${v.nerozpoznane.length} · přeskočeno (vlastní účet / další komentář hráče): ${v.vlastnich} / ${v.duplicit} · hráčů celkem: ${v.hracu}`);
   for (const n of v.novi) log(`  + @${n.ig} → ${n.obec} č. ${n.cislo}${n.povolani ? ' (' + n.povolani + ')' : ''}`);
