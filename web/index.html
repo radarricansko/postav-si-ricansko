@@ -264,6 +264,12 @@ setTimeout(function(){selhalo("trvá to moc dlouho")},30000)})()</script>
   <div class="row" style="margin-top:6px">
    <button class="alt" id="add100">+100</button><button class="alt" id="add500">+500</button><button class="y" id="wave2k">+2 000 náhodně</button>
   </div>
+  <div class="row" style="margin-top:6px;flex-wrap:wrap">
+   <label style="font-size:11px;color:#223;flex:1 1 45%">Mráz<select id="kFrost"><option value="0">0 zelená</option><option value="1">1 jinovatka</option><option value="2">2 sníh</option><option value="3">3 led</option><option value="4">4 závěje</option><option value="5">5 zasypáno</option></select></label>
+   <label style="font-size:11px;color:#223;flex:1 1 45%">Opevnění<select id="kFort"><option value="">podle obyvatel</option><option value="0">žádné</option><option value="1">plot</option><option value="2">zeď</option><option value="3">věž</option><option value="4">hrad</option><option value="5">pevnost</option></select></label>
+   <label style="font-size:11px;color:#223;flex:1 1 45%">Vylepšení<select id="kDop"><option value="">podle bodů</option><option value="0">žádné</option><option value="1">1 bundy</option><option value="2">2 +zateplení</option><option value="3">3 +oheň</option><option value="4">4 +svařák</option><option value="5">5 +světýlka</option><option value="6">6 +rolba</option><option value="7">7 +táborák</option><option value="8">8 +betlém</option></select></label>
+   <label style="font-size:11px;color:#223;flex:1 1 45%">Body na obyvatele<select id="kPts"><option value="1">1</option><option value="3" selected>3</option><option value="6">6</option><option value="12">12</option><option value="25">25</option></select></label>
+  </div>
   <div class="row" style="margin-top:6px">
    <button class="y" id="wave">+40 náhodně</button><button class="alt" id="over">Přehled</button><button class="alt" id="reelBtn">🎬 Reel dne</button>
   </div>
@@ -294,6 +300,7 @@ window.REZIE.pkg.catch(function(){})})()</script>
 <script src="kalamita.js"></script>
 <script src="opevneni.js"></script>
 <script src="namesti.js"></script>
+<script src="doplnky.js"></script>
 <script src="hero.js"></script>
 <script src="game.js"></script>
 <script src="ui.js"></script>

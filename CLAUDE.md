@@ -27,7 +27,7 @@ Instagramová hra RADARu Říčansko (regionální médium pro mladé, Radar s.r
 - **Zápis hlasů:** `název - …`, `vlajka - symbol, barvy`, `nápad - …`, `měna - …`, `jídlo - …`.
 
 ## Technika
-- Hra: Three.js r128, `web/` (`game.js`, `hero.js`, `reel.js`, `namesti.js`). GitHub Pages.
+- Hra: Three.js r128, `web/` (`game.js`, `hero.js`, `reel.js`, `namesti.js`, `doplnky.js`, `opevneni.js`, `kalamita.js`). GitHub Pages.
 - Komentáře: `node tools/ig/komentare.js`, testy `node tools/ig/test.js` (musí projít všech 20).
 - Video: `tools/video/render.js` (`--dil N`, `--sheet`, `--od/--do`, `--sfps`, `--query`, `--part k/P`), scénáře `tools/video/dily/dil-N.json`.
 - Render dílu v cloudu: `gh api -X POST repos/radarricansko/postav-si-ricansko/actions/workflows/dil.yml/dispatches -f ref=main -f 'inputs[dil]=1'` (příkaz `gh workflow run` je blokovaný). Hotové video je ve větvi `previews` jako `nahledy/dil-N.mp4`; stáhni `git fetch origin '+refs/heads/previews:refs/remotes/origin/previews'`. Trvá ~20 min.
