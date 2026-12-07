@@ -228,6 +228,7 @@ function rez(world, hraciDo, budovyDo) {
     if (o.body_dny) o.body_dny = Object.fromEntries(Object.entries(o.body_dny).filter(([d]) => KAL.uzaverka(d) <= hraciDo));   // body jen ze dnů, jejichž uzávěrka už byla
   }
   if (w.bigfoot) w.bigfoot = Object.fromEntries(Object.entries(w.bigfoot).filter(([d]) => KAL.uzaverka(d) <= hraciDo));
+  w.rez_do = hraciDo;                                                   // k jakému okamžiku je svět uříznutý (hra podle toho počítá den kalamity)
   w.obce = w.obce.filter(o => o.hraci.length || o.specialni_budovy.length);
   if (w.stat && w.stat.datum && budovyDo && iso(w.stat.datum) > budovyDo) delete w.stat;   // název a vlajka se na webu objeví až s dílem
   if (Array.isArray(w.log_udalosti)) w.log_udalosti = w.log_udalosti.filter(e => !e.datum || iso(e.datum) <= (budovyDo || hraciDo));

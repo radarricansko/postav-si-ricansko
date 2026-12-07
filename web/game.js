@@ -475,7 +475,8 @@ function initInstanced(){const hr=MODELS.b.r;[...HOUSE,ABAND,GARDEN,DRIVE,YARD,L
  LAMPS=new T.InstancedMesh(MODELS.p.lamp.geo,MODELS.p.lamp.mat,MAXH);LAMPS.castShadow=true;LAMPS.frustumCulled=false;scene.add(LAMPS);houseShadow=true}
 const born=new Map();
 const FORT_PRAHY=[5,15,40,100,250];
-function fortLevel(t){const q=QS.get("opev");if(q===null)return 0;if(q==="auto")return FORT_PRAHY.reduce((n,x)=>n+(t.players.length>=x?1:0),0);return Math.max(0,Math.min(5,parseInt(q,10)||0))}
+let KAL_STATE=null;const KAL_ID={};
+function fortLevel(t){const q=QS.get("opev");if(q===null){const r=KAL_STATE&&KAL_ID[t.n]&&KAL_STATE.obce[KAL_ID[t.n]];return r&&r.zije?r.opevneni:0}if(q==="auto")return FORT_PRAHY.reduce((n,x)=>n+(t.players.length>=x?1:0),0);return Math.max(0,Math.min(5,parseInt(q,10)||0))}
 function abandonedN(t){return Math.max(0,CONFIG.REVIVE-t.players.length)}
 function placeHouses(now){{let tot=0;TOWNS.forEach(t=>{tot+=t.items.length});if(tot>MAXH){MAXH=Math.ceil(tot*1.4/4000)*4000;initInstanced()}}const cnt=new Array(12).fill(0);let gi=0,di=0,yi=0,li=0,ai=0;houseRef.forEach(a=>a.length=0);
  TOWNS.forEach(t=>{const ab=t.noAband?0:abandonedN(t);if(ab){const c=tc(t);const base=t.items.length;for(let k=0;k<ab;k++){const s=base+k<capN(t)?t.slots[base+k]:null;if(!s)break;const w=hashStr(t.n+k)%1000/1000;
@@ -528,6 +529,11 @@ function snowSetup(){const n=Math.round((SNOWN[FR.g|0]||0)*(TOUCH?.55:1));if(SNO
   fragmentShader:"varying float a;void main(){vec2 d=gl_PointCoord-.5;float r=smoothstep(.5,.15,length(d));gl_FragColor=vec4(1.,1.,1.,r*a);}"});
  SNOW=new T.Points(g,mt);SNOW.frustumCulled=false;SNOW.renderOrder=50;scene.add(SNOW)}
 function updFrost(now,dist){if(!SNOW)return;const u=SNOW.material.uniforms;u.t.value=now/1000;u.c.value.copy(ctr.target);u.c.value.y=0;u.b.value=Math.max(70,Math.min(1500,dist*1.05))}
+/* stav kalamity z dat světa (body, opevnění, vypadlé obce): mráz dne a úrovně obcí; ?mraz=N a ?opev=N to přebijí (zkoušení) */
+function applyKalamita(w){if(!window.KALAMITA||QS.get("mraz")!==null||!w||!Array.isArray(w.obce))return;let st;try{st=KALAMITA.stavKalamity(w,w.rez_do||new Date().toISOString())}catch(e){console.warn("kalamita",e);return}
+ const tw={},fl={};w.obce.forEach(o=>{const t=townByNorm[norm(o.nazev)]||townByNorm[norm(String(o.id||"").replace(/-/g," "))];const r=st.obce[o.id];if(!t||!r)return;KAL_ID[t.n]=o.id;tw[t.n]=r.zamrznuti;t.dead=!r.zije});
+ const before=TOWNS.map(t=>fortLevel(t));KAL_STATE=st;const ch=TOWNS.filter((t,i)=>fortLevel(t)!==before[i]);setFrost(st.mraz,tw);
+ ch.forEach(t=>{if((t.frostLvl||0)===(FR.tw[t.n]!=null?FR.tw[t.n]:FR.g)&&window.__ready)try{refreshTown(t)}catch(e){}})}
 function setFrost(g,tw){FR.g=Math.max(0,Math.min(5,g|0));FR.tw=tw||{};applyFrost()}
 {const q=QS.get("mraz");if(q!==null){FR.g=Math.max(0,Math.min(5,parseInt(q,10)||0))}}
 
@@ -702,7 +708,7 @@ function applyStat(st){const nazev=(st&&st.nazev?String(st.nazev):"").slice(0,40
  if(window.GAME&&GAME.onStat)GAME.onStat({nazev,svg})}
 function flagpole(x,z,h){const o=new T.Group();const pole=new T.Mesh(new T.CylinderGeometry(.11,.14,h,8),POLE_MAT);pole.position.y=h/2;pole.castShadow=true;o.add(pole);const knob=new T.Mesh(new T.SphereGeometry(.24,10,8),POLE_MAT);knob.position.y=h+.1;o.add(knob);
  const fl=new T.Mesh(new T.PlaneGeometry(h*.42,h*.28,6,1),FLAG_MAT);const pa=fl.geometry.attributes.position;for(let i=0;i<pa.count;i++)pa.setZ(i,Math.sin(pa.getX(i)*1.7)*.16);fl.geometry.computeVertexNormals();fl.position.set(h*.21+.12,h-h*.16,0);fl.userData.top=h-h*.16;fl.userData.low=h*.2;fl.castShadow=true;o.add(fl);o.userData.flag=fl;o.position.set(x,0,z);o.rotation.y=.6;return o}
-async function pollWorld(){const w=await fetchWorld();if(!w)return;if(!QS.get("stat"))applyStat(w.stat);if(w.revize!==undefined&&w.revize===WORLD_REV)return;WORLD_REV=w.revize;const before=POP;const ch=applyEvents(worldEvents(w),true);if(w.den_hry)DAY=w.den_hry;
+async function pollWorld(){const w=await fetchWorld();if(!w)return;if(!QS.get("stat"))applyStat(w.stat);applyKalamita(w);if(w.revize!==undefined&&w.revize===WORLD_REV)return;WORLD_REV=w.revize;const before=POP;const ch=applyEvents(worldEvents(w),true);if(w.den_hry)DAY=w.den_hry;
  if(ch.size){refreshAll([...ch]);if(POP>before)toast(`+${POP-before} nových obyvatel`,[...ch].map(t=>t.n).slice(0,3).join(" · "))}else updateUI()}
 /* názvy staveb z komentářů: filtr sprostých slov + délka; nevhodné -> výchozí název kategorie */
 const BAD=/(kurv|pi[cč][aeouy]|kokot|[cč]ur[aá]k|mrd|debil|hitler|nac[ií]s|nazi|negr|cig[aá]n|buzn|buzer|porn|fuck|shit|bitch|hovn|prdel|sex|onlyfans|penis|vagin|kund|ho[vw]ad|sra[cč]k|jeb|zasran|smrd|drog|pervit|kokain|hero[ií]n|\bfet(ak|ák|ka|ky)?\b|chc[ií]p|zabij|smrt|nen[aá]vi|rasis|xenof|teror)/i;
@@ -957,6 +963,7 @@ window.GAME={setFrost,frost:()=>({g:FR.g,tw:FR.tw}),canvas,THREE:T,look:()=>({sc
  setMsg("plánuji 52 obcí podle skutečných silnic…");await new Promise(r=>setTimeout(r,20));
  TOWNS.forEach(planTown);initInstanced();
  setMsg("načítám herní data…");let real=CONFIG.DEMO?null:await fetchWorld();
+ try{applyKalamita(real)}catch(e){console.warn(e)}
  applyStat(QS.get("stat")&&(QS.get("admin")||QS.get("render"))?{nazev:QS.get("stat"),vlajka:{pruhy:["#2F4AA8","#C6FF3D"],symbol:"⭐"}}:real&&real.stat);
  if(real){WORLD_REV=real.revize;applyEvents(worldEvents(real),false);DAY=real.den_hry||DAY}else{window.PSR_DEMO=true;seedDemo();document.getElementById("demoTag").style.display=""}if(+QS.get("den")>0&&(QS.get("admin")||QS.get("render")))DAY=+QS.get("den");
  TOWNS.forEach(t=>{t.open=t.players.length>=CONFIG.OPEN_AT;layoutTown(t);t.R=townRadius(t)});

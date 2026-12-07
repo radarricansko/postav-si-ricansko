@@ -315,6 +315,10 @@
           "minimum": 0
         }
       }
+    },
+    "rez_do": {
+      "type": "string",
+      "format": "date-time"
     }
   },
   "additionalProperties": false
