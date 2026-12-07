@@ -238,6 +238,40 @@ body.player #info{right:16px;top:14px;background:var(--glassBg);border:1px solid
  .cgrid{grid-template-columns:1fr 1fr 1fr}
 }
 </style>
+<style id="xmas">
+/* vánoční vzhled rozhraní */
+:root{--noc:#12301f;--lime:#ffd86b;--blue:#c8312f;--mut:#5b6a5f;--ink:#14261b;--glassBg:rgba(255,252,246,.74);--glassBd:rgba(255,255,255,.85);--xr:#c8312f;--xg:#1f6b3a}
+.pTitle h1 span{color:var(--xr)}.pBrand .tag{color:var(--xg)}
+#pTop{overflow:visible}
+#pTop::before,#pSide::before{content:"";position:absolute;left:22px;right:22px;top:-1px;height:5px;border-radius:0 0 6px 6px;background:repeating-linear-gradient(135deg,#c8312f 0 9px,#fff 9px 18px);opacity:.95;pointer-events:none}
+#pSide{position:fixed}
+.chip{background:rgba(31,107,58,.09);border-color:rgba(31,107,58,.12)}button.chip:hover{background:rgba(31,107,58,.17)}
+.chip.center{background:var(--xg);border-color:var(--xg)}.chip.center:hover{background:#2a8049}
+.chip.crown{background:linear-gradient(135deg,#fff1b8,#ffd55c)}
+.pSearch input:focus{border-color:var(--xg);box-shadow:0 0 0 3px rgba(31,107,58,.18)}
+.pTabs{background:rgba(31,107,58,.09)}.pTabs button.on{color:var(--xr)}
+.cta,#pWelcome .wGo{background:var(--xr)}.cta:hover,#pWelcome .wGo:hover{background:#a82724}
+.pBrand .logo{background:var(--xg)}
+.day.today .dn b{background:var(--xg);border-color:var(--xg);color:#ffe9a0}
+.day .ph{color:#7d1f1c;background:#fbe0dc}
+.decNow{background:linear-gradient(135deg,#1f6b3a,#12301f)}
+.decNow a{background:#ffd86b;color:#12301f}
+#pDec{background:#ffd86b;color:#12301f}
+#pWelcome{background:rgba(12,40,24,.62)}
+#pWelcome .wCard{border:6px solid transparent;background:linear-gradient(#fffaf0,#fff) padding-box,repeating-linear-gradient(135deg,#c8312f 0 12px,#fff 12px 24px) border-box}
+#pWelcome li::before{background:var(--xg);color:#ffe9a0}
+#pWelcome h2::before{content:"🎄 ";}
+.cit .th{background:var(--xg)}
+.kpi2 div,.decList>div{background:rgba(255,255,255,.8)}
+.rk .wk{background:#fbe0dc;color:#9a2723}
+/* padající sníh přes celé rozhraní */
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;background-repeat:repeat;opacity:.8}
+body::before{background-image:radial-gradient(2.2px 2.2px at 20px 30px,#fff,transparent),radial-gradient(1.6px 1.6px at 90px 90px,#fff,transparent),radial-gradient(2.6px 2.6px at 150px 20px,#fff,transparent),radial-gradient(1.8px 1.8px at 60px 140px,#fff,transparent),radial-gradient(2.2px 2.2px at 180px 160px,#fff,transparent);background-size:200px 200px;animation:xsn 16s linear infinite}
+body::after{background-image:radial-gradient(3px 3px at 40px 60px,#fff,transparent),radial-gradient(2.4px 2.4px at 130px 120px,#fff,transparent),radial-gradient(3px 3px at 210px 40px,#fff,transparent),radial-gradient(2px 2px at 100px 200px,#fff,transparent);background-size:260px 260px;animation:xsn 24s linear infinite reverse;opacity:.6}
+@keyframes xsn{from{background-position:0 0,0 0,0 0,0 0,0 0}to{background-position:40px 200px,-30px 200px,50px 200px,-20px 200px,30px 200px}}
+@media(prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
+#pWelcome{z-index:9999}
+</style>
 </head>
 <body>
 <canvas id="gl"></canvas>

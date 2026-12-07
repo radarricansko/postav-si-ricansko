@@ -244,6 +244,11 @@ function planTown(t){
  t.plan={pat,gen,edge,low,Rg:90,blocks:gen(90)}}
 /* rozmístění: domky po blocích od návsi, velké stavby na okraji; obec je pak obroste */
 function layoutTown(t){const pl=t.plan,lm=t.lm;const slots=[],res=[],usedB=[];let Rb=Math.hypot(lm.x,lm.z)+lm.r+5,bi=0,li=0;
+ t.dopSpots={};{const ids=doplOf(t),Rb0=Rb;[["bundy",5.6],["svarak",4.2],["duch",5.2]].forEach(([id,fp])=>{if(ids.indexOf(id)<0)return;const h=hashStr(t.n+id)>>>0;let best=null;
+   for(let rr=Rb0+fp+1;rr<Rb0+fp+70&&!best;rr+=3)for(let k=0;k<24;k++){const a=(((h%24)+k*7)%24)/24*6.283;const x=Math.cos(a)*rr,z=Math.sin(a)*rr;
+    if(t.wet(x,z)||t.wet(x+fp,z)||t.wet(x-fp,z)||t.wet(x,z+fp)||t.wet(x,z-fp)||t.wet(x+fp*.7,z+fp*.7)||t.wet(x-fp*.7,z-fp*.7)||t.wet(x+fp*.7,z-fp*.7)||t.wet(x-fp*.7,z+fp*.7))continue;
+    if(t.RH.near(x,z,fp*.75)!==null)continue;if(res.some(q=>Math.hypot(q.x-x,q.z-z)<q.r+fp+1.5))continue;best={x,z};break}
+   if(best){res.push({x:best.x,z:best.z,r:fp+1.5});t.dopSpots[id]={x:best.x,z:best.z}}})}
  const next=()=>{for(let g=0;g<20000;g++){if(bi>=pl.blocks.length){if(pl.Rg>2500)return null;pl.Rg=Math.max(pl.Rg*1.35,pl.Rg+50);pl.blocks=pl.gen(pl.Rg);continue}
    const b=pl.blocks[bi];if(li===0){if(res.some(q=>b.hit(q.x,q.z,q.r))){bi++;continue}usedB.push(b);Rb=Math.max(Rb,b.ext)}
    const s=b.lots[li++];if(li>=b.lots.length){bi++;li=0}return s}return null};
@@ -536,7 +541,7 @@ function updFrost(now,dist){if(!SNOW)return;const u=SNOW.material.uniforms;u.t.v
 function applyKalamita(w){if(!window.KALAMITA||QS.get("mraz")!==null||!w||!Array.isArray(w.obce))return;let st;try{st=KALAMITA.stavKalamity(w,w.rez_do||new Date().toISOString())}catch(e){console.warn("kalamita",e);return}
  const tw={},fl={};w.obce.forEach(o=>{const t=townByNorm[norm(o.nazev)]||townByNorm[norm(String(o.id||"").replace(/-/g," "))];const r=st.obce[o.id];if(!t||!r)return;KAL_ID[t.n]=o.id;tw[t.n]=r.zamrznuti;t.dead=!r.zije});
  const sigT=t=>fortLevel(t)+"|"+doplOf(t).join();const before=TOWNS.map(sigT);KAL_STATE=st;const ch=TOWNS.filter((t,i)=>sigT(t)!==before[i]);setFrost(st.mraz,tw);
- ch.forEach(t=>{if((t.frostLvl||0)===(FR.tw[t.n]!=null?FR.tw[t.n]:FR.g)&&window.__ready)try{refreshTown(t)}catch(e){}})}
+ ch.forEach(t=>{if((t.frostLvl||0)===(FR.tw[t.n]!=null?FR.tw[t.n]:FR.g)&&window.__ready)try{layoutTown(t);refreshTown(t)}catch(e){}});if(window.__ready&&ch.length)try{placeHouses(performance.now())}catch(e){}}
 function setFrost(g,tw){FR.g=Math.max(0,Math.min(5,g|0));FR.tw=tw||{};applyFrost()}
 {const q=QS.get("mraz");if(q!==null){FR.g=Math.max(0,Math.min(5,parseInt(q,10)||0))}}
 
@@ -573,7 +578,7 @@ function refreshTown(t){(t.specialObjs||[]).forEach(o=>{if(o.userData.lbl)o.user
   const used2=Math.min(t.items.length,t.slots.length),hs=[],occ=[];(t.slots||[]).slice(0,used2).forEach(q=>{hs.push({x:q.x,z:q.z,ry:-(q.ry-Math.PI/2)});occ.push([q.x,q.z,q.big?q.big+3:Math.max(hw,hd)*.8])});(t.builtPts||[]).forEach(q=>occ.push([q.x,q.z,3.2]));occ.push([t.lm.x,t.lm.z,t.lm.r+2]);
   const placed=[];const spot=(need,r0,r1)=>{let best=null,bs=-1e9;for(let r=r0;r<=r1;r+=2.5)for(let a=0;a<40;a++){const an=a/40*6.2832+r*.37,x=t.lm.x+Math.cos(an)*r,z=t.lm.z+Math.sin(an)*r;let sc=1e9;for(const q of occ){const d=Math.hypot(q[0]-x,q[1]-z)-q[2];if(d<sc){sc=d;if(sc<bs-4)break}}for(const q of placed){const d=Math.hypot(q[0]-x,q[1]-z)-q[2]-need;if(d<sc)sc=d}sc-=(r-r0)*.12;if(sc>bs){bs=sc;best={x,z}}}if(best)placed.push([best.x,best.z,need]);return best};
   const road=()=>{const P=t.builtPts||[];let bi=-1,bd=1e9;P.forEach((q,i)=>{const d=Math.abs(Math.hypot(q.x-t.lm.x,q.z-t.lm.z)-(t.lm.r+16));if(d<bd){bd=d;bi=i}});if(bi<0)return null;const a=P[bi];let nb=null,nd=1e9;P.forEach((q,i)=>{if(i===bi)return;const d=Math.hypot(q.x-a.x,q.z-a.z);if(d>1.5&&d<nd){nd=d;nb=q}});return{x:a.x,z:a.z,ang:nb?-Math.atan2(nb.z-a.z,nb.x-a.x):0}};
-  const dg=DOPL.build({town:{lm:t.lm,R:t.Rlay||t.R,name:t.n},ids,u:Math.max(hw,hd),spot,road,houses:hs,hw,hd,hh});g.add(dg);t.doplGrp=dg}}catch(e){console.warn("vylepšení",e)}
+  const dg=DOPL.build({town:{lm:t.lm,R:t.Rlay||t.R,name:t.n},ids,u:Math.max(hw,hd),spots:t.dopSpots||{},road,houses:hs,hw,hd,hh});g.add(dg);t.doplGrp=dg}}catch(e){console.warn("vylepšení",e)}
  // zastavěné území (parcely načatých bloků + ulice): podle něj se ořezávají silnice, kácí les a sází parky
  {const ZH=new Hash(14);(t.usedB||[]).forEach(b=>b.lots.forEach(q=>ZH.add(q.x,q.z,1)));ZH.add(t.lm.x,t.lm.z,1);t.ZH=ZH}
  // ulice čtvrti: obvod každého načatého bloku (vodorovné nahoře, příčné o chlup níž), zaoblené rohy
@@ -826,7 +831,7 @@ if($("wave2k"))$("wave2k").onclick=()=>{DAY++;const add=randomSplit(2000);const 
 
 $("wave").onclick=()=>{DAY++;const w=TOWNS.map(t=>t.players.length+1.5);const sum=w.reduce((a,b)=>a+b,0);const add=new Map();for(let k=0;k<40;k++){let v=Math.random()*sum,i=0;while(v>w[i]){v-=w[i];i++}add.set(TOWNS[i],(add.get(TOWNS[i])||0)+1)}
  const now=performance.now();const ch=[];add.forEach((n,t)=>{for(let k=0;k<n;k++){newPlayer(t,DAY);const idx=addItem(t,{k:"h",p:t.players[t.players.length-1]});born.set(t.n+"#"+idx,now+k*90)}ch.push(t)});refreshAll(ch);toast(`Den ${DAY}: +40 nových obyvatel`,[...add.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([t,n])=>`${t.n} +${n}`).join(" · "))};
-const demoRefresh=()=>{TOWNS.forEach(t=>{try{refreshTown(t)}catch(e){console.warn(e)}});placeHouses(performance.now())};
+const demoRefresh=()=>{TOWNS.forEach(t=>{try{layoutTown(t);refreshTown(t)}catch(e){console.warn(e)}});placeHouses(performance.now())};
 if($("kFrost"))$("kFrost").onchange=e=>{setFrost(+e.target.value,{});};
 if($("kPts"))$("kPts").onchange=e=>{DEMO.pts=+e.target.value;demoRefresh()};
 if($("kDop"))$("kDop").onchange=e=>{DEMO.dop=e.target.value===""?null:+e.target.value;demoRefresh()};

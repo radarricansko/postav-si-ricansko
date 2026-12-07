@@ -73,7 +73,7 @@
 
   /* ---------- modely ---------- */
   function shop(u, name) {            // 🧥 obchod „FREE BUNDY <obec>“
-    const g = new T.Group(); const W = 1.5 * u, Dp = .95 * u, H = .78 * u;
+    const g = new T.Group(); const W = 1.25 * u, Dp = .85 * u, H = .72 * u;
     box(g, W, .06 * u, Dp * 1.25, "#9a9488", 0, 0, .1 * u);
     box(g, W, H, Dp, "#f1ead9", 0, .06 * u, 0);
     box(g, W + .22 * u, .1 * u, Dp + .3 * u, "#b3342f", 0, H + .06 * u, 0);
@@ -167,12 +167,18 @@
     const has = id => ids.indexOf(id) >= 0;
     const upds = [];
     const put = (obj, p, faceLm, y) => { obj.position.set(p.x, y || 0, p.z); if (faceLm) obj.rotation.y = Math.atan2(lm.x - p.x, lm.z - p.z); root.add(obj); if (obj.userData.upd) upds.push(obj.userData.upd); return obj; };
-    const spot = o.spot;
-    if (has("kamna")) { const p = spot(.9 * u, lm.r + 7, lm.r + 14); if (p) put(campfire(u), p, false); }
-    if (has("bundy")) { const p = spot(1.2 * u, lm.r + 8, lm.r + 22); if (p) put(shop(u, name), p, true); }
-    if (has("svarak")) { const p = spot(.8 * u, lm.r + 7, lm.r + 20); if (p) put(stall(u), p, true); }
+    const sp = o.spots || {};
+    const pad = (p, r) => {            // dlážděná plošinka + cestička k návsi
+      const pg = new T.Group(); const pl = new T.Mesh(new T.CylinderGeometry(r, r * 1.04, .12, 16), mat("#b9b5aa")); pl.position.set(p.x, .06, p.z); pl.receiveShadow = true; pl.userData.tmp = 1; pg.add(pl);
+      const dx = lm.x - p.x, dz = lm.z - p.z, L = Math.hypot(dx, dz), len = Math.max(0, L - lm.r - 2 - r * .6);
+      if (len > 1) { const st = new T.Mesh(new T.BoxGeometry(2.4, .1, len), mat("#aaa699")); st.position.set(p.x + dx / L * (r * .6 + len / 2), .05, p.z + dz / L * (r * .6 + len / 2)); st.rotation.y = Math.atan2(dx, dz); st.receiveShadow = true; st.userData.tmp = 1; pg.add(st); }
+      root.add(pg);
+    };
+    if (has("kamna")) { const a = (lm.ry || 0) + 3.6, r = lm.r + 3.2; put(campfire(u * 1.75), { x: lm.x + Math.cos(a) * r, z: lm.z + Math.sin(a) * r }, false, .05); }
+    if (has("bundy") && sp.bundy) { pad(sp.bundy, 1.05 * u); put(shop(u, name), sp.bundy, true, .1); }
+    if (has("svarak") && sp.svarak) { pad(sp.svarak, .75 * u); put(stall(u), sp.svarak, true, .1); }
     if (has("duch")) {
-      const p = spot(1.2 * u, lm.r + 8, lm.r + 22); if (p) put(nativity(u), p, true);
+      if (sp.duch) { pad(sp.duch, .95 * u); put(nativity(u), sp.duch, true, .1); }
       // hvězdičky nad obcí
       const R = Math.max(30, (t.R || 60) * .9), n = Math.min(70, 18 + Math.round(R / 5)), pos = [], col = [], sz = [], ph = [];
       for (let i = 0; i < n; i++) { const a = rnd(i * 3) * 6.283, r = Math.sqrt(rnd(i * 3 + 1)) * R; pos.push(lm.x + Math.cos(a) * r, 2.2 * u + rnd(i * 3 + 2) * 2.4 * u, lm.z + Math.sin(a) * r); const k = rnd(i + 40); col.push(1, .9 + k * .1, .6 + k * .4); sz.push((.22 + rnd(i + 70) * .24) * u); ph.push(rnd(i + 90)); }
