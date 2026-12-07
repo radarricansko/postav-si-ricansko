@@ -11,6 +11,7 @@
    Node 20+, bez závislostí. Token se nikdy nevypisuje (viz redact). */
 const fs = require('fs'), path = require('path');
 
+const KAL = require('./kalamita.js');
 const ROOT = path.resolve(__dirname, '../..');
 const DATA = JSON.parse(fs.readFileSync(path.join(__dirname, 'obce-aliasy.json'), 'utf8'));
 const HASHTAG = '#postavsiricansko';
@@ -50,6 +51,9 @@ function hlasy(text) {
   });
   return out;
 }
+/* „bigfoot - Mukařov“: hlas, kterou obec má Bigfoot napadnout (každý komentář = 1 hlas, spam se počítá) */
+const BIGFOOT_RE = /(^|[^\p{L}])bigfoot[\s]*[-–—:=>]*[\s]*(.+)$/iu;
+function bigfootHlas(text) { const m = BIGFOOT_RE.exec(String(text || '')); if (!m) return null; const p = parsuj(m[2]); return p.obec || null; }
 function parsuj(text) {
   const prvniHlas = [...String(text || '').matchAll(HLAS_RE)][0];
   if (prvniHlas) text = String(text).slice(0, prvniHlas.index);
@@ -116,6 +120,9 @@ function zpracuj(world, komentare, opts = {}) {
   if (!Array.isArray(w.log_udalosti)) w.log_udalosti = [];
   if (w.verze == null) w.verze = 1;
 
+  // body a hlasy pro Bigfoota se počítají vždy znovu ze všech komentářů (nic se nezapočítá dvakrát)
+  for (const o of w.obce) o.body_dny = {};
+  w.bigfoot = {};
   const hraci = new Map();                                 // ig lowercase → hráč
   for (const o of w.obce) { if (!Array.isArray(o.hraci)) o.hraci = []; for (const h of o.hraci) hraci.set(ascii(h.ig), h); }
   const obecById = new Map(w.obce.map(o => [o.id, o]));
@@ -131,13 +138,16 @@ function zpracuj(world, komentare, opts = {}) {
     const u = ascii(c.username);
     if (vlastni.has(u)) { vlastnich++; continue; }
     if (blok.has(u)) { odmitnuti.set(u, 'blokovaný účet'); continue; }
+    const den = KAL.denUzaverky(c.datum), bf = bigfootHlas(c.text);
+    if (bf) { if (den && IG_RE.test(c.username) && !nevhodne(c.username)) { const d = (w.bigfoot[den] = w.bigfoot[den] || {}); d[bf] = (d[bf] || 0) + 1; } continue; }
     const p = parsuj(c.text), ch = hlasy(c.text);
+    const bod = (obec) => { const ob = obecById.get(obec); if (ob && den) { ob.body_dny = ob.body_dny || {}; ob.body_dny[den] = (ob.body_dny[den] || 0) + 1; } };
     if (IG_RE.test(c.username) && !nevhodne(c.username)) for (const x of ch) if (!NICK_RE.test(normText(x.text))) hl.push({ druh: x.druh, text: x.text, autor: c.username, lajky: c.likes, datum: c.datum, media: c.media });
     const h = hraci.get(u);
     if (h) {
       // jeden účet = jeden domek; pozdější komentář může jen doplnit chybějící povolání
       if (!h.povolani && p.povolani && !(c.datum < h.datum)) { h.povolani = p.povolani; doplneno.push({ ig: h.ig, povolani: p.povolani }); }
-      else if (p.obec && c.datum !== h.datum) duplicit++;
+      else if (p.obec && c.datum !== h.datum) { duplicit++; bod(p.obec); }   // další komentář s obcí = bod pro tu obec
       continue;
     }
     if (!p.obec && ch.length) continue;                    // jen hlas bez obce – není to nerozpoznaná přihláška
@@ -159,6 +169,8 @@ function zpracuj(world, komentare, opts = {}) {
   if (bylaUkazka && hraci.size === 0) return { ...prehled, world, zmena: false };
   prehled.ukazkaZahozena = bylaUkazka;
 
+  for (const o of w.obce) if (o.body_dny && !Object.keys(o.body_dny).length) delete o.body_dny;   // prázdné se nezapisují
+  if (!Object.keys(w.bigfoot).length) delete w.bigfoot;
   for (const o of w.obce) { o.pocet_hracu = o.hraci.length; if (!Array.isArray(o.specialni_budovy)) o.specialni_budovy = []; }
 
   // navrhy_dne: ruční položky zůstávají, položky „ig-…“ = top 10 komentářů podle lajků
@@ -213,7 +225,9 @@ function rez(world, hraciDo, budovyDo) {
     o.hraci = (o.hraci || []).filter(h => !h.datum || iso(h.datum) <= hraciDo);
     o.pocet_hracu = o.hraci.length;
     o.specialni_budovy = (o.specialni_budovy || []).filter(b => !b.datum || !budovyDo || iso(b.datum) <= budovyDo);
+    if (o.body_dny) o.body_dny = Object.fromEntries(Object.entries(o.body_dny).filter(([d]) => KAL.uzaverka(d) <= hraciDo));   // body jen ze dnů, jejichž uzávěrka už byla
   }
+  if (w.bigfoot) w.bigfoot = Object.fromEntries(Object.entries(w.bigfoot).filter(([d]) => KAL.uzaverka(d) <= hraciDo));
   w.obce = w.obce.filter(o => o.hraci.length || o.specialni_budovy.length);
   if (w.stat && w.stat.datum && budovyDo && iso(w.stat.datum) > budovyDo) delete w.stat;   // název a vlajka se na webu objeví až s dílem
   if (Array.isArray(w.log_udalosti)) w.log_udalosti = w.log_udalosti.filter(e => !e.datum || iso(e.datum) <= (budovyDo || hraciDo));
@@ -451,5 +465,5 @@ async function main(argv = process.argv.slice(2), env = process.env) {
   return 0;
 }
 
-module.exports = { hlasy, sectiHlasy, uzaverkaPred, rez, parsuj, normText, zpracuj, denHry, iso, shortcode, redact, main, cfg, DATA };
+module.exports = { bigfootHlas, hlasy, sectiHlasy, uzaverkaPred, rez, parsuj, normText, zpracuj, denHry, iso, shortcode, redact, main, cfg, DATA };
 if (require.main === module) main().then(k => { process.exitCode = k; }, e => { console.error('CHYBA: ' + redact(e && e.message || e)); process.exitCode = 1; });

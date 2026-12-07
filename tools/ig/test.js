@@ -572,6 +572,31 @@ test('kalamita: je deterministická (stejný vstup = stejný výstup)', () => {
   assert.deepStrictEqual(KAL.stavKalamity(w, '2026-12-14T17:00:00Z'), KAL.stavKalamity(JSON.parse(JSON.stringify(w)), '2026-12-14T17:00:00Z'));
 });
 
+test('kalamita: komentáře → domek, body obci a hlasy pro Bigfoota', () => {
+  const k = (id, user, text, ts) => ({ id, username: user, text, timestamp: ts, like_count: 0 });
+  const komentare = [
+    k('1', 'anna', 'Chci bydlet v Říčanech', '2026-12-08T08:00:00+0000'),   // domek, bez bodu
+    k('2', 'anna', 'Říčany', '2026-12-08T09:00:00+0000'),                     // bod pro Říčany (8. 12.)
+    k('3', 'anna', 'Říčany', '2026-12-08T09:05:00+0000'),                     // spam se počítá
+    k('4', 'bob', 'Mukařov', '2026-12-08T10:00:00+0000'),                     // domek v Mukařově
+    k('5', 'bob', 'Říčany', '2026-12-08T17:30:00+0000'),                      // po uzávěrce → bod pro 9. 12.
+    k('6', 'cyril', 'bigfoot - Mukařov', '2026-12-10T10:00:00+0000'),        // hlas pro Bigfoota (ne domek)
+  ];
+  const r = K.zpracuj({ ukazka: true }, komentare, { now: new Date('2026-12-11T10:00:00Z'), start: '2026-12-08' });
+  const ric = r.world.obce.find(o => o.id === 'ricany'), muk = r.world.obce.find(o => o.id === 'mukarov');
+  assert.ok(ric && muk, JSON.stringify(r.world.obce.map(o => o.id)));
+  assert.strictEqual(ric.pocet_hracu, 1); assert.strictEqual(muk.pocet_hracu, 1);
+  assert.deepStrictEqual(ric.body_dny, { '2026-12-08': 2, '2026-12-09': 1 });
+  assert.deepStrictEqual(r.world.bigfoot, { '2026-12-10': { mukarov: 1 } });
+  assert.ok(!r.world.obce.some(o => o.hraci.some(h => h.ig === 'cyril')), 'hlas pro Bigfoota není přihláška');
+  validni(r.world);
+  // znovu s výsledkem = stejná čísla (nic se nezapočítá dvakrát)
+  const r2 = K.zpracuj(r.world, komentare, { now: new Date('2026-12-11T10:00:00Z'), start: '2026-12-08' });
+  assert.deepStrictEqual(r2.world.obce.find(o => o.id === 'ricany').body_dny, ric.body_dny);
+  const rr = K.rez(r.world, '2026-12-08T16:00:00Z', '2026-12-08T16:00:00Z');
+  assert.deepStrictEqual(rr.obce.find(o => o.id === 'ricany').body_dny, { '2026-12-08': 2 }); assert.deepStrictEqual(rr.bigfoot, {});
+});
+
 (async () => {
   let chyb = 0;
   for (const [jmeno, fn] of testy) {
