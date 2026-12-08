@@ -149,3 +149,58 @@ def fuse(name, parts, material, voxel=.025, it=6):
     r = o.modifiers.new("r", "REMESH"); r.mode = "VOXEL"; r.voxel_size = voxel; r.use_smooth_shade = True
     s = o.modifiers.new("s", "SMOOTH"); s.factor = .8; s.iterations = it
     return bake(o)
+
+# ---------- další pomůcky (sníh, led, kameny, bodliny, scéna) ----------
+def lumpy(o, strength=.08, scale=1.0):
+    t = bpy.data.textures.new(o.name + "_l", "CLOUDS"); t.noise_scale = scale; t.noise_depth = 2
+    d = o.modifiers.new("lump", "DISPLACE"); d.texture = t; d.strength = strength; d.mid_level = .5; return o
+
+def bump(m, kind="NOISE", scale=40, strength=.2):
+    nt = m.node_tree; b = nt.nodes["Principled BSDF"]; tc = nt.nodes.new("ShaderNodeTexCoord")
+    tx = nt.nodes.new("ShaderNodeTexVoronoi" if kind == "VORONOI" else "ShaderNodeTexNoise"); tx.inputs["Scale"].default_value = scale
+    bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = strength
+    nt.links.new(tc.outputs["Object"], tx.inputs["Vector"]); nt.links.new(tx.outputs[0], bp.inputs["Height"]); nt.links.new(bp.outputs[0], b.inputs["Normal"]); return m
+
+def ice(name, color="#bfe8ff", trans=.85, rough=.12, emit=None, strength=.3):
+    m = mat(name, color, rough, emit=emit, strength=strength); b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Transmission Weight"].default_value = trans; b.inputs["IOR"].default_value = 1.31; return m
+
+def rock(name, loc, scale, material, seed=0, sub=2, jitter=.13, rot=(0, 0, 0)):
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=sub, radius=1, location=loc, rotation=rot)
+    o = bpy.context.active_object; o.name = name; r = random.Random(seed)
+    for v in o.data.vertices: v.co *= 1 + (r.random() - .5) * 2 * jitter
+    o.scale = scale; o.data.materials.append(material); return o
+
+def spike(name, base, d, r, h, material, verts=6):
+    d = Vector(d).normalized(); loc = Vector(base) + d * h / 2
+    bpy.ops.mesh.primitive_cone_add(vertices=verts, radius1=r, radius2=0, depth=h, location=loc)
+    o = bpy.context.active_object; o.name = name; o.rotation_euler = Vector((0, 0, 1)).rotation_difference(d).to_euler(); o.data.materials.append(material); return o
+
+def torus(name, loc, R, r, material, rot=(0, 0, 0), scale=(1, 1, 1)):
+    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, location=loc, rotation=rot, major_segments=48, minor_segments=16)
+    o = bpy.context.active_object; o.name = name; o.scale = scale
+    for p in o.data.polygons: p.use_smooth = True
+    o.data.materials.append(material); return o
+
+def stage(w=900, h=1100):
+    sc = reset(); setup_render(int(w * PREVIEW ** .5), int(h * PREVIEW ** .5), int(os.environ.get("SAMPLES", 48)))
+    sc.cycles.max_bounces = 8; sc.cycles.transmission_bounces = 8; world("#c9deef", 1.1); lights(); ground(); return sc
+
+def shoot(out, views):
+    for c in os.environ.get("CAMS", "telo").split(","):
+        loc, tg, lens = views[c]; camera(loc, tg, lens); render(f"{out}_{c}.png"); log("hotovo", c)
+
+def group(objs, loc=(0, 0, 0), rot=(0, 0, 0)):
+    e = bpy.data.objects.new("skupina", None); link(e)
+    for o in objs:
+        if o.parent is None: o.parent = e
+    e.location = loc; e.rotation_euler = rot; return e
+
+def E_(name, loc, scale, m, rot=(0, 0, 0), subs=1): return ell(name, loc, scale, "#000", subs=subs, material=m, rot=rot)
+
+def slab(name, loc, scale, material, rot=(0, 0, 0), bevel=.03):
+    bpy.ops.mesh.primitive_cube_add(size=2, location=loc, rotation=rot); o = bpy.context.active_object; o.name = name; o.scale = scale
+    bpy.ops.object.transform_apply(scale=True, rotation=False)
+    b = o.modifiers.new("b", "BEVEL"); b.width = bevel; b.segments = 3
+    for p in o.data.polygons: p.use_smooth = True
+    o.data.materials.append(material); return o
