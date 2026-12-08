@@ -1,0 +1,441 @@
+{
+ "styl": "v4",
+ "subs": true,
+ "hudba": "minimal",
+ "tempo": 1.16,
+ "minShot": 800,
+ "tail": 110,
+ "dil": 1,
+ "badge": "DÍL 1",
+ "title": "Vánoční kalamita · Díl 1 · Survivor",
+ "data": "tools/video/dily/prazdny-svet.json",
+ "shots": [
+  {
+   "vo": "Jeden ostrov. Padesát dva obcí. A zima jakou jsme ještě nezažili.",
+   "noSubs": true,
+   "mraz": 0,
+   "mrazy": [
+    {
+     "atWord": "zima",
+     "atOff": -60,
+     "g": 4
+    }
+   ],
+   "cam": {
+    "at": "center",
+    "from": [
+     30000,
+     1.42,
+     -0.2
+    ],
+    "to": [
+     21000,
+     1.3,
+     0.2
+    ],
+    "hard": true,
+    "in": 500
+   },
+   "cams": [
+    {
+     "atWord": "Padesát",
+     "t": 0.5,
+     "misto": "lm:Říčany",
+     "from": [
+      3600,
+      0.75,
+      0.2
+     ],
+     "to": [
+      2400,
+      0.55,
+      0.9
+     ],
+     "tr": "whip"
+    },
+    {
+     "atWord": "zima",
+     "t": 0.5,
+     "misto": "lm:Mnichovice",
+     "from": [
+      3800,
+      0.6,
+      1.7
+     ],
+     "to": [
+      1500,
+      0.22,
+      2.6
+     ],
+     "tr": "push",
+     "in": 500
+    }
+   ],
+   "ui": [
+    {
+     "k": "big",
+     "text": "1",
+     "y": 640,
+     "label": "ostrov",
+     "at": 0,
+     "outWord": "Padesát"
+    },
+    {
+     "k": "big",
+     "text": "52",
+     "y": 640,
+     "label": "obcí",
+     "atWord": "Padesát",
+     "outWord": "zima"
+    },
+    {
+     "k": "big",
+     "text": "ZIMA",
+     "y": 640,
+     "atWord": "zima",
+     "size": 170
+    }
+   ]
+  },
+  {
+   "vo": "Tohle je Vánoční kalamita na Říčansku.",
+   "noSubs": true,
+   "head": "Vánoční|*kalamita*|na Říčansku",
+   "cam": {
+    "at": "center",
+    "cut": false,
+    "from": [
+     1500,
+     0.22,
+     2.6
+    ],
+    "to": [
+     20000,
+     1.25,
+     0.4
+    ],
+    "ms": 2200
+   }
+  },
+  {
+   "vo": "A tvoje obec tě potřebuje.",
+   "noSubs": true,
+   "mraz": 0,
+   "head": "Tvoje obec|tě *potřebuje*",
+   "cam": {
+    "at": "lm:Říčany",
+    "from": [
+     620,
+     0.9,
+     -0.2
+    ],
+    "to": [
+     250,
+     0.6,
+     0.5
+    ],
+    "hard": true,
+    "in": 450,
+    "tr": "push"
+   },
+   "ui": [
+    {
+     "k": "chip",
+     "text": "Říčany · 0 obyvatel",
+     "y": 1330,
+     "size": 70,
+     "at": 250
+    }
+   ]
+  },
+  {
+   "vo": "Pravidla jsou jednoduchá.",
+   "noSubs": true,
+   "head": "*Pravidla*",
+   "cam": {
+    "at": "lm:Říčany",
+    "cut": false,
+    "from": [
+     250,
+     0.6,
+     0.5
+    ],
+    "to": [
+     150,
+     0.42,
+     1.5
+    ],
+    "ms": 1500
+   }
+  },
+  {
+   "vo": "Napiš do komentáře obec ve které bydlíš.",
+   "noSubs": true,
+   "head": "1 · Napiš|svou *obec*",
+   "cam": {
+    "at": "slot:Říčany:0",
+    "cut": false,
+    "from": [
+     150,
+     0.42,
+     1.5
+    ],
+    "to": [
+     85,
+     0.46,
+     0.7
+    ],
+    "ms": 1700
+   },
+   "ui": [
+    {
+     "k": "chip",
+     "text": "💬 Říčany",
+     "y": 1250,
+     "size": 70,
+     "at": 350,
+     "dot": "date"
+    },
+    {
+     "k": "chip",
+     "text": "💬 Mnichovice",
+     "y": 1380,
+     "size": 70,
+     "atWord": "bydlíš",
+     "atOff": -300
+    }
+   ]
+  },
+  {
+   "vo": "Postavím ti tam dům.",
+   "noSubs": true,
+   "head": "2 · Dostaneš|*dům*",
+   "cam": {
+    "at": "slot:Říčany:0",
+    "cut": false,
+    "from": [
+     85,
+     0.46,
+     0.7
+    ],
+    "to": [
+     36,
+     0.3,
+     0.35
+    ],
+    "ms": 1100
+   },
+   "add": {
+    "town": "Říčany",
+    "n": 1,
+    "at": 80
+   },
+   "ui": [
+    {
+     "k": "chip",
+     "text": "@tvoje_jmeno",
+     "y": 760,
+     "size": 84,
+     "at": 550,
+     "dot": "date"
+    }
+   ]
+  },
+  {
+   "vo": "Čím víc vás bude tím silnější opevnění.",
+   "noSubs": true,
+   "head": "3 · Braňte|ji *spolu*",
+   "cam": {
+    "at": "lm:Říčany",
+    "cut": false,
+    "from": [
+     38,
+     0.3,
+     0.35
+    ],
+    "to": [
+     250,
+     0.62,
+     1.2
+    ],
+    "ms": 1500
+   },
+   "cams": [
+    {
+     "atWord": "silnější",
+     "t": 0.5,
+     "misto": "lm:Říčany",
+     "from": [
+      170,
+      0.24,
+      3.1
+     ],
+     "to": [
+      240,
+      0.34,
+      3.6
+     ],
+     "tr": "whip"
+    }
+   ],
+   "add": {
+    "town": "Říčany",
+    "n": 13,
+    "po": 3,
+    "at": 60,
+    "every": 95
+   },
+   "ui": [
+    {
+     "k": "big",
+     "text": "40",
+     "y": 1180,
+     "count": true,
+     "countMs": 1300,
+     "label": "obyvatel",
+     "at": 60
+    }
+   ]
+  },
+  {
+   "vo": "Po každé vlně mrazu nejslabší obce vypadnou.",
+   "mrazy": [
+    {
+     "atWord": "mrazu",
+     "atOff": -250,
+     "g": 5
+    }
+   ],
+   "cam": {
+    "at": "lm:Říčany",
+    "cut": false,
+    "from": [
+     240,
+     0.34,
+     3.6
+    ],
+    "to": [
+     520,
+     0.7,
+     4.2
+    ]
+   },
+   "cams": [
+    {
+     "atWord": "nejslabší",
+     "t": 0.5,
+     "misto": "lm:Kamenice",
+     "from": [
+      420,
+      0.8,
+      2.0
+     ],
+     "to": [
+      170,
+      0.4,
+      2.4
+     ],
+     "tr": "whip"
+    },
+    {
+     "atWord": "vypadnou",
+     "t": 0.5,
+     "misto": "lm:Kunice",
+     "from": [
+      150,
+      0.36,
+      0.4
+     ],
+     "to": [
+      330,
+      0.7,
+      0.9
+     ],
+     "tr": "whip"
+    }
+   ]
+  },
+  {
+   "vo": "Na konci zůstane jen jedna.",
+   "noSubs": true,
+   "head": "52 obcí.|*1* vítěz",
+   "cam": {
+    "at": "center",
+    "from": [
+     8000,
+     0.85,
+     0.2
+    ],
+    "to": [
+     22000,
+     1.3,
+     0.7
+    ],
+    "hard": true,
+    "in": 650,
+    "tr": "push"
+   }
+  },
+  {
+   "vo": "Přežije ta tvoje?",
+   "noSubs": true,
+   "head": "Přežije|ta *tvoje*?",
+   "cam": {
+    "at": "lm:Říčany",
+    "from": [
+     900,
+     1.1,
+     1.0
+    ],
+    "to": [
+     290,
+     0.42,
+     1.9
+    ],
+    "hard": true,
+    "in": 550,
+    "tr": "push"
+   }
+  },
+  {
+   "vo": "Sleduj nás a napiš svou obec.",
+   "noSubs": true,
+   "dur": 2600,
+   "head": "Napiš svou *obec*",
+   "cam": {
+    "at": "lm:Říčany",
+    "cut": false,
+    "from": [
+     290,
+     0.42,
+     1.9
+    ],
+    "to": [
+     420,
+     0.6,
+     2.5
+    ]
+   },
+   "ui": [
+    {
+     "k": "follow",
+     "at": 200
+    },
+    {
+     "k": "chip",
+     "text": "💬 Říčany",
+     "y": 1290,
+     "size": 70,
+     "at": 450
+    },
+    {
+     "k": "chip",
+     "text": "💬 Mukařov",
+     "y": 1420,
+     "size": 70,
+     "at": 800
+    }
+   ]
+  }
+ ]
+}

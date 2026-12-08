@@ -1038,8 +1038,21 @@
       else if (sc.idx > 0 && sc.hardCut && lt < 240) s *= 1 + 0.055 * (1 - E.outCubic(lt / 240));   // ostrý střih: jen krátké „cuknutí“
       else if (nx && nx.type === 'shot' && !nx.noCut && !sc.noCutNext && rem < DEP) { var dp = E.inCubic(1 - rem / DEP); s *= 1 + 0.07 * dp; blur = 4 * dp; }
     }
+    var dx = 0;
+    if (sc && isKit() && sc.type === 'shot') {   // kit: krátké přechody na střizích (whip = švenk do strany, push = průlet dovnitř), bez ztmavnutí
+      var OUT = 130, IN = 200, nx2 = R.script.scenes[sc.idx + 1], cuts = [], best = null;
+      if (sc.idx > 0 && sc.tr) cuts.push({ t: 0, tr: sc.tr });
+      (sc._cuts || []).forEach(function (c) { cuts.push(c); });
+      if (nx2 && nx2.type === 'shot' && nx2.tr) cuts.push({ t: sc.dur, tr: nx2.tr });
+      cuts.forEach(function (c) { var d = lt - c.t; if (d >= -OUT && d < IN && (!best || Math.abs(d) < Math.abs(best.d))) best = { d: d, tr: c.tr }; });
+      if (best && best.tr !== 'cut') {
+        var k = best.d < 0 ? E.inCubic(1 + best.d / OUT) : 1 - E.outCubic(best.d / IN), dir = best.d < 0 ? -1 : 1;
+        if (best.tr === 'push') { s *= best.d < 0 ? 1 + 0.22 * k : 1 + 0.16 * k; blur = 9 * k; }
+        else { s *= 1 + 0.16 * k; dx = dir * 78 * k; blur = 12 * k; }
+      }
+    }
     var dw = gc.width * s, dh = gc.height * s;
-    try { if (blur > 0.4) g.filter = 'blur(' + blur.toFixed(1) + 'px)'; g.drawImage(gc, (W - dw) / 2, (H - dh) / 2, dw, dh); } catch (e) {}
+    try { if (blur > 0.4) g.filter = 'blur(' + blur.toFixed(1) + 'px)'; g.drawImage(gc, (W - dw) / 2 + (dx || 0), (H - dh) / 2, dw, dh); } catch (e) {}
     try { g.filter = 'none'; } catch (e) {}
   }
   // tint Noc + 2 rozmazané bloby (světle modrý .6, tmavě modrý .35), pomalu se hýbou
@@ -1976,7 +1989,9 @@
       gcall('orbit', 0); gcall('camFree', true);
       // časování podle slova hlasu: atWord = začátek slova (+ atOff ms); platí pro grafiku, přidávání domků i střihy kamery
       var naSlovo = function (o) { if (o && o.atWord) { var w0 = wordStart(s, new RegExp(o.atWord, 'i'), null); if (w0 != null) o.at = Math.max(0, Math.round(w0 + (o.atOff || 0))); }  if (o && o.outWord) { var w1 = wordStart(s, new RegExp(o.outWord, 'i'), null); if (w1 != null) o.out = Math.round(w1); } };
-      (s.ui || []).forEach(naSlovo); naSlovo(s.add); (s.cams || []).forEach(naSlovo);
+      (s.ui || []).forEach(naSlovo); naSlovo(s.add); (s.cams || []).forEach(naSlovo); (s.mrazy || []).forEach(naSlovo);
+      (s.mrazy || []).forEach(function (m) { later(function () { gcall('setFrost', m.g, 0); }, m.at || 0); });
+      s._cuts = (s.cams || []).map(function (k) { return { t: k.at != null && typeof k.at === 'number' ? k.at : Math.round((k.t || 0.5) * s.dur), tr: k.tr || 'whip' }; });
       // další střihy kamery uvnitř jedné věty: cams: [{ at: ms | t: 0..1 | atWord, at místo, from, to, in }]
       (s.cams || []).forEach(function (k) {
         var kdy = k.at != null && typeof k.at === 'number' ? k.at : Math.round((k.t || 0.5) * s.dur);
@@ -2087,7 +2102,7 @@
     opts = opts || {};
     var scenes = (def.shots || []).map(function (sh, i, all) {
       var s = { type: 'shot', role: 'content', vo: sh.vo || '', cam: sh.cam, ui: sh.ui || [], add: sh.add || null, mraz: sh.mraz == null ? null : sh.mraz, walk: sh.walk || null, flags: sh.flags || null, voStart: sh.voStart == null ? 60 : sh.voStart, noSubs: !!sh.noSubs, last: i === all.length - 1,
-        cams: sh.cams || null, hero: sh.hero || null, head: sh.head || '', headColor: sh.headColor, headSize: sh.headSize, headAt: sh.headAt };
+        cams: sh.cams || null, mrazy: sh.mrazy || null, tr: sh.tr || (sh.cam && sh.cam.tr) || '', hero: sh.hero || null, head: sh.head || '', headColor: sh.headColor, headSize: sh.headSize, headAt: sh.headAt };
       s.headNew = !!s.head && (i === 0 || all[i - 1].head !== sh.head); s.headKeep = !!s.head && i < all.length - 1 && all[i + 1].head === sh.head;
       s.hardCut = !!(sh.cam && sh.cam.hard); s.noCut = !!(sh.cam && (sh.cam.cut === false || sh.cam.hard)); s.noCutNext = !!(all[i + 1] && all[i + 1].cam && (all[i + 1].cam.cut === false || all[i + 1].cam.hard));   // hard = ostrý střih bez zatmívačky
       if (sh.dur) s.durFixed = sh.dur;
