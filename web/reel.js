@@ -24,8 +24,11 @@
   var FONT = FONT_H;
   // styl v3 = „hybrid“ (v2 + motion grafika podle faceless explaineru: Archivo zdola, záře, infografiky, žlutý akcent, jedna lišta nahoře)
   var HYACC = '#FFB32F', HYBLUE = '#2F6FF0';
-  function isV2() { var st = R && R.script && R.script.styl; return st === 'v2' || st === 'v3'; }
-  function isHy() { return !!(R && R.script && R.script.styl === 'v3'); }
+  function isV2() { var st = R && R.script && R.script.styl; return st === 'v2' || st === 'v3' || st === 'v4'; }
+  function isHy() { return !!(R && R.script && (R.script.styl === 'v3' || R.script.styl === 'v4')); }
+  // styl v4 = RADAR kit (design systém 23. 11.): Mona Sans, jedno žluté slovo, focus pull, logo vlevo nahoře, sklo, FOLLOW pilulka, bez zoom-through
+  function isKit() { return !!(R && R.script && R.script.styl === 'v4'); }
+  var FONT_K = '"Mona Sans", "Archivo", "Inter", "Segoe UI", Roboto, Arial, sans-serif';
   var TIERS = { wood: { label: 'osada' }, silver: { label: 'ves' }, gold: { label: 'městys' }, plat: { label: 'město' } };
 
   // ------------------------------------------------------------------ utility
@@ -1004,7 +1007,8 @@
   // Archivo (expanded 125 %, 800, -0.02em) pro nadpisy/čísla/titulky, Inter pro text v bublinách a popisky.
   // Bez sítě: fallback Inter + lehké horizontální roztažení (HX), aby zůstal „expanded“ charakter.
   var HX = 1;
-  function hf(g, size, weight) { g.font = (weight || 800) + ' ' + Math.round(size) + 'px ' + FONT_H; try { g.fontStretch = 'expanded'; g.letterSpacing = '-0.02em'; } catch (e) {} }
+  function hf(g, size, weight) { var k = isKit(); g.font = (weight || 800) + ' ' + Math.round(size) + 'px ' + (k ? FONT_K : FONT_H); try { g.fontStretch = k ? 'normal' : 'expanded'; g.letterSpacing = '-0.02em'; } catch (e) {} }
+  function af(g, size, weight) { g.font = (weight || 800) + ' ' + Math.round(size) + 'px ' + FONT_H; try { g.fontStretch = 'expanded'; g.letterSpacing = '-0.02em'; } catch (e) {} }   // Archivo Expanded: velká čísla, FOLLOW
   function bf(g, size, weight) { g.font = (weight || 600) + ' ' + Math.round(size) + 'px ' + FONT_B; try { g.fontStretch = 'normal'; g.letterSpacing = '0px'; } catch (e) {} }
   function hw(g, text) { return g.measureText(text).width * HX; }
   function htext(g, text, x, y) {
@@ -1028,7 +1032,7 @@
     g.fillStyle = C.night; g.fillRect(0, 0, W, H);
     if (!gc || !gc.width) return;
     var s = Math.max(W / gc.width, H / gc.height), blur = 0;
-    if (sc && isHy() && sc.type === 'shot') {   // hybrid: zoom-through na střihu (nový záběr doletí z přiblížení, odcházející ujede dopředu); souvislé záběry (cut:false) bez střihu
+    if (sc && isHy() && !isKit() && sc.type === 'shot') {   // hybrid: zoom-through na střihu (nový záběr doletí z přiblížení, odcházející ujede dopředu); souvislé záběry (cut:false) bez střihu
       var ARR = 460, DEP = 170, rem = sc.dur - lt, nx = R.script.scenes[sc.idx + 1];
       if (sc.idx > 0 && !sc.noCut && lt < ARR) s *= 1 + 0.11 * (1 - E.outCubic(lt / ARR));
       else if (sc.idx > 0 && sc.hardCut && lt < 240) s *= 1 + 0.055 * (1 - E.outCubic(lt / 240));   // ostrý střih: jen krátké „cuknutí“
@@ -1080,6 +1084,7 @@
   // čip (pill): glass, text Inter 600 bílý, čísla Archivo akcent; o.solid = plná akcentová výplň s tmavým textem
   function chip(g, text, cx, y, o) {
     o = o || {};
+    if (isKit()) return chipKit(g, text, cx, y, o);
     var size = o.size || 34, h = size * 1.75, padX = size * 0.75, parts = String(text).split(' '), ws = [], tw = 0, sp = size * 0.28;
     parts.forEach(function (p) { var num = !o.solid && /^[+#]?\d[\d\s/]*%?$/.test(p); if (num) hf(g, size * 1.1, 800); else bf(g, size, 700); var w = num ? hw(g, p) : g.measureText(p).width; ws.push([w, num]); tw += w; });
     tw += sp * (parts.length - 1);
@@ -1153,6 +1158,83 @@
     return h;
   }
   // řádek nadpisu (Archivo): slova pop-in s malým zpožděním. o.box = glass pozadí, o.solid = akcentový blok s tmavým textem
+  // ================================================================== KIT (styl v4)
+  // nadpis podle kitu: slova naskakují po 80 ms, focus pull ze 112 % a rozostření, jedno žluté slovo (*slovo*), bílá/žlutá záře a měkký tmavý stín pod textem (čitelnost na sněhu)
+  function kLineKit(g, text, cx, y, size, lt, delay, o) {
+    var weight = o.weight || 800, maxW = o.maxW || 940, words = String(text).split(' '), keys = words.map(function (w) { return w.indexOf('*') >= 0; });
+    words = words.map(function (w) { return w.replace(/\*/g, ''); });
+    size = hfit(g, words.join(' '), maxW, size, weight, 30); hf(g, size, weight);
+    var sp = size * 0.26, ws = words.map(function (w) { return hw(g, w); }), total = ws.reduce(function (a, b) { return a + b; }, 0) + sp * (words.length - 1);
+    var outT = o.out, pOut = outT != null ? prog(lt, outT, outT + 250) : 0;
+    if (lt < delay || pOut >= 1) return { w: total, h: size };
+    var q = E.inCubic(pOut), x = cx - total / 2, vis = E.outCubic(prog(lt, delay, delay + 300)) * (1 - q);
+    g.save(); g.globalAlpha = 0.34 * vis; var bg = g.createRadialGradient(cx, y, 0, cx, y, total * 0.62); bg.addColorStop(0, 'rgba(4,10,34,1)'); bg.addColorStop(1, 'rgba(4,10,34,0)');
+    g.translate(cx, y); g.scale(1, Math.min(1, size * 1.5 / (total * 0.62))); g.translate(-cx, -y); g.fillStyle = bg; g.fillRect(cx - total, y - total, total * 2, total * 2); g.restore();
+    g.textBaseline = 'middle'; g.textAlign = 'center';
+    for (var i = 0; i < words.length; i++) {
+      var d0 = delay + i * 80, p = prog(lt, d0, d0 + 300), cxw = x + ws[i] / 2;
+      if (p > 0) {
+        var e = 1 - Math.pow(2, -10 * p); if (p >= 1) e = 1;
+        var scl = (1.12 - 0.12 * e) * (1 + 0.05 * q), bl = (1 - e) * 10 + q * 8;
+        g.save(); g.globalAlpha = clamp(p * 2.5, 0, 1) * (1 - q); g.translate(cxw, y + (1 - e) * 22); g.scale(scl, scl);
+        if (bl > 0.3) { try { g.filter = 'blur(' + bl.toFixed(1) + 'px)'; } catch (er) {} }
+        hf(g, size, weight); g.fillStyle = keys[i] ? HYACC : (o.color || C.white);
+        g.shadowColor = 'rgba(0,10,40,0.6)'; g.shadowBlur = size * 0.3; g.shadowOffsetY = size * 0.05; g.fillText(words[i], 0, 0);
+        g.shadowOffsetY = 0; g.shadowColor = keys[i] ? 'rgba(255,179,47,0.5)' : 'rgba(255,255,255,0.38)'; g.shadowBlur = keys[i] ? 22 : 18; g.fillText(words[i], 0, 0);
+        g.restore();
+      }
+      x += ws[i] + sp;
+    }
+    return { w: total, h: size };
+  }
+  // sklo: rozmazaný a zesvětlený záběr pod tvarem, 2px okraj, horní lesk, stín
+  function glassKit(g, x, y, w, h, r, alpha) {
+    g.save(); g.globalAlpha = alpha == null ? 1 : alpha;
+    g.save(); g.shadowColor = 'rgba(0,0,0,0.4)'; g.shadowBlur = 52; g.shadowOffsetY = 20; g.fillStyle = 'rgba(10,18,51,0.35)'; rr(g, x, y, w, h, r); g.fill(); g.restore();
+    g.save(); rr(g, x, y, w, h, r); g.clip();
+    try { g.filter = 'blur(21px) saturate(1.4)'; var m = 44; g.drawImage(g.canvas, Math.max(0, x - m), Math.max(0, y - m), w + m * 2, h + m * 2, Math.max(0, x - m), Math.max(0, y - m), w + m * 2, h + m * 2); g.filter = 'none'; } catch (e) {}
+    g.fillStyle = 'rgba(255,255,255,0.09)'; g.fillRect(x, y, w, h);
+    var hl = g.createLinearGradient(0, y, 0, y + h * 0.5); hl.addColorStop(0, 'rgba(255,255,255,0.20)'); hl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = hl; g.fillRect(x, y, w, h * 0.5);
+    g.restore();
+    g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 2; rr(g, x + 1, y + 1, w - 2, h - 2, r); g.stroke();
+    g.restore();
+  }
+  // chip místa / data: skleněná pilulka, tečka (místo modrá, datum žlutá), Mona Sans 700
+  function chipKit(g, text, cx, y, o) {
+    var size = o.size || 44, h = size * 1.9, sc = o.scale == null ? 1 : Math.max(0.001, o.scale); hf(g, size, 700);
+    var tw = hw(g, text), w = tw + size * 2.3, x = o.align === 'left' ? cx : o.align === 'right' ? cx - w : cx - w / 2;
+    g.save(); g.translate(x + w / 2, y); g.scale(sc, sc); g.translate(-(x + w / 2), -y); g.globalAlpha = o.alpha == null ? 1 : o.alpha;
+    glassKit(g, x, y - h / 2, w, h, h / 2, 1);
+    g.fillStyle = o.dot || '#66B2FF'; g.beginPath(); g.arc(x + size * 0.8, y, size * 0.2, 0, 7); g.fill();
+    g.fillStyle = C.white; g.textAlign = 'left'; g.textBaseline = 'middle'; g.shadowColor = 'rgba(0,10,40,0.5)'; g.shadowBlur = 10; hf(g, size, 700); g.fillText(text, x + size * 1.35, y + 2);
+    g.restore(); return w;
+  }
+  // velké číslo / jedno slovo: Archivo Expanded, žlutá se září, focus pull
+  function drawBigKit(g, u, lt, oa) {
+    var at = u.at || 0, p = prog(lt, at, at + 300); if (p <= 0) return; var e = 1 - Math.pow(2, -10 * p); if (p >= 1) e = 1;
+    var size = u.size || 190, x = u.x == null ? W / 2 : u.x, y = u.y == null ? 760 : u.y, txt = String(u.text), m = /^([+]?)(\d+)(.*)$/.exec(txt);
+    if (m && u.count && +m[2] > 1) txt = m[1] + Math.round(+m[2] * E.outCubic(prog(lt, at + 60, at + 60 + (u.countMs || 900)))) + m[3];
+    g.save(); g.globalAlpha = clamp(p * 2.5, 0, 1) * oa; g.translate(x, y + (1 - e) * 22); g.scale(1.12 - 0.12 * e, 1.12 - 0.12 * e);
+    if (e < 0.97) { try { g.filter = 'blur(' + ((1 - e) * 10).toFixed(1) + 'px)'; } catch (er) {} }
+    af(g, size, 800); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = u.color === 'white' ? C.white : HYACC;
+    g.shadowColor = 'rgba(0,10,40,0.6)'; g.shadowBlur = size * 0.25; g.shadowOffsetY = size * 0.04; g.fillText(txt, 0, 0);
+    g.shadowOffsetY = 0; g.shadowColor = 'rgba(255,179,47,0.5)'; g.shadowBlur = 22; g.fillText(txt, 0, 0); g.restore();
+    if (u.label) { var lp = prog(lt, at + 220, at + 520); if (lp > 0) { g.save(); g.globalAlpha = E.outCubic(lp) * oa; hf(g, u.labelSize || 54, 700); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = C.white; g.shadowColor = 'rgba(0,10,40,0.6)'; g.shadowBlur = 16; g.shadowOffsetY = 3; g.fillText(u.label, x, y + size * 0.72); g.restore(); } }
+  }
+  // FOLLOW pilulka: kolečko loga (pop) → pilulka se roztáhne jako kapka → FOLLOW zaostří se stažením prostrkání → lesk
+  function drawFollowKit(g, u, lt) {
+    var at = u.at || 0, p0 = prog(lt, at, at + 220); if (p0 <= 0) return;
+    var cy = u.y == null ? 1052 : u.y, PH = 211, PW = 919, cx = W / 2, grow = E.outCubic(prog(lt, at + 180, at + 640)), w = PH + (PW - PH) * grow, x = cx - w / 2;
+    g.save(); var sc = popS(p0); g.translate(cx, cy); g.scale(sc, sc); g.translate(-cx, -cy); g.globalAlpha = popA(p0);
+    glassKit(g, x, cy - PH / 2, w, PH, PH / 2, 1);
+    var r = PH / 2 - 22, lx = x + PH / 2, lg = g.createLinearGradient(0, cy - r, 0, cy + r); lg.addColorStop(0, '#63B3FF'); lg.addColorStop(1, '#233C8F');
+    g.fillStyle = lg; g.beginPath(); g.arc(lx, cy, r, 0, 7); g.fill();
+    if (R.logoImg && R.logoImg.complete && R.logoImg.naturalWidth) { g.save(); g.beginPath(); g.arc(lx, cy, r, 0, 7); g.clip(); var ls = r * 2.9; g.drawImage(R.logoImg, lx - ls / 2, cy - ls * 0.4945, ls, ls); g.restore(); }
+    var tp = prog(lt, at + 420, at + 820); if (tp > 0) { var te = E.outCubic(tp); g.save(); g.globalAlpha = te; af(g, 92, 800); try { g.letterSpacing = (0.18 - 0.2 * te).toFixed(3) + 'em'; if (te < 0.95) g.filter = 'blur(' + ((1 - te) * 8).toFixed(1) + 'px)'; } catch (e) {}
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = C.white; g.shadowColor = 'rgba(255,255,255,0.38)'; g.shadowBlur = 18; g.fillText('FOLLOW', cx + PH * 0.42, cy + 4); g.restore(); }
+    var sh = prog(lt, at + 900, at + 1500); if (sh > 0 && sh < 1) { g.save(); rr(g, x, cy - PH / 2, w, PH, PH / 2); g.clip(); var sx = x - 200 + (w + 400) * sh, gr = g.createLinearGradient(sx - 120, 0, sx + 120, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.28)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x, cy - PH / 2, w, PH); g.restore(); }
+    g.restore();
+  }
   // ================================================================== HYBRID (styl v3)
   // nadpis: slova vyjíždějí zezdola z masky, jemná záře, klíčové slovo (*slovo*) se z úzkého a tenkého roztáhne do širokého a tučného
   var HY_STRETCH = ['condensed', 'semi-condensed', 'normal', 'semi-expanded', 'expanded'];
@@ -1272,6 +1354,7 @@
 
   function kLine(g, text, cx, y, size, lt, delay, o) {
     o = o || {};
+    if (o.kit) return kLineKit(g, text, cx, y, size, lt, delay, o);
     if (o.hy) return kLineHy(g, text, cx, y, size, lt, delay, o);
     var weight = o.weight || 800, stagger = o.stagger == null ? 45 : o.stagger, maxW = o.maxW || 960;
     size = hfit(g, text, maxW - ((o.box || o.solid) ? 80 : 0), size, weight, 28); hf(g, size, weight);
@@ -1913,6 +1996,7 @@
         if (hb) { later(function () { gcall('hero', 'build', { ms: hb.ms || 3200 }); }, hb.at || 0);
           var htm = gsync('hero', 'times', { ms: hb.ms || 3200 }); (Array.isArray(htm) ? htm : []).forEach(function (x, i) { var tt = ((hb.at || 0) + x.t) / 1000; if (x.boom) AU.boom(tt + 0.3); else AU.pop(tt + 0.08, 400 + i * 48); }); }
         if (hwk) { later(function () { gcall('hero', 'walk', hwk); }, hwk.at || 0); if (hwk.wave) AU.ping(((hwk.at || 0) + (hwk.ms || 2400)) / 1000, 1320); } }
+      if (s.mraz != null) gcall('setFrost', s.mraz, 0);
       if (s.add) for (var i = 0; i < (s.add.n || 1); i++) (function (i2) {
         later(function () { gcall('addPlayers', s.add.town, [{}]); }, (s.add.at || 500) + i2 * (s.add.every || 260));
         AU.pop(((s.add.at || 500) + i2 * (s.add.every || 260)) / 1000 + 0.05, 520 + i2 * 70);
@@ -1940,7 +2024,7 @@
       });
       // velký nadpis nahoře (2–3 slova): drží přes záběry se stejným textem, při změně naskočí znovu
       if (s.head) { g.save(); g.translate(W / 2, isHy() ? 470 : 440); g.rotate(isHy() ? 0 : -0.025); var hl = String(s.head).split('|');
-        hl.forEach(function (ln, i) { kLine(g, up(ln), 0, i * 118, s.headSize || 104, s.headNew ? lt : lt + 5000, s.headNew ? (s.headAt || 0) + i * 120 : 0, { out: s.headKeep || s.last ? 1e9 : out + (s.headNew ? 0 : 5000), stagger: 60, maxW: 980, color: s.headColor === 'acc' ? C.acc : s.headColor || C.white, weight: 900, outline: true, hy: isHy() }); });
+        hl.forEach(function (ln, i) { kLine(g, isKit() ? ln : up(ln), 0, i * (isKit() ? 104 : 118), s.headSize || (isKit() ? 98 : 104), s.headNew ? lt : lt + 5000, s.headNew ? (s.headAt || 0) + i * 120 : 0, { out: s.headKeep || s.last ? 1e9 : out + (s.headNew ? 0 : 5000), stagger: 60, maxW: 980, color: s.headColor === 'acc' ? C.acc : s.headColor || C.white, weight: isKit() ? 800 : 900, outline: true, hy: isHy(), kit: isKit() }); });
         g.restore(); }
       var HP = (s.ui || []).some(function (u) { return u.k === 'herotag'; }) && G() && G().heroPts ? G().heroPts() : null;
       (s.ui || []).forEach(function (u) {
@@ -1953,7 +2037,9 @@
         if (u.k === 'slots') { drawSlots(g, u, lt, oa); return; }
         if (u.k === 'timeline') { drawTimeline(g, u, lt, oa); return; }
         if (u.k === 'title') kLine(g, up(u.text), x, y, u.size || 96, lt, at, { out: s.last ? 1e9 : out, stagger: 55, maxW: u.maxW || 940, box: u.box, solid: u.solid });
-        else if (u.k === 'chip') chip(g, u.text, x, y, { size: u.size || 36, solid: !!u.solid, scale: popS(p), alpha: popA(p) * oa });
+        else if (u.k === 'chip') chip(g, u.text, x, y, { size: u.size || (isKit() ? 54 : 36), solid: !!u.solid, scale: popS(p), alpha: popA(p) * oa, dot: u.dot === 'date' ? HYACC : null });
+        else if (u.k === 'big') drawBigKit(g, u, lt, oa);
+        else if (u.k === 'follow') drawFollowKit(g, u, lt);
         else if (u.k === 'stamp') stamp(g, u.text, x, y, { size: u.size || 64, p: p, alpha: oa, rot: u.rot == null ? -0.06 : u.rot });
         else if (u.k === 'num') {
           var nv = String(u.num), nn = /^\d[\d ]*$/.test(nv) ? parseInt(nv.replace(/ /g, ''), 10) : null;   // čísla se roztočí od nuly
@@ -1989,7 +2075,7 @@
   function scriptFromShots(def, opts) {
     opts = opts || {};
     var scenes = (def.shots || []).map(function (sh, i, all) {
-      var s = { type: 'shot', role: 'content', vo: sh.vo || '', cam: sh.cam, ui: sh.ui || [], add: sh.add || null, walk: sh.walk || null, flags: sh.flags || null, voStart: sh.voStart == null ? 60 : sh.voStart, noSubs: !!sh.noSubs, last: i === all.length - 1,
+      var s = { type: 'shot', role: 'content', vo: sh.vo || '', cam: sh.cam, ui: sh.ui || [], add: sh.add || null, mraz: sh.mraz == null ? null : sh.mraz, walk: sh.walk || null, flags: sh.flags || null, voStart: sh.voStart == null ? 60 : sh.voStart, noSubs: !!sh.noSubs, last: i === all.length - 1,
         hero: sh.hero || null, head: sh.head || '', headColor: sh.headColor, headSize: sh.headSize, headAt: sh.headAt };
       s.headNew = !!s.head && (i === 0 || all[i - 1].head !== sh.head); s.headKeep = !!s.head && i < all.length - 1 && all[i + 1].head === sh.head;
       s.hardCut = !!(sh.cam && sh.cam.hard); s.noCut = !!(sh.cam && (sh.cam.cut === false || sh.cam.hard)); s.noCutNext = !!(all[i + 1] && all[i + 1].cam && (all[i + 1].cam.cut === false || all[i + 1].cam.hard));   // hard = ostrý střih bez zatmívačky
@@ -1997,7 +2083,8 @@
       (s.ui || []).forEach(function (u) { if ((u.k === 'end' || u.k === 'endq') && !u.handle) u.handle = opts.handle || ''; if (u.k === 'flag' && G() && G().stat && G().stat().svg) s.assets = { flag: G().stat().svg }; });
       return s;
     });
-    var script = { version: 2, day: def.dil || 1, hook: 'dil', title: def.title || ('Postav si Říčansko · Díl ' + (def.dil || 1)), opts: opts, scenes: scenes, styl: def.styl || '', badge: def.badge || ('DÍL ' + (def.dil || 1)), subMax: (def.styl === 'v2' || def.styl === 'v3') ? 3 : 0, subs: !!def.subs };
+    if (def.styl === 'v4' && !R.logoImg) { R.logoImg = new Image(); R.logoImg.src = 'radar-logo-white.png'; }   // logo RADAR se načte předem, při výrobě snímek po snímku už na síť nečeká
+    var script = { version: 2, day: def.dil || 1, hook: 'dil', title: def.title || ('Postav si Říčansko · Díl ' + (def.dil || 1)), opts: opts, scenes: scenes, styl: def.styl || '', badge: def.badge || ('DÍL ' + (def.dil || 1)), subMax: (def.styl === 'v2' || def.styl === 'v3') ? 3 : def.styl === 'v4' ? 4 : 0, subs: !!def.subs };
     if (def.hero) gcall('hero', 'place', def.hero); else gcall('hero', 'hide');
     layout(script);
     return script;
@@ -2379,6 +2466,9 @@
     if (isHy() && !(sc.ui || []).some(function (u) { return u.k === 'endq' && lt > (u.at || 0) + 200; })) drawBarHy(g, t);
     var appear = sType === 'hook' ? E.outCubic(prog(lt, 400, 800)) : sType === 'outro' ? 1 - prog(lt, 0, 300) + prog(lt, sc.dur - 420, sc.dur - 60) : 1;
     if (appear <= 0) return;
+    if (isKit()) { if (!R.logoImg) { R.logoImg = new Image(); R.logoImg.src = 'radar-logo-white.png'; }
+      g.save(); var tg = g.createLinearGradient(0, 0, 0, 430); tg.addColorStop(0, 'rgba(10,18,51,0.5)'); tg.addColorStop(1, 'rgba(10,18,51,0)'); g.fillStyle = tg; g.fillRect(0, 0, W, 430);
+      if (R.logoImg.complete && R.logoImg.naturalWidth) g.drawImage(R.logoImg, -41, 19, 598, 598); g.restore(); return; }
     if (isV2()) { if ((sc.ui || []).some(function (u) { return u.k === 'endq' && lt > (u.at || 0) + 200; })) return;
       g.save(); var bp = 1; /* štítek dílu je vidět od prvního snímku (náhled v mřížce) */ chip(g, script.badge, 56, 290, { size: 34, solid: true, align: 'left', scale: popS(bp), alpha: popA(bp) });
       hf(g, 40, 800); try { g.letterSpacing = '0.04em'; } catch (e) {} g.fillStyle = C.white; g.textBaseline = 'middle'; g.textAlign = 'right'; g.shadowColor = 'rgba(0,0,0,0.45)'; g.shadowBlur = 14; g.fillText('RADAR', W - 56, 290); g.restore(); return; }
@@ -2423,24 +2513,25 @@
     if (R._lastChunk !== sc.idx + ':' + ci) { R._lastChunk = sc.idx + ':' + ci; R._chunkAt = t; }
     var pop = prog(t - R._chunkAt, 0, 180), sc2 = popS(pop);
     var v2 = isV2(), fullText = ch.map(function (j) { return ws[j].w; }).join(' ');
-    if (v2) ch = ch.filter(function (j) { return j <= wi; });
+    var kitS = isKit(); if (v2 && !kitS) ch = ch.filter(function (j) { return j <= wi; });
     var words = ch.map(function (j) { return v2 ? ws[j].w : subDisplay(ws[j].w); });
     var disp = [], map = [];
     for (var a = 0; a < words.length; a++) {
       if (words[a] === '+' && a + 1 < words.length) { disp.push('+' + words[a + 1]); map.push([ch[a], ch[a + 1]]); a++; }
       else { disp.push(words[a]); map.push([ch[a]]); }
     }
-    var size = v2 ? 74 : 66, padX = v2 ? 16 : 10, sp = 22;
+    var size = kitS ? 62 : v2 ? 74 : 66, padX = kitS ? 0 : v2 ? 16 : 10, sp = kitS ? 17 : 22;
     var text = v2 ? fullText : disp.join(' '); size = hfit(g, text, 900 - padX * 2 * disp.length, size, 700, 44); hf(g, size, 700);
     var widths = disp.map(function (w) { return hw(g, w); });
     var tot = widths.reduce(function (x1, y1) { return x1 + y1; }, 0) + sp * (disp.length - 1) + padX * 2;
-    var y = H - SAFE_BOTTOM - 160, x = W / 2 - tot / 2 + padX;
+    var y = kitS ? 1150 : H - SAFE_BOTTOM - 160, x = W / 2 - tot / 2 + padX;
     g.save(); g.translate(W / 2, y); g.scale(sc2, sc2); g.translate(-W / 2, -y);
     g.globalAlpha = popA(pop);
     g.textBaseline = 'middle'; g.textAlign = 'left';
     for (var d = 0; d < disp.length; d++) {
       var active = map[d].indexOf(wi) >= 0, spoken = map[d][0] <= wi;
-      if (active && v2) { g.fillStyle = C.blue; rr(g, x - padX, y - size * 0.66, widths[d] + padX * 2, size * 1.32, 14); g.fill(); g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 3; rr(g, x - padX, y - size * 0.66, widths[d] + padX * 2, size * 1.32, 14); g.stroke(); g.fillStyle = C.white; hf(g, size, 700); htext(g, disp[d], x, y + 1); }
+      if (kitS) { g.save(); g.fillStyle = active ? HYACC : C.white; hf(g, size, 700); g.shadowColor = 'rgba(0,10,40,0.6)'; g.shadowBlur = 20; g.shadowOffsetY = 4; htext(g, disp[d], x, y + 1); g.shadowOffsetY = 0; g.shadowBlur = active ? 22 : 8; g.shadowColor = active ? 'rgba(255,179,47,0.5)' : 'rgba(0,0,0,0.35)'; htext(g, disp[d], x, y + 1); g.restore(); }
+      else if (active && v2) { g.fillStyle = C.blue; rr(g, x - padX, y - size * 0.66, widths[d] + padX * 2, size * 1.32, 14); g.fill(); g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 3; rr(g, x - padX, y - size * 0.66, widths[d] + padX * 2, size * 1.32, 14); g.stroke(); g.fillStyle = C.white; hf(g, size, 700); htext(g, disp[d], x, y + 1); }
       else if (active) { g.fillStyle = C.acc; rr(g, x - padX, y - size * 0.6, widths[d] + padX * 2, size * 1.2, 8); g.fill(); g.fillStyle = C.ink; hf(g, size, 700); htext(g, disp[d], x, y + 1); }
       else { g.save(); g.globalAlpha *= spoken ? 1 : 0.45; g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = 14; g.shadowOffsetY = 4; g.fillStyle = C.white; hf(g, size, 700); htext(g, disp[d], x, y + 1); g.restore(); }
       x += widths[d] + sp;
@@ -2539,7 +2630,7 @@
     if (!R._localFonts && window.FontFace) {
       var LAT = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
       var EXT = 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF';
-      R._localFonts = [['Archivo', 'archivo-latin-wdth-normal.woff2', LAT, '62% 125%'], ['Archivo', 'archivo-latin-ext-wdth-normal.woff2', EXT, '62% 125%'], ['Inter', 'inter-latin-wght-normal.woff2', LAT, ''], ['Inter', 'inter-latin-ext-wght-normal.woff2', EXT, '']].map(function (d) {
+      R._localFonts = [['Mona Sans', 'mona-sans-wdth-wght.ttf', 'U+0000-024F,U+2000-206F,U+20AC,U+2191,U+2193,U+2212', '75% 125%'], ['Archivo', 'archivo-latin-wdth-normal.woff2', LAT, '62% 125%'], ['Archivo', 'archivo-latin-ext-wdth-normal.woff2', EXT, '62% 125%'], ['Inter', 'inter-latin-wght-normal.woff2', LAT, ''], ['Inter', 'inter-latin-ext-wght-normal.woff2', EXT, '']].map(function (d) {
         var desc = { weight: '100 900', unicodeRange: d[2] }; if (d[3]) desc.stretch = d[3];
         try { var ff = new FontFace(d[0], 'url(vendor/fonts/' + d[1] + ')', desc); document.fonts.add(ff); return ff.load().catch(function () { return null; }); } catch (e) { return Promise.resolve(null); }
       });
@@ -2547,7 +2638,7 @@
     if (!R._fontLink && opts.fonts !== false && !document.querySelector('link[href*="family=Archivo"]') && opts.fonts !== 'local' && !document.querySelector('link[href*="family=Archivo"]')) {
       var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = FONTS_CSS; document.head.appendChild(l); R._fontLink = l;
     }
-    var load = Promise.all(R._localFonts || []).then(function () { return Promise.all(['800', '700'].map(function (w) { return document.fonts.load(w + ' 64px Archivo').catch(function () { return []; }); })); })
+    var load = Promise.all(R._localFonts || []).then(function () { return Promise.all(['800', '700'].map(function (w) { return document.fonts.load(w + ' 64px Archivo').catch(function () { return []; }); }).concat(['800', '700'].map(function (w) { return document.fonts.load(w + ' 64px "Mona Sans"').catch(function () { return []; }); }))); })
       .then(function () { return document.fonts.ready; });
     return Promise.race([load, sleep(opts.fontTimeout || 3500)]).then(function () {
       R.archivo = archivoLoaded(); R.fontsDone = R.archivo;   // bez Archiva to zkusí při příštím play znovu

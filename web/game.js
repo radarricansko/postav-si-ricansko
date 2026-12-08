@@ -83,7 +83,7 @@ R.setClearColor(0x000000,0);R.autoClear=true;
 const scene=new T.Scene();
 let SKYTEX,SKYC;const FOGC=new T.Color(PAL.fog);scene.fog=new T.Fog(FOGC,600,2600);
 {const c=document.createElement("canvas");c.width=4;c.height=256;const g=c.getContext("2d");const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,PAL.sky[0]);gr.addColorStop(.55,PAL.sky[1]);gr.addColorStop(.8,PAL.sky[2]);gr.addColorStop(1,PAL.sky[3]);g.fillStyle=gr;g.fillRect(0,0,4,256);SKYC=c;scene.background=SKYTEX=new T.CanvasTexture(c)}
-const cam=new T.PerspectiveCamera(34,innerWidth/innerHeight,2,24000);if(window.DOPL)DOPL.setView(cam,R);
+const cam=new T.PerspectiveCamera(34,innerWidth/innerHeight,2,90000);if(window.DOPL)DOPL.setView(cam,R);
 const ctr=new T.OrbitControls(cam,canvas);ctr.enableDamping=true;ctr.dampingFactor=.08;ctr.maxPolarAngle=1.32;ctr.minDistance=14;ctr.maxDistance=2600;ctr.screenSpacePanning=false;ctr.zoomSpeed=1.2;ctr.touches={ONE:T.TOUCH.PAN,TWO:T.TOUCH.DOLLY_ROTATE};ctr.mouseButtons={LEFT:T.MOUSE.PAN,MIDDLE:T.MOUSE.DOLLY,RIGHT:T.MOUSE.ROTATE};
 /* klávesnice: WSAD / šipky = posun, Q/E = otočení, R/F nebo +/− = přiblížení, Shift = rychleji */
 const KEYS=new Set();addEventListener("keydown",e=>{if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey)return;const k=e.key.toLowerCase();if(k.length===1&&"wsadqerf+-".includes(k)||k.startsWith("arrow")||k==="shift"){KEYS.add(k);if(k.startsWith("arrow"))e.preventDefault()}});
@@ -383,7 +383,7 @@ function mapLand(){const pa=landMesh.geometry.attributes.position.array,m=landSr
 const GSEG=+QS.get("zem")||64;
 const groundTex=V2?bladesTex(57):null,patchTex=V2?softTex(9,.79,58):null,shadeTex=V2?softTex(5,.85,61):null;const ground=new T.Mesh(new T.PlaneGeometry(1,1,GSEG,GSEG),new T.MeshLambertMaterial({color:PAL.ground,map:groundTex}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;ground.renderOrder=-10;scene.add(ground);
 /* moře a pláž: pásy kolem pobřeží položené těsně nad zem (stejný recept jako landMesh: bez zápisu hloubky, pevné pořadí) */
-let seaMesh=null;if(OSTROV){const N=COAST.N,RING=[[.981,"#e6dfc4"],[.992,"#f4eed6"],[1,"#efe8cc"],[1.003,"#a8dde8"],[1.035,"#57a5cb"],[1.3,"#2f6f9c"],[9,"#27608c"]],P=[],C=[],I=[],q=[0,0],col=new T.Color();
+let seaMesh=null;if(OSTROV){const N=COAST.N,RING=[[.981,"#e6dfc4"],[.992,"#f4eed6"],[1,"#efe8cc"],[1.003,"#a8dde8"],[1.035,"#57a5cb"],[1.3,"#2f6f9c"],[9,"#27608c"],[60,"#27608c"]],P=[],C=[],I=[],q=[0,0],col=new T.Color();
  RING.forEach(([f,c])=>{col.set(c);for(let i=0;i<N;i++){coastPt(i/N*6.283185,f,q);P.push(q[0],.02,-q[1]);C.push(col.r,col.g,col.b)}});
  for(let r=0;r<RING.length-1;r++)for(let i=0;i<N;i++){const a=r*N+i,b=r*N+(i+1)%N,c=a+N,d=b+N;I.push(a,c,b,b,c,d)}
  const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(P,3));g.setAttribute("color",new T.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();
@@ -414,9 +414,9 @@ let coastDeco=null;if(OSTROV){const G=coastDeco=new T.Group(),q=[0,0],rr=rng(424
   [b1,b2].forEach(i=>{coastPt(i/N*6.283185,.991,q);const g=new T.Group();g.position.set(q[0],0,-q[1]);g.scale.setScalar(2);const cyl=(r0,r1,h,y,mat)=>{const o=new T.Mesh(new T.CylinderGeometry(r0,r1,h,14),mat);o.position.y=y;o.castShadow=true;g.add(o)};
    cyl(16,18,6,3,M("#8d8f96"));for(let j=0;j<5;j++)cyl(8.6-j*.9,9.5-j*.9,14,13+j*14,j%2?white:M("#c8312f"));cyl(9.5,9.5,2,77,M("#3a3f4a"));cyl(4.5,4.5,8,82,new T.MeshBasicMaterial({color:"#ffe27a"}));cyl(.1,7.5,7,89.5,M("#c8312f"));G.add(g)})}}
 /* hranice letu: střed pohledu nesmí opustit ostrov */
-let FOGN=0,FOGF=0;function clampCam(){const mx=ctr.target.x/S,my=-ctr.target.z/S,k=COAST.k(mx,my);if(k>.97){const f=.97/k-1,cx=COAST.cx*S,cz=-COAST.cy*S,dx=(ctr.target.x-cx)*f,dz=(ctr.target.z-cz)*f;ctr.target.x+=dx;ctr.target.z+=dz;cam.position.x+=dx;cam.position.z+=dz}
- /* z velké výšky ustupuje opar, ať je vidět celý ostrov; zblízka zůstává, jak byl */
- const d=cam.position.distanceTo(ctr.target);scene.fog.near=Math.max(FOGN,d*.55);scene.fog.far=Math.max(FOGF,d*2.6)}
+let FOGN=0,FOGF=0;function clampCam(){const mx=ctr.target.x/S,my=-ctr.target.z/S,k=COAST.k(mx,my);if(k>.97){const f=.97/k-1,cx=COAST.cx*S,cz=-COAST.cy*S,dx=(ctr.target.x-cx)*f,dz=(ctr.target.z-cz)*f;ctr.target.x+=dx;ctr.target.z+=dz;cam.position.x+=dx;cam.position.z+=dz}}
+/* z velké výšky ustupuje opar, ať je vidět celý ostrov; zblízka zůstává, jak byl (platí i při výrobě videa) */
+function fogByHeight(){const d=cam.position.distanceTo(ctr.target);scene.fog.near=Math.max(FOGN,d*.55);scene.fog.far=Math.max(FOGF,d*2.6)}
 /* velké světlejší a tmavší plochy přes trávu (násobí barvu pod sebou) */
 const groundPatch=V2?new T.Mesh(new T.PlaneGeometry(1,1,GSEG,GSEG),new T.MeshBasicMaterial({map:patchTex,blending:T.MultiplyBlending,transparent:true,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-.2,polygonOffsetUnits:-.2})):null;if(groundPatch){groundPatch.rotation.x=-Math.PI/2;groundPatch.position.y=.004;groundPatch.renderOrder=-1;scene.add(groundPatch)}
 /* stíny mraků: velké pomalu plující tmavší plochy místo bílých obláčků, které z výšky jen šednuly */
@@ -538,7 +538,7 @@ let KAL_STATE=null;const KAL_ID={};
 const DEMO={pts:3,dop:null,fort:null};const IDS8=window.KALAMITA?KALAMITA.DOPLNKY.map(d=>d.id):["bundy","zatepleni","ohen","svarak","svetla","freza","kamna","duch"];
 function doplOf(t){if(!t.players.length||t.dead)return[];const q=QS.get("dopl");if(q!==null)return IDS8.slice(0,Math.max(0,Math.min(8,parseInt(q,10)||0)));if(DEMO.dop!==null)return IDS8.slice(0,DEMO.dop);const r=KAL_STATE&&KAL_ID[t.n]&&KAL_STATE.obce[KAL_ID[t.n]];if(r)return r.zije?r.doplnky:[];if(QS.get("admin")&&window.KALAMITA)return KALAMITA.doplnky(t.players.length*DEMO.pts,t.players.length);return[]}
 function hasDop(t,id){return doplOf(t).indexOf(id)>=0}
-function fortLevel(t){if(DEMO.fort!==null)return DEMO.fort<0?FORT_PRAHY.reduce((n,x)=>n+(t.players.length>=x?1:0),0):DEMO.fort;const q=QS.get("opev");if(q===null){if(!KAL_STATE&&QS.get("admin"))return FORT_PRAHY.reduce((n,x)=>n+(t.players.length>=x?1:0),0);const r=KAL_STATE&&KAL_ID[t.n]&&KAL_STATE.obce[KAL_ID[t.n]];return r&&r.zije?r.opevneni:0}if(q==="auto")return FORT_PRAHY.reduce((n,x)=>n+(t.players.length>=x?1:0),0);return Math.max(0,Math.min(5,parseInt(q,10)||0))}
+function fortLevel(t){if(DEMO.fort!==null)return DEMO.fort<0?FORT_PRAHY.reduce((n,x)=>n+(t.players.length>=x?1:0),0):DEMO.fort;const q=QS.get("opev");if(q===null){if((!KAL_STATE&&QS.get("admin"))||window.REZIE)return FORT_PRAHY.reduce((n,x)=>n+(t.players.length>=x?1:0),0);const r=KAL_STATE&&KAL_ID[t.n]&&KAL_STATE.obce[KAL_ID[t.n]];return r&&r.zije?r.opevneni:0}if(q==="auto")return FORT_PRAHY.reduce((n,x)=>n+(t.players.length>=x?1:0),0);return Math.max(0,Math.min(5,parseInt(q,10)||0))}
 function abandonedN(t){return Math.max(0,CONFIG.REVIVE-t.players.length)}
 function placeHouses(now){{let tot=0;TOWNS.forEach(t=>{tot+=t.items.length});if(tot>MAXH){MAXH=Math.ceil(tot*1.4/4000)*4000;initInstanced()}}const cnt=new Array(24).fill(0);let gi=0,di=0,yi=0,li=0,ai=0;houseRef.forEach(a=>a.length=0);
  TOWNS.forEach(t=>{const ab=t.noAband?0:abandonedN(t);if(ab){const c=tc(t);const base=t.items.length;for(let k=0;k<ab;k++){const s=base+k<capN(t)?t.slots[base+k]:null;if(!s)break;const w=hashStr(t.n+k)%1000/1000;
@@ -831,7 +831,7 @@ function relayout(full){updTownParams();TOWNS.forEach(t=>{const c=tc(t);t.group.
  mapLand();buildRoads();TOWNS.forEach(townDecor);placeHouses(performance.now());placeStations();buildLinks();
  SIGNS.forEach(s=>{if(!s.g)s.g=bigSign(s.txt);const q=s.get();F(q[0],q[1],tmp2);s.g.position.set(tmp2[0]+(s.txt[0]==="↖"?-8:8),0,tmp2[1]+(s.txt[0]==="↖"?-8:8));s.g.lookAt(cam.position.x,0,cam.position.z)});
  if(full){sampleForest();placeForest()}
- scene.fog.near=FOGN=180*S/0.09;scene.fog.far=FOGF=2400*S/0.09;ctr.maxDistance=(OSTROV?COAST.max*S*2.5*Math.max(1,1.3/cam.aspect):2400*S/0.09)}
+ scene.fog.near=FOGN=180*S/0.09;scene.fog.far=FOGF=2400*S/0.09;ctr.maxDistance=(OSTROV?COAST.max*S*(window.REZIE?12:2.5*Math.max(1,1.3/cam.aspect)):2400*S/0.09)}
 
 /* ---------- koruna týdne (putovní) ---------- */
 let crownObj=null,crownT=null;
@@ -967,7 +967,7 @@ function loop(now){requestAnimationFrame(loop);const rawDt=(now-last)/1000;const
  if(born.size){placeHouses(now);TOWNS.forEach(t=>(t.specialObjs||[]).forEach(o=>{if(o.userData.grow){const a=(now-o.userData.grow)/700;const k=a<0?.01:a<1?(a<.7?a/.7*1.1:1.1-(a-.7)/.3*.1):1;o.scale.setScalar(Math.max(.01,k));if(a>=1){o.userData.grow=0;born.delete(o.userData.ref.t.n+"#"+o.userData.ref.idx)}}}))}
  if(fly){const a=Math.min(1,(now-fly.t0)/fly.ms),e=fly.ease==="out"?1-Math.pow(1-a,3):fly.ease==="lin"?a:a<.5?4*a*a*a:1-Math.pow(-2*a+2,3)/2;ctr.target.lerpVectors(fly.from,fly.to,e);cam.position.lerpVectors(fly.cf,fly.ct,e);if(a>=1){const ok=fly.ok;fly=null;ok&&ok()}}
  if(orbitSpeed){const off=cam.position.clone().sub(ctr.target);off.applyAxisAngle(UP,orbitSpeed*dt);cam.position.copy(ctr.target).add(off)}
- if(!fly)keyMove(dt);ctr.update();if(OSTROV&&!fly&&!window.REZIE)clampCam();moveCars(dt);
+ if(!fly)keyMove(dt);ctr.update();if(OSTROV&&!fly&&!window.REZIE)clampCam();if(OSTROV)fogByHeight();moveCars(dt);
  const dist=cam.position.distanceTo(ctr.target);updClouds(now,dist);updFrost(now,dist);cam.near=Math.max(.8,dist*.05);cam.far=Math.max(3000,dist*12);/* bližší rovina dál od kamery = přesnější hloubka v dálce (silnice a plochy neproblikávají) */cam.updateProjectionMatrix();
  {const fs=PERF.lvl<3&&dist<420*S/0.09;if(fs!==forestShadow){forestShadow=fs;FOREST.forEach(m=>m.castShadow=fs&&m.userData.k>=0)}const hs=dist<(aspectLock?2400:1000);if(hs!==houseShadow){houseShadow=hs;HOUSE.forEach(h=>h.castShadow=hs);if(ABAND)ABAND.castShadow=hs;if(YARD)YARD.castShadow=hs;if(LAMPS)LAMPS.castShadow=hs}}/* z výšky stíny domků nejsou vidět, ale stály polovinu trojúhelníků */forestLod();townLod();scene.fog.near=dist*(PAL.fogK?PAL.fogK[0]:.9);scene.fog.far=dist*(PAL.fogK?PAL.fogK[1]:3.2)+(PAL.fogK?PAL.fogK[2]:200);
  const sh0=Math.min(Math.max(dist*.9,18),700),sh=Math.min(700,18*Math.pow(1.25,Math.ceil(Math.log(sh0/18)/Math.log(1.25)-1e-6)));/* zblízka menší výřez stínů = ostré stíny na domku; po krocích, ať se stíny při jízdě kamery nechvějí */const sc=sun.shadow.camera;if(Math.abs(sc.right-sh)>.01){sc.left=-sh;sc.right=sh;sc.top=sh;sc.bottom=-sh;sc.near=1;sc.far=sh*4;sc.updateProjectionMatrix()}
