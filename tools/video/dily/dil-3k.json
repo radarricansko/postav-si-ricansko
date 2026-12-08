@@ -141,8 +141,8 @@
      "k": "img",
      "src": "postavy3d/bigfoot.png",
      "x": 540,
-     "y": 980,
-     "w": 820,
+     "y": 1090,
+     "w": 780,
      "shake": 22,
      "atWord": "Bigfoot",
      "atOff": -250,
@@ -171,9 +171,9 @@
     {
      "k": "img",
      "src": "postavy3d/bigfoot.png",
-     "x": 760,
-     "y": 1020,
-     "w": 620,
+     "x": 730,
+     "y": 1080,
+     "w": 600,
      "at": 0,
      "grow": 0.04,
      "from": 1.0
@@ -181,10 +181,9 @@
     {
      "k": "big",
      "text": "−1",
-     "y": 560,
+     "y": 620,
      "label": "obec denně",
-     "at": 200,
-     "x": 330
+     "at": 200
     }
    ]
   },
@@ -300,8 +299,8 @@
     {
      "k": "img",
      "src": "postavy3d/bigfoot.png",
-     "x": 780,
-     "y": 1050,
+     "x": 760,
+     "y": 1090,
      "w": 560,
      "at": 100,
      "from": 1.3

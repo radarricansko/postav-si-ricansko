@@ -2047,7 +2047,7 @@
         if (u.k === 'timeline') { drawTimeline(g, u, lt, oa); return; }
         if (u.k === 'title') kLine(g, up(u.text), x, y, u.size || 96, lt, at, { out: s.last ? 1e9 : out, stagger: 55, maxW: u.maxW || 940, box: u.box, solid: u.solid });
         else if (u.k === 'img') { var im = R.imgs && R.imgs[u.src]; if (im && im.complete && im.naturalWidth) { var iw = u.w || 760, ih = iw * im.naturalHeight / im.naturalWidth, pe = 1 - Math.pow(2, -9 * prog(lt, at, at + 420)), tr = u.shake ? Math.sin(lt / 38) * u.shake * (1 - prog(lt, at, at + 700)) : 0, dy = u.rise ? (1 - pe) * u.rise : 0, sc2 = (u.from || 1.25) + (1 - (u.from || 1.25)) * pe + (u.grow || 0) * Math.max(0, lt - at) / 1000;
-          g.save(); g.globalAlpha = Math.min(1, pe * 1.6) * oa; g.translate(x + tr, y + dy); g.scale(sc2, sc2); if (u.dark) g.filter = 'brightness(' + u.dark + ')'; g.shadowColor = 'rgba(0,8,30,0.55)'; g.shadowBlur = 50; g.shadowOffsetY = 18; g.drawImage(im, -iw / 2, -ih / 2, iw, ih); g.restore(); } }
+          g.save(); g.globalAlpha = Math.min(1, pe * 1.6) * oa; g.translate(x + tr, y + dy); g.scale(sc2, sc2); if (u.dark) g.filter = 'brightness(' + u.dark + ')'; g.drawImage(im, -iw / 2, -ih / 2, iw, ih); g.restore(); } }
         else if (u.k === 'chip') chip(g, u.text, x, y, { size: u.size || (isKit() ? 54 : 36), solid: !!u.solid, scale: popS(p), alpha: popA(p) * oa, dot: u.dot === 'date' ? HYACC : null });
         else if (u.k === 'big') drawBigKit(g, u, lt, oa);
         else if (u.k === 'follow') drawFollowKit(g, u, lt);
