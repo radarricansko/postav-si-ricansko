@@ -1998,7 +1998,7 @@
         if (hwk) { later(function () { gcall('hero', 'walk', hwk); }, hwk.at || 0); if (hwk.wave) AU.ping(((hwk.at || 0) + (hwk.ms || 2400)) / 1000, 1320); } }
       if (s.mraz != null) gcall('setFrost', s.mraz, 0);
       if (s.add) for (var i = 0; i < (s.add.n || 1); i++) (function (i2) {
-        later(function () { gcall('addPlayers', s.add.town, [{}]); }, (s.add.at || 500) + i2 * (s.add.every || 260));
+        later(function () { var po = []; for (var q = 0; q < (s.add.po || 1); q++) po.push({}); gcall('addPlayers', s.add.town, po); }, (s.add.at || 500) + i2 * (s.add.every || 260));
         AU.pop(((s.add.at || 500) + i2 * (s.add.every || 260)) / 1000 + 0.05, 520 + i2 * 70);
       })(i);
       (s.ui || []).forEach(function (u) { if (u.k === 'stamp' || u.k === 'end' || u.k === 'endq') AU.boom((u.at || 0) / 1000); else if (u.k === 'num' || u.k === 'bubble') AU.ping((u.at || 0) / 1000, 990 + (u.at || 0) % 400);
@@ -2655,6 +2655,8 @@
     if (g && g.setAspect && opts.setAspect !== false) {
       try { R._prevSize = g.canvas ? [g.canvas.clientWidth || g.canvas.width, g.canvas.clientHeight || g.canvas.height] : null; g.setAspect(W, H); } catch (e) {}
     }
+    // další běh téhož dílu začíná se stejným světem jako první (domky přidané minulým během zmizí)
+    if (g && g.snapPlayers && g.trimPlayers) { try { if (!R._snap) R._snap = g.snapPlayers(); else g.trimPlayers(R._snap); } catch (e) {} }
     AU.init();
     var jobs = [loadFonts(opts)];
     if (AU.ctx && AU.ctx.state === 'suspended') jobs.push(Promise.race([AU.ctx.resume().catch(function () {}), sleep(400)]));   // bez kliknutí uživatele by resume() čekalo donekonečna
