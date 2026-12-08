@@ -1,0 +1,496 @@
+{
+ "styl": "v4",
+ "subs": true,
+ "hudba": "minimal",
+ "tempo": 1.16,
+ "minShot": 800,
+ "tail": 110,
+ "data": "tools/video/dily/ukazka-svet.json",
+ "dil": 2,
+ "badge": "DÍL 2",
+ "title": "Vánoční kalamita · Díl 2 · první vánice se blíží",
+ "shots": [
+  {
+   "vo": "Večer padnou první obce.",
+   "noSubs": true,
+   "mraz": 0,
+   "headAt": -700,
+   "head": "Večer padnou|*první* obce",
+   "cam": {
+    "at": "lm:Kunice",
+    "from": [
+     900,
+     1.0,
+     0.2
+    ],
+    "to": [
+     190,
+     0.45,
+     0.7
+    ],
+    "hard": true,
+    "in": 500
+   },
+   "ui": [
+    {
+     "k": "chip",
+     "text": "Kunice · 2 obyvatelé · bez opevnění",
+     "y": 1330,
+     "size": 56,
+     "at": 250
+    }
+   ]
+  },
+  {
+   "vo": "Na ostrov jde první vánice.",
+   "noSubs": true,
+   "mraz": 4,
+   "head": "První *vánice*",
+   "cam": {
+    "at": "lm:Mnichovice",
+    "from": [
+     4200,
+     0.7,
+     1.6
+    ],
+    "to": [
+     1400,
+     0.22,
+     2.6
+    ],
+    "hard": true,
+    "in": 500,
+    "tr": "push"
+   },
+   "ui": [
+    {
+     "k": "chip",
+     "text": "DNES 17:00",
+     "y": 1330,
+     "size": 70,
+     "at": 250,
+     "dot": "date"
+    }
+   ]
+  },
+  {
+   "vo": "Je nás už tisíc padesát tři.",
+   "noSubs": true,
+   "mraz": 0,
+   "head": "Už je *nás*",
+   "cam": {
+    "at": "center",
+    "from": [
+     9000,
+     0.95,
+     0.2
+    ],
+    "to": [
+     5200,
+     0.7,
+     0.8
+    ],
+    "hard": true,
+    "in": 500,
+    "tr": "whip"
+   },
+   "ui": [
+    {
+     "k": "big",
+     "text": "1053",
+     "y": 640,
+     "count": true,
+     "countMs": 1300,
+     "label": "obyvatel ostrova",
+     "at": 80
+    }
+   ]
+  },
+  {
+   "vo": "Přežijí jen opevněné obce.",
+   "noSubs": true,
+   "head": "Jen *opevněné*|přežijí",
+   "cam": {
+    "at": "lm:Říčany",
+    "from": [
+     640,
+     0.2,
+     3.0
+    ],
+    "to": [
+     560,
+     0.26,
+     3.6
+    ],
+    "hard": true,
+    "in": 450,
+    "tr": "push"
+   }
+  },
+  {
+   "vo": "Pět lidí plot. Patnáct zeď. Čtyřicet věž.",
+   "noSubs": true,
+   "head": "5 · 15 · *40*",
+   "cam": {
+    "at": "lm:Čestlice",
+    "from": [
+     130,
+     0.3,
+     0.3
+    ],
+    "to": [
+     300,
+     0.5,
+     1.3
+    ],
+    "hard": true,
+    "in": 400,
+    "tr": "whip"
+   },
+   "cams": [
+    {
+     "atWord": "Čtyřicet",
+     "t": 0.5,
+     "misto": "lm:Čestlice",
+     "from": [
+      190,
+      0.22,
+      2.6
+     ],
+     "to": [
+      260,
+      0.3,
+      3.1
+     ],
+     "tr": "whip"
+    }
+   ],
+   "add": [
+    {
+     "town": "Čestlice",
+     "n": 5,
+     "at": 0,
+     "every": 90
+    },
+    {
+     "town": "Čestlice",
+     "n": 5,
+     "po": 2,
+     "atWord": "Patnáct",
+     "atOff": -150,
+     "every": 80
+    },
+    {
+     "town": "Čestlice",
+     "n": 5,
+     "po": 5,
+     "atWord": "Čtyřicet",
+     "atOff": -200,
+     "every": 80
+    }
+   ],
+   "ui": [
+    {
+     "k": "big",
+     "text": "5",
+     "y": 1180,
+     "label": "plot",
+     "at": 0,
+     "outWord": "Patnáct"
+    },
+    {
+     "k": "big",
+     "text": "15",
+     "y": 1180,
+     "label": "zeď",
+     "atWord": "Patnáct",
+     "outWord": "Čtyřicet"
+    },
+    {
+     "k": "big",
+     "text": "40",
+     "y": 1180,
+     "label": "věž",
+     "atWord": "Čtyřicet"
+    }
+   ]
+  },
+  {
+   "vo": "Sto lidí má hrad.",
+   "noSubs": true,
+   "head": "100 = *hrad*",
+   "cam": {
+    "at": "lm:Mnichovice",
+    "from": [
+     520,
+     0.8,
+     0.2
+    ],
+    "to": [
+     300,
+     0.28,
+     0.9
+    ],
+    "hard": true,
+    "in": 450,
+    "tr": "whip"
+   },
+   "ui": [
+    {
+     "k": "chip",
+     "text": "Mnichovice · hrad",
+     "y": 1330,
+     "size": 70,
+     "at": 250
+    }
+   ]
+  },
+  {
+   "vo": "Další komentáře odemykají doplňky.",
+   "noSubs": true,
+   "head": "Komentář =|*doplněk*",
+   "cam": {
+    "at": "lm:Mnichovice",
+    "cut": false,
+    "from": [
+     300,
+     0.28,
+     0.9
+    ],
+    "to": [
+     150,
+     0.5,
+     1.5
+    ],
+    "ms": 1700
+   },
+   "ui": [
+    {
+     "k": "chip",
+     "text": "💬 Mnichovice",
+     "y": 1250,
+     "size": 70,
+     "at": 200,
+     "dot": "date"
+    },
+    {
+     "k": "chip",
+     "text": "💬 Mnichovice",
+     "y": 1380,
+     "size": 70,
+     "at": 650
+    }
+   ]
+  },
+  {
+   "vo": "Bundy. Oheň. Svařák.",
+   "noSubs": true,
+   "head": "Bundy. Oheň.|*Svařák*",
+   "cam": {
+    "at": "lm:Mnichovice",
+    "cut": false,
+    "from": [
+     150,
+     0.5,
+     1.5
+    ],
+    "to": [
+     110,
+     0.4,
+     1.9
+    ]
+   },
+   "cams": [
+    {
+     "atWord": "Oheň",
+     "t": 0.5,
+     "misto": "lm:Mnichovice",
+     "from": [
+      130,
+      0.36,
+      3.0
+     ],
+     "to": [
+      100,
+      0.3,
+      3.3
+     ],
+     "tr": "whip"
+    },
+    {
+     "atWord": "Svařák",
+     "t": 0.5,
+     "misto": "lm:Mnichovice",
+     "from": [
+      140,
+      0.4,
+      4.6
+     ],
+     "to": [
+      105,
+      0.32,
+      4.9
+     ],
+     "tr": "whip"
+    }
+   ],
+   "ui": [
+    {
+     "k": "chip",
+     "text": "🧥 bundy",
+     "y": 1330,
+     "size": 84,
+     "at": 60,
+     "outWord": "Oheň"
+    },
+    {
+     "k": "chip",
+     "text": "🔥 oheň",
+     "y": 1330,
+     "size": 84,
+     "atWord": "Oheň",
+     "outWord": "Svařák"
+    },
+    {
+     "k": "chip",
+     "text": "🍷 svařák",
+     "y": 1330,
+     "size": 84,
+     "atWord": "Svařák"
+    }
+   ]
+  },
+  {
+   "vo": "Napiš svou obec do komentáře. Klidně znovu.",
+   "noSubs": true,
+   "head": "Napiš svou *obec*",
+   "cam": {
+    "at": "slot:Říčany:0",
+    "from": [
+     36,
+     0.3,
+     0.4
+    ],
+    "to": [
+     170,
+     0.5,
+     0.9
+    ],
+    "hard": true,
+    "tr": "push"
+   },
+   "ui": [
+    {
+     "k": "chip",
+     "text": "💬 Říčany",
+     "y": 1250,
+     "size": 70,
+     "at": 300,
+     "dot": "date"
+    },
+    {
+     "k": "chip",
+     "text": "💬 Říčany",
+     "y": 1390,
+     "size": 70,
+     "atWord": "znovu",
+     "atOff": -150
+    }
+   ]
+  },
+  {
+   "vo": "Počítá se každý komentář.",
+   "noSubs": true,
+   "head": "Každý se|*počítá*",
+   "cam": {
+    "at": "lm:Říčany",
+    "cut": false,
+    "from": [
+     170,
+     0.5,
+     0.9
+    ],
+    "to": [
+     700,
+     0.95,
+     1.5
+    ],
+    "ms": 1900
+   },
+   "ui": [
+    {
+     "k": "follow",
+     "at": 250
+    }
+   ]
+  },
+  {
+   "vo": "A z lesa někdo jde.",
+   "noSubs": true,
+   "mraz": 4,
+   "head": "Kdo to *je*?",
+   "cam": {
+    "at": "lm:Jevany",
+    "from": [
+     460,
+     0.5,
+     0.6
+    ],
+    "to": [
+     330,
+     0.42,
+     0.9
+    ],
+    "hard": true,
+    "tr": "push"
+   },
+   "actor": {
+    "src": "postavy3d/bigfoot-chuze.png",
+    "cols": 6,
+    "rows": 2,
+    "n": 12,
+    "fps": 10,
+    "h": 46,
+    "from": [
+     -150,
+     -80
+    ],
+    "to": [
+     60,
+     80
+    ],
+    "tint": 1054237,
+    "ms": 4200
+   }
+  },
+  {
+   "dur": 1500,
+   "noSubs": true,
+   "actorKeep": true,
+   "head": "Kdo to *je*?",
+   "cam": {
+    "at": "lm:Jevany",
+    "cut": false,
+    "from": [
+     330,
+     0.42,
+     0.9
+    ],
+    "to": [
+     280,
+     0.4,
+     1.0
+    ]
+   },
+   "ui": [
+    {
+     "k": "chip",
+     "text": "💬 napiš svou obec",
+     "y": 1330,
+     "size": 56,
+     "at": 100
+    }
+   ]
+  }
+ ]
+}

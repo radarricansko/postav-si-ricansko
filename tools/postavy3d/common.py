@@ -184,7 +184,9 @@ def torus(name, loc, R, r, material, rot=(0, 0, 0), scale=(1, 1, 1)):
 
 def stage(w=900, h=1100):
     sc = reset(); setup_render(int(w * PREVIEW ** .5), int(h * PREVIEW ** .5), int(os.environ.get("SAMPLES", 48)))
-    sc.cycles.max_bounces = 8; sc.cycles.transmission_bounces = 8; world("#c9deef", 1.1); lights(); ground(); return sc
+    sc.cycles.max_bounces = 8; sc.cycles.transmission_bounces = 8; world("#c9deef", 1.1); lights()
+    if not os.environ.get("NOGROUND"): ground()      # NOGROUND=1: bez stínové plochy (postava do krajiny, kolem ní nesmí být obdélník)
+    return sc
 
 def shoot(out, views):
     for c in os.environ.get("CAMS", "telo").split(","):

@@ -960,7 +960,7 @@ function fxTick(now){
  // vlajky: vyjedou na stožáry
  if(FX.flagT0>=0){const a=Math.min(1,Math.max(0,(now-FX.flagT0)/FX.flagMs)),e=1-Math.pow(1-a,3);TOWNS.forEach(t=>{const fl=t.flagObj&&t.flagObj.userData.flag;if(fl)fl.position.y=fl.userData.low+(fl.userData.top-fl.userData.low)*e});if(a>=1)FX.flagT0=-1}}
 const _wv=new T.Vector3();
-function loop(now){requestAnimationFrame(loop);const rawDt=(now-last)/1000;const dt=Math.min(.05,rawDt);last=now;if(ready){perfTick(rawDt,now);fxTick(now)}
+function loop(now){requestAnimationFrame(loop);if(window.__actorTick)window.__actorTick(now);const rawDt=(now-last)/1000;const dt=Math.min(.05,rawDt);last=now;if(ready){perfTick(rawDt,now);fxTick(now)}
  if(animS){const a=Math.min(1,(now-animS.t0)/1600),e=a<.5?2*a*a:1-Math.pow(-2*a+2,2)/2;const prev=S;S=animS.from+(animS.to-animS.from)*e;const f=S/prev;ctr.target.x*=f;ctr.target.z*=f;cam.position.x*=f;cam.position.z*=f;
   if(fly){fly.from.x*=f;fly.from.z*=f;fly.to.x*=f;fly.to.z*=f;fly.cf.x*=f;fly.cf.z*=f;fly.ct.x*=f;fly.ct.z*=f}
   if(a>=1){animS=null;relayout(true)}else relayout(false)}

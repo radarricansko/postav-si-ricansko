@@ -1918,6 +1918,39 @@
   // ---------- ZÁBĚR (díly podle scénáře): jedna věta = jeden záběr, kamera jede z pozice A do B, přes to pár prvků
   // cam: { at: 'region' | 'center' | 'lm:Obec' | 'town:Obec' | 'slot:Obec:i', from: [vzdálenost, výška úhlu (rad), azimut (rad)], to: [...] }
   // ui: [{ k: 'title' | 'chip' | 'stamp' | 'num' | 'bubble' | 'tag' | 'end', ... , at: ms }]   add: { town, n, at, every }
+  /* Postavy v krajině: animovaná postava (atlas snímků z Blenderu) stojí a chodí přímo ve scéně hry, takže ji zakrývají
+     stromy a domy a sedí na zemi. actor: { src, cols, rows, n, fps, h (výška ve světě), misto: 'lm:Obec', from: [dx,dz], to: [dx,dz], ms, at | atWord, flip } */
+  var ACT = { list: [], texs: {},
+    tex: function (src) { var T = G() && G().THREE; if (!T) return null; if (!ACT.texs[src]) { var t = new T.TextureLoader().load(src); t.minFilter = T.LinearFilter; t.generateMipmaps = false; ACT.texs[src] = t; } return ACT.texs[src]; },
+    clear: function () { var L = G() && G().look && G().look(); ACT.list.forEach(function (a) { if (L) { L.scene.remove(a.m); L.scene.remove(a.sh); } a.m.material.dispose(); a.m.geometry.dispose(); }); ACT.list = []; },
+    start: function (o, s) {
+      var T = G() && G().THREE, L = G() && G().look && G().look(); if (!T || !L) return;
+      var base = ACT.tex(o.src); if (!base) return; var tex = base.clone(); tex.needsUpdate = true;
+      var cols = o.cols || 6, rows = o.rows || 2, h = o.h || 30, w = h * (o.aspect || 0.8125);
+      tex.repeat.set(1 / cols, 1 / rows);
+      var geo = new T.PlaneGeometry(w, h); geo.translate(0, h * 0.5 - h * (o.foot == null ? 0.2 : o.foot), 0);
+      var m = new T.Mesh(geo, new T.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.4, side: T.DoubleSide, fog: true }));
+      if (o.tint) m.material.color.setHex(o.tint);
+      var sh = new T.Mesh(new T.CircleGeometry(w * 0.3, 20), new T.MeshBasicMaterial({ color: 0x0a1420, transparent: true, opacity: 0.3, depthWrite: false }));
+      sh.rotation.x = -Math.PI / 2; sh.renderOrder = 3; m.renderOrder = 4;
+      var P = camPoint(o.misto || (s.cam && s.cam.at)), f = o.from || [0, 0], t = o.to || f;
+      L.scene.add(sh); L.scene.add(m);
+      ACT.list.push({ m: m, sh: sh, tex: tex, o: o, cols: cols, rows: rows, n: o.n || cols * rows, x0: P.x + f[0], z0: P.z + f[1], x1: P.x + t[0], z1: P.z + t[1], y: o.y || 0.4, ms: o.ms || Math.max(600, s.dur - (o.at || 0)), t0: null });
+    },
+    tick: function (now) {
+      if (!ACT.list.length) return; var L = G() && G().look && G().look(); if (!L) return; var cam = L.cam;
+      ACT.list.forEach(function (a) {
+        if (a.t0 == null) a.t0 = now; var el = now - a.t0, k = Math.min(1, el / a.ms), x = a.x0 + (a.x1 - a.x0) * k, z = a.z0 + (a.z1 - a.z0) * k;
+        var moving = k < 1 && (a.x0 !== a.x1 || a.z0 !== a.z1), fr = moving || a.o.loop ? Math.floor(el / 1000 * (a.o.fps || 10)) % a.n : (a.o.still || 0);
+        a.tex.offset.set((fr % a.cols) / a.cols, 1 - (Math.floor(fr / a.cols) + 1) / a.rows);
+        var bob = a.o.hop ? Math.abs(Math.sin(el / 1000 * Math.PI * (a.o.hopHz || 1.6))) * a.o.hop : 0;   // postavy bez snímků chůze: poskok a kolébání
+        a.m.rotation.order = 'YXZ'; a.m.rotation.z = a.o.sway ? Math.sin(el / 1000 * Math.PI * (a.o.hopHz || 1.6)) * a.o.sway : 0;
+        a.m.position.set(x, a.y + bob, z); a.sh.position.set(x, a.y + 0.15, z);
+        a.m.rotation.y = Math.atan2(cam.position.x - x, cam.position.z - z); a.m.scale.x = a.o.flip ? -1 : 1;
+      });
+    } };
+  window.__actorTick = function (now) { try { ACT.tick(now); } catch (e) {} };
+
   function camPoint(at) {
     var st = safeState(), p = String(at || 'region').split(':'), t = (st.towns || []).filter(function (x) { return x.name === p[1]; })[0];
     if (p[0] === 'center' && G() && G().center) { var c = G().center(); if (c && c.x != null) return { x: c.x, y: 8, z: c.z }; }
@@ -1989,8 +2022,10 @@
       gcall('orbit', 0); gcall('camFree', true);
       // časování podle slova hlasu: atWord = začátek slova (+ atOff ms); platí pro grafiku, přidávání domků i střihy kamery
       var naSlovo = function (o) { if (o && o.atWord) { var w0 = wordStart(s, new RegExp(o.atWord, 'i'), null); if (w0 != null) o.at = Math.max(0, Math.round(w0 + (o.atOff || 0))); }  if (o && o.outWord) { var w1 = wordStart(s, new RegExp(o.outWord, 'i'), null); if (w1 != null) o.out = Math.round(w1); } };
-      (s.ui || []).forEach(naSlovo); naSlovo(s.add); (s.cams || []).forEach(naSlovo); (s.mrazy || []).forEach(naSlovo);
+      (s.ui || []).forEach(naSlovo); [].concat(s.add || []).forEach(naSlovo); (s.cams || []).forEach(naSlovo); (s.mrazy || []).forEach(naSlovo);
       (s.mrazy || []).forEach(function (m) { later(function () { gcall('setFrost', m.g, 0); }, m.at || 0); });
+      if (!s.actorKeep) ACT.clear();
+      if (s.actor) [].concat(s.actor).forEach(function (a) { naSlovo(a); later(function () { ACT.start(a, s); }, a.at || 0); });
       s._cuts = (s.cams || []).map(function (k) { return { t: k.at != null && typeof k.at === 'number' ? k.at : Math.round((k.t || 0.5) * s.dur), tr: k.tr || 'whip' }; });
       // další střihy kamery uvnitř jedné věty: cams: [{ at: ms | t: 0..1 | atWord, at místo, from, to, in }]
       (s.cams || []).forEach(function (k) {
@@ -2021,10 +2056,11 @@
           var htm = gsync('hero', 'times', { ms: hb.ms || 3200 }); (Array.isArray(htm) ? htm : []).forEach(function (x, i) { var tt = ((hb.at || 0) + x.t) / 1000; if (x.boom) AU.boom(tt + 0.3); else AU.pop(tt + 0.08, 400 + i * 48); }); }
         if (hwk) { later(function () { gcall('hero', 'walk', hwk); }, hwk.at || 0); if (hwk.wave) AU.ping(((hwk.at || 0) + (hwk.ms || 2400)) / 1000, 1320); } }
       if (s.mraz != null) gcall('setFrost', s.mraz, 0);
-      if (s.add) for (var i = 0; i < (s.add.n || 1); i++) (function (i2) {
-        later(function () { var po = []; for (var q = 0; q < (s.add.po || 1); q++) po.push({}); gcall('addPlayers', s.add.town, po); }, (s.add.at || 500) + i2 * (s.add.every || 260));
-        AU.pop(((s.add.at || 500) + i2 * (s.add.every || 260)) / 1000 + 0.05, 520 + i2 * 70);
-      })(i);
+      [].concat(s.add || []).forEach(function (ad) { for (var i = 0; i < (ad.n || 1); i++) (function (i2) {   // add může být i pole (domky ve více dávkách na slova)
+        var kdy = (ad.at == null ? 500 : ad.at) + i2 * (ad.every || 260);
+        later(function () { var po = []; for (var q = 0; q < (ad.po || 1); q++) po.push({}); gcall('addPlayers', ad.town, po); }, kdy);
+        AU.pop(kdy / 1000 + 0.05, 520 + Math.min(i2, 8) * 70);
+      })(i); });
       (s.ui || []).forEach(function (u) { if (u.k === 'stamp' || u.k === 'end' || u.k === 'endq') AU.boom((u.at || 0) / 1000); else if (u.k === 'num' || u.k === 'bubble') AU.ping((u.at || 0) / 1000, 990 + (u.at || 0) % 400);
         else if (u.k === 'herotag') AU.pop((u.at || 0) / 1000, 760);
         else if (u.k === 'cards') { (u.items || []).forEach(function (it, i) { AU.pop(((u.at || 0) + i * (u.every || 260)) / 1000, 600 + i * 90); }); if (u.stamp) AU.boom(((u.stampAt != null ? u.stampAt : (u.at || 0) + (u.items || []).length * (u.every || 260) + 300)) / 1000); }
@@ -2102,7 +2138,7 @@
     opts = opts || {};
     var scenes = (def.shots || []).map(function (sh, i, all) {
       var s = { type: 'shot', role: 'content', vo: sh.vo || '', cam: sh.cam, ui: sh.ui || [], add: sh.add || null, mraz: sh.mraz == null ? null : sh.mraz, walk: sh.walk || null, flags: sh.flags || null, voStart: sh.voStart == null ? 60 : sh.voStart, noSubs: !!sh.noSubs, last: i === all.length - 1,
-        cams: sh.cams || null, mrazy: sh.mrazy || null, tr: sh.tr || (sh.cam && sh.cam.tr) || '', hero: sh.hero || null, head: sh.head || '', headColor: sh.headColor, headSize: sh.headSize, headAt: sh.headAt };
+        actor: sh.actor || null, actorKeep: !!sh.actorKeep, cams: sh.cams || null, mrazy: sh.mrazy || null, tr: sh.tr || (sh.cam && sh.cam.tr) || '', hero: sh.hero || null, head: sh.head || '', headColor: sh.headColor, headSize: sh.headSize, headAt: sh.headAt };
       s.headNew = !!s.head && (i === 0 || all[i - 1].head !== sh.head); s.headKeep = !!s.head && i < all.length - 1 && all[i + 1].head === sh.head;
       s.hardCut = !!(sh.cam && sh.cam.hard); s.noCut = !!(sh.cam && (sh.cam.cut === false || sh.cam.hard)); s.noCutNext = !!(all[i + 1] && all[i + 1].cam && (all[i + 1].cam.cut === false || all[i + 1].cam.hard));   // hard = ostrý střih bez zatmívačky
       if (sh.dur) s.durFixed = sh.dur;
@@ -2112,6 +2148,7 @@
     if (def.styl === 'v4' && !R.logoImg) { R.logoImg = new Image(); R.logoImg.src = 'radar-logo-white.png'; }   // logo RADAR se načte předem, při výrobě snímek po snímku už na síť nečeká
     var script = { version: 2, day: def.dil || 1, hook: 'dil', title: def.title || ('Postav si Říčansko · Díl ' + (def.dil || 1)), opts: opts, scenes: scenes, styl: def.styl || '', badge: def.badge || ('DÍL ' + (def.dil || 1)), subMax: (def.styl === 'v2' || def.styl === 'v3') ? 3 : def.styl === 'v4' ? 4 : 0, subs: !!def.subs };
     if (def.minShot) script.minShot = def.minShot; if (def.tail != null) script.tail = def.tail;
+    scenes.forEach(function (s) { if (s.actor) [].concat(s.actor).forEach(function (a) { ACT.tex(a.src); }); });
     R.imgs = R.imgs || {}; scenes.forEach(function (s) { (s.ui || []).forEach(function (u) { if (u.k === 'img' && u.src && !R.imgs[u.src]) { var im = new Image(); im.src = u.src; R.imgs[u.src] = im; } }); });
     if (def.hero) gcall('hero', 'place', def.hero); else gcall('hero', 'hide');
     layout(script);
@@ -2683,6 +2720,7 @@
     if (g && g.setAspect && opts.setAspect !== false) {
       try { R._prevSize = g.canvas ? [g.canvas.clientWidth || g.canvas.width, g.canvas.clientHeight || g.canvas.height] : null; g.setAspect(W, H); } catch (e) {}
     }
+    ACT.clear();
     // další běh téhož dílu začíná se stejným světem jako první (domky přidané minulým během zmizí)
     if (g && g.snapPlayers && g.trimPlayers) { try { if (!R._snap) R._snap = g.snapPlayers(); else g.trimPlayers(R._snap); } catch (e) {} }
     AU.init();

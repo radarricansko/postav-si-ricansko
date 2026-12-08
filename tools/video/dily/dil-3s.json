@@ -1,0 +1,483 @@
+{
+ "styl": "v4",
+ "subs": true,
+ "hudba": "minimal",
+ "tempo": 1.16,
+ "minShot": 800,
+ "tail": 110,
+ "data": "tools/video/dily/ukazka-svet.json",
+ "dil": 3,
+ "badge": "DÍL 3",
+ "title": "Vánoční kalamita · Díl 3 · výsledky vánice a Bigfoot",
+ "shots": [
+  {
+   "vo": "Devět obcí je pryč.",
+   "noSubs": true,
+   "mraz": 4,
+   "headAt": -700,
+   "head": "*9* obcí pryč",
+   "cam": {
+    "at": "center",
+    "from": [
+     26000,
+     1.35,
+     -0.2
+    ],
+    "to": [
+     9000,
+     0.9,
+     0.3
+    ],
+    "hard": true,
+    "in": 550
+   },
+   "ui": [
+    {
+     "k": "big",
+     "text": "−9",
+     "y": 640,
+     "at": 0
+    }
+   ]
+  },
+  {
+   "vo": "První vánice je zasypala sněhem.",
+   "noSubs": true,
+   "head": "Vánice *udeřila*",
+   "cam": {
+    "at": "lm:Kunice",
+    "from": [
+     1100,
+     0.4,
+     0.0
+    ],
+    "to": [
+     320,
+     0.26,
+     0.7
+    ],
+    "hard": true,
+    "in": 500,
+    "tr": "push"
+   }
+  },
+  {
+   "vo": "Kunice. Tehov. Vyžlovka.",
+   "noSubs": true,
+   "head": "*Padly*",
+   "cam": {
+    "at": "lm:Kunice",
+    "cut": false,
+    "from": [
+     320,
+     0.26,
+     0.7
+    ],
+    "to": [
+     200,
+     0.4,
+     1.0
+    ]
+   },
+   "cams": [
+    {
+     "atWord": "Tehov",
+     "t": 0.5,
+     "misto": "lm:Tehov",
+     "from": [
+      380,
+      0.8,
+      1.4
+     ],
+     "to": [
+      170,
+      0.4,
+      1.8
+     ],
+     "tr": "whip"
+    },
+    {
+     "atWord": "Vyžlovka",
+     "t": 0.5,
+     "misto": "lm:Vyžlovka",
+     "from": [
+      150,
+      0.36,
+      -1.0
+     ],
+     "to": [
+      330,
+      0.7,
+      -0.6
+     ],
+     "tr": "whip"
+    }
+   ],
+   "ui": [
+    {
+     "k": "chip",
+     "text": "✕ Kunice",
+     "y": 1330,
+     "size": 84,
+     "at": 60,
+     "outWord": "Tehov"
+    },
+    {
+     "k": "chip",
+     "text": "✕ Tehov",
+     "y": 1330,
+     "size": 84,
+     "atWord": "Tehov",
+     "outWord": "Vyžlovka"
+    },
+    {
+     "k": "chip",
+     "text": "✕ Vyžlovka",
+     "y": 1330,
+     "size": 84,
+     "atWord": "Vyžlovka"
+    }
+   ]
+  },
+  {
+   "vo": "Ve hře zůstává čtyřicet tři obcí.",
+   "noSubs": true,
+   "head": "Zbývá *43*",
+   "cam": {
+    "at": "lm:Říčany",
+    "from": [
+     700,
+     0.24,
+     3.0
+    ],
+    "to": [
+     600,
+     0.32,
+     3.6
+    ],
+    "hard": true,
+    "in": 450,
+    "tr": "whip"
+   },
+   "ui": [
+    {
+     "k": "big",
+     "text": "43",
+     "y": 1180,
+     "label": "obcí ve hře",
+     "at": 80
+    }
+   ]
+  },
+  {
+   "vo": "Jenže z lesa právě někdo vyšel.",
+   "noSubs": true,
+   "head": "Z lesa *někdo*|vyšel",
+   "cam": {
+    "at": "lm:Jevany",
+    "from": [
+     560,
+     0.55,
+     0.5
+    ],
+    "to": [
+     400,
+     0.45,
+     0.8
+    ],
+    "hard": true,
+    "tr": "push"
+   },
+   "actor": {
+    "src": "postavy3d/bigfoot-chuze.png",
+    "cols": 6,
+    "rows": 2,
+    "n": 12,
+    "fps": 10,
+    "h": 46,
+    "from": [
+     -170,
+     -100
+    ],
+    "to": [
+     -50,
+     -5
+    ],
+    "ms": 2600
+   }
+  },
+  {
+   "vo": "Bigfoot.",
+   "noSubs": true,
+   "head": "*BIGFOOT*",
+   "cam": {
+    "at": "lm:Jevany",
+    "from": [
+     230,
+     0.32,
+     0.7
+    ],
+    "to": [
+     170,
+     0.28,
+     0.85
+    ],
+    "hard": true,
+    "tr": "push"
+   },
+   "actor": {
+    "src": "postavy3d/bigfoot-chuze.png",
+    "cols": 6,
+    "rows": 2,
+    "n": 12,
+    "fps": 10,
+    "h": 46,
+    "from": [
+     -45,
+     -10
+    ],
+    "to": [
+     0,
+     35
+    ],
+    "ms": 2400
+   }
+  },
+  {
+   "dur": 900,
+   "noSubs": true,
+   "actorKeep": true,
+   "head": "*BIGFOOT*",
+   "cam": {
+    "at": "lm:Jevany",
+    "cut": false,
+    "from": [
+     170,
+     0.28,
+     0.85
+    ],
+    "to": [
+     150,
+     0.27,
+     0.9
+    ]
+   }
+  },
+  {
+   "vo": "Jde přes ostrov a hledá obec.",
+   "noSubs": true,
+   "head": "Hledá *obec*",
+   "cam": {
+    "at": "lm:Mnichovice",
+    "from": [
+     680,
+     0.6,
+     0.2
+    ],
+    "to": [
+     500,
+     0.48,
+     0.5
+    ],
+    "hard": true,
+    "tr": "whip"
+   },
+   "actor": {
+    "src": "postavy3d/bigfoot-chuze.png",
+    "cols": 6,
+    "rows": 2,
+    "n": 12,
+    "fps": 10,
+    "h": 100,
+    "from": [
+     -280,
+     40
+    ],
+    "to": [
+     20,
+     250
+    ],
+    "ms": 3400
+   }
+  },
+  {
+   "vo": "Jednu obec dnes večer odnese.",
+   "noSubs": true,
+   "head": "Jednu *odnese*",
+   "cam": {
+    "at": "lm:Kamenice",
+    "from": [
+     300,
+     0.3,
+     2.0
+    ],
+    "to": [
+     220,
+     0.36,
+     2.3
+    ],
+    "hard": true,
+    "tr": "whip"
+   },
+   "actor": {
+    "src": "postavy3d/bigfoot-chuze.png",
+    "cols": 6,
+    "rows": 2,
+    "n": 12,
+    "fps": 10,
+    "h": 90,
+    "from": [
+     -130,
+     -80
+    ],
+    "to": [
+     -40,
+     10
+    ],
+    "ms": 3000
+   }
+  },
+  {
+   "vo": "Kterou? Rozhodneš ty.",
+   "noSubs": true,
+   "head": "Rozhodneš *ty*",
+   "cam": {
+    "at": "center",
+    "from": [
+     18000,
+     1.25,
+     0.3
+    ],
+    "to": [
+     21000,
+     1.3,
+     0.9
+    ],
+    "hard": true,
+    "in": 500,
+    "tr": "push"
+   },
+   "ui": [
+    {
+     "k": "chip",
+     "text": "Kostelec?",
+     "y": 1330,
+     "size": 70,
+     "at": 100,
+     "out": 600
+    },
+    {
+     "k": "chip",
+     "text": "Kamenice?",
+     "y": 1330,
+     "size": 70,
+     "at": 600,
+     "out": 1100
+    },
+    {
+     "k": "chip",
+     "text": "Mukařov?",
+     "y": 1330,
+     "size": 70,
+     "at": 1100,
+     "out": 1600
+    },
+    {
+     "k": "chip",
+     "text": "Světice?",
+     "y": 1330,
+     "size": 70,
+     "at": 1600
+    }
+   ]
+  },
+  {
+   "vo": "Napiš bigfoot a obec která má zmizet.",
+   "noSubs": true,
+   "head": "Koho pošleš|*pryč*?",
+   "cam": {
+    "at": "center",
+    "cut": false,
+    "from": [
+     21000,
+     1.3,
+     0.9
+    ],
+    "to": [
+     23000,
+     1.32,
+     1.3
+    ]
+   },
+   "ui": [
+    {
+     "k": "chip",
+     "text": "💬 bigfoot - (obec)",
+     "y": 1260,
+     "size": 84,
+     "at": 200,
+     "dot": "date"
+    },
+    {
+     "k": "chip",
+     "text": "svoji obec tam nepiš",
+     "y": 1400,
+     "size": 52,
+     "at": 900
+    }
+   ]
+  },
+  {
+   "vo": "Zítra ráno uvidíš koho odnesl.",
+   "noSubs": true,
+   "dur": 2800,
+   "head": "Zítra: koho|*odnesl*",
+   "cam": {
+    "at": "lm:Jevany",
+    "from": [
+     620,
+     0.5,
+     0.9
+    ],
+    "to": [
+     720,
+     0.55,
+     1.1
+    ],
+    "hard": true,
+    "tr": "push"
+   },
+   "actor": {
+    "src": "postavy3d/bigfoot-chuze.png",
+    "cols": 6,
+    "rows": 2,
+    "n": 12,
+    "fps": 10,
+    "h": 46,
+    "from": [
+     60,
+     80
+    ],
+    "to": [
+     -150,
+     -90
+    ],
+    "ms": 4000,
+    "flip": true
+   },
+   "ui": [
+    {
+     "k": "follow",
+     "at": 350
+    },
+    {
+     "k": "chip",
+     "text": "💬 bigfoot - (obec)",
+     "y": 1330,
+     "size": 70,
+     "at": 600
+    }
+   ]
+  }
+ ]
+}
