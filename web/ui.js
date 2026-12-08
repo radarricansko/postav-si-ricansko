@@ -17,13 +17,16 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const plural=(n,a,b,c)=>n===1?a:n>=2&&n<=4?b:c;
 /* příběh po dnech (scénář), doplněný o automatické hlášení z dat */
 const STORY={
- 1:{t:"Vánoční ostrov",x:"Říčansko se proměnilo ve vánoční ostrov. Uprostřed stojí obří vánoční strom a každý den přijde větší vánoční kalamita. Napiš „Chci bydlet v Mukařově“ a postavíme ti tam domek. Přežije jediná obec.",ph:"Díl 1"},
- 2:{t:"Příprava",x:"Každý komentář s názvem obce je bod. Body se mění v opevnění a doplňky: bundy pro všechny, zateplení, oheň v domech. Čím víc komentářů, tím líp se obec ubrání."},
- 3:{t:"Vánice",x:"První vánice dopadla na Říčansko. Nejslabší obce zamrzly a vypadly ze hry. Domky zůstanou jako ruiny."},
- 4:{t:"Bigfoot",x:"Bigfoot je zpátky. Komentářem „bigfoot - obec“ rozhodnete, kterou obec napadne. Slabě opevněná obec zmizí."},
- 5:{t:"Grinch",x:"Grinch ukradl světýlka. Mráz sílí a sníh zasypává další obce."},
- 9:{t:"Apokalypsa",x:"Zůstávají poslední obce. Vánoční strom svítí, mráz je nejsilnější."},
- 11:{t:"Finále",x:"Vánoční ostrov přežila jediná obec. Která to bude?"}
+ 1:{t:"Vánoční ostrov",x:"Říčansko je ostrov a blíží se zima, jakou jsme ještě nezažili. Napiš do komentáře obec, ve které bydlíš, a postaví se ti tam dům. Čím víc vás bude, tím silnější opevnění. Přežije jediná obec."},
+ 2:{t:"První vánice",x:"Večer přijde první vánice a nejslabší obce vypadnou. Pět obyvatel postaví plot, patnáct zeď, čtyřicet věž a sto hrad. Kdo už dům má, píše svou obec znovu: každý komentář je bod na doplňky."},
+ 3:{t:"Bigfoot",x:"První vánice je za námi a z lesa vyšel Bigfoot. Komentářem „bigfoot - obec“ rozhodnete, kterou obec večer odnese."},
+ 4:{t:"Druhá vánice",x:"Bigfoot si vybral. Večer přijde druhá vánice, silnější než ta první. Napiš svou obec a zavolej sousedy."},
+ 5:{t:"Zlý sněhulák",x:"Druhá vánice je za námi a na poli ožil Zlý sněhulák. Komentářem „sněhulák - obec“ rozhodnete, kterou obec večer zasype."},
+ 6:{t:"Třetí vánice",x:"Sněhulák si vybral. Večer přijde třetí vánice. Každý komentář se počítá."},
+ 7:{t:"Obří kapr",x:"Třetí vánice je za námi a z rybníka se vynořil Obří kapr. Komentářem „kapr - obec“ rozhodnete, kterou obec večer spolkne."},
+ 8:{t:"Čtvrtá vánice",x:"Kapr si vybral. Večer přijde čtvrtá a poslední vánice. Po ní zůstanou jen čtyři obce."},
+ 9:{t:"Ledový golem",x:"Z moře vylezl Ledový golem. Komentářem „golem - obec“ rozhodnete, kterou obec rozdrtí. Do finále jdou tři."},
+ 10:{t:"Finále",x:"Tři obce, jeden vítěz. Napiš do komentáře obec, která má vyhrát. V pět je konec."}
 };
 const TABN={rank:"Obce",story:"Příběh",build:"Vylepšení",stats:"Čísla",info:"Jak hrát"};
 const TABI={rank:"🏆",story:"📅",build:"🛡️",stats:"📈",info:"❓"};

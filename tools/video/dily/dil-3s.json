@@ -213,38 +213,41 @@
    "cam": {
     "at": "lm:Jevany",
     "from": [
-     230,
-     0.32,
+     260,
+     0.3,
      0.65
     ],
     "to": [
-     180,
-     0.3,
+     170,
+     0.24,
      0.8
     ],
     "hard": true,
-    "tr": "push"
+    "tr": "push",
+    "in": 500
    },
    "actor": {
-    "src": "postavy3d/bigfoot-chuze.png",
-    "cols": 6,
+    "src": "postavy3d/bigfoot-zlost.png",
+    "cols": 4,
     "rows": 2,
-    "n": 12,
-    "fps": 10,
-    "h": 46,
+    "n": 8,
+    "fps": 9,
+    "loop": true,
+    "h": 50,
     "from": [
-     -12,
-     0
+     18,
+     46
     ],
     "to": [
-     14,
-     34
+     18,
+     46
     ],
-    "ms": 2600
+    "ms": 4000,
+    "foot": 0.14
    }
   },
   {
-   "dur": 900,
+   "dur": 1300,
    "noSubs": true,
    "actorKeep": true,
    "head": "*BIGFOOT*",
@@ -320,21 +323,23 @@
     "tr": "whip"
    },
    "actor": {
-    "src": "postavy3d/bigfoot-chuze.png",
-    "cols": 6,
+    "src": "postavy3d/bigfoot-zlost.png",
+    "cols": 4,
     "rows": 2,
-    "n": 12,
-    "fps": 10,
-    "h": 88,
+    "n": 8,
+    "fps": 9,
+    "loop": true,
+    "h": 84,
     "from": [
-     -100,
-     -55
+     -14,
+     24
     ],
     "to": [
-     -28,
-     -6
+     -14,
+     24
     ],
-    "ms": 2600
+    "ms": 4000,
+    "foot": 0.14
    }
   },
   {
@@ -448,7 +453,7 @@
     "tr": "push"
    },
    "actor": {
-    "src": "postavy3d/bigfoot-chuze.png",
+    "src": "postavy3d/bigfoot-zada.png",
     "cols": 6,
     "rows": 2,
     "n": 12,
@@ -462,8 +467,7 @@
      -160,
      -95
     ],
-    "ms": 4200,
-    "flip": true
+    "ms": 4200
    },
    "ui": [
     {

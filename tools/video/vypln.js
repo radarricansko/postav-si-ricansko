@@ -9,7 +9,7 @@ const v = JSON.parse(fs.readFileSync(hod, 'utf8')); const chybi = new Set();
 const txt = fs.readFileSync(sab, 'utf8').replace(/\{\{([^}]+)\}\}/g, (m, k) => { if (v[k] == null) { chybi.add(k); return m; } return String(v[k]).replace(/\\/g, '\\\\').replace(/"/g, '\\"'); });
 if (chybi.size) { console.error('chybí hodnoty: ' + [...chybi].join(', ')); process.exit(1); }
 const def = JSON.parse(txt);
-if (v.actor) def.shots.forEach(s => { [].concat(s.actor || []).forEach(a => Object.assign(a, v.actor)); });
+if (v.actor) def.shots.forEach(s => { [].concat(s.actor || []).forEach(a => { Object.assign(a, v.actor); delete a.loop; }); });   // příšera bez snímků chůze: jeden obrázek s poskokem
 const slov = def.shots.reduce((n, s) => n + (s.vo ? s.vo.split(/\s+/).length : 0), 0);
 const json = JSON.stringify(def, null, 1);
 if (out) { fs.writeFileSync(out, json); console.error(`${out}: ${def.shots.length} záběrů, ${slov} slov hlasu`); } else process.stdout.write(json);

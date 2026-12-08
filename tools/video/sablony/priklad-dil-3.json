@@ -22,5 +22,7 @@
  "ziva_1": "Kostelec",
  "ziva_2": "Kamenice",
  "ziva_3": "Mukařov",
- "ziva_4": "Světice"
+ "ziva_4": "Světice",
+ "prisera_zlost_src": "postavy3d/bigfoot-zlost.png",
+ "prisera_zada_src": "postavy3d/bigfoot-zada.png"
 }

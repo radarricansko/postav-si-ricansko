@@ -32,5 +32,7 @@
   "sway": 0.05,
   "hopHz": 1.1,
   "foot": 0.12
- }
+ },
+ "prisera_zlost_src": "postavy3d/golem-postava.png",
+ "prisera_zada_src": "postavy3d/golem-postava.png"
 }

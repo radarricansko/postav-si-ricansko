@@ -213,38 +213,42 @@
    "cam": {
     "at": "lm:{{misto_prichodu}}",
     "from": [
-     230,
-     0.32,
+     260,
+     0.3,
      0.65
     ],
     "to": [
-     180,
-     0.3,
+     170,
+     0.24,
      0.8
     ],
     "hard": true,
-    "tr": "push"
+    "tr": "push",
+    "in": 500
    },
    "actor": {
-    "src": "{{prisera_src}}",
-    "cols": 6,
+    "src": "{{prisera_zlost_src}}",
+    "cols": 4,
     "rows": 2,
-    "n": 12,
-    "fps": 10,
-    "h": 46,
+    "n": 8,
+    "fps": 9,
+    "loop": true,
+    "h": 50,
     "from": [
-     -12,
-     0
+     18,
+     46
     ],
     "to": [
-     14,
-     34
+     18,
+     46
     ],
-    "ms": 2600
+    "ms": 4000,
+    "druh": "zlost",
+    "foot": 0.14
    }
   },
   {
-   "dur": 900,
+   "dur": 1300,
    "noSubs": true,
    "actorKeep": true,
    "head": "*{{PRISERA}}*",
@@ -320,21 +324,23 @@
     "tr": "whip"
    },
    "actor": {
-    "src": "{{prisera_src}}",
-    "cols": 6,
+    "src": "{{prisera_zlost_src}}",
+    "cols": 4,
     "rows": 2,
-    "n": 12,
-    "fps": 10,
-    "h": 88,
+    "n": 8,
+    "fps": 9,
+    "loop": true,
+    "h": 84,
     "from": [
-     -100,
-     -55
+     -14,
+     24
     ],
     "to": [
-     -28,
-     -6
+     -14,
+     24
     ],
-    "ms": 2600
+    "ms": 4000,
+    "foot": 0.14
    }
   },
   {
@@ -448,7 +454,7 @@
     "tr": "push"
    },
    "actor": {
-    "src": "{{prisera_src}}",
+    "src": "{{prisera_zada_src}}",
     "cols": 6,
     "rows": 2,
     "n": 12,
@@ -463,7 +469,7 @@
      -95
     ],
     "ms": 4200,
-    "flip": true
+    "druh": "zada"
    },
    "ui": [
     {
