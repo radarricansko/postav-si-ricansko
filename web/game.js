@@ -392,11 +392,15 @@ let seaMesh=null;if(OSTROV){const N=COAST.N,RING=[[.981,"#e6dfc4"],[.992,"#f4eed
  const base=C.slice(0,N*9),ca=g.attributes.color;let last=-1;seaMesh.userData.frost=m=>{m=Math.min(1,m);if(Math.abs(m-last)<.01)return;last=m;for(let i=0;i<N*3;i++){ca.array[i*3]=base[i*3]+(.95-base[i*3])*m;ca.array[i*3+1]=base[i*3+1]+(.97-base[i*3+1])*m;ca.array[i*3+2]=base[i*3+2]+(1-base[i*3+2])*m}ca.needsUpdate=true}}
 /* pobřeží: ledové kry, mola na konci hlavních silnic, loďky a dva majáky. Skupina je v mapových jednotkách (metry), měřítko dostává v relayout. */
 let coastDeco=null;if(OSTROV){const G=coastDeco=new T.Group(),q=[0,0],rr=rng(4242),M=c=>new T.MeshLambertMaterial({color:c});scene.add(G);
- {const P=[],C=[],top=new T.Color("#f6fbff"),side=new T.Color("#a9d6ea"),tri=(a,b,c,col)=>{P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);for(let i=0;i<3;i++)C.push(col.r,col.g,col.b)};
-  for(let k=0;k<190;k++){const th=rr()*6.283185,f=1.01+Math.pow(rr(),1.8)*.28;coastPt(th,f,q);const cx=q[0],cz=-q[1],n=6+(rr()*3|0),R=20+rr()*rr()*105,h=1.5+rr()*3,ph=rr()*6.28,ring=[];
-   for(let i=0;i<n;i++){const a=ph+i/n*6.283185,r=R*(.65+rr()*.5);ring.push([cx+Math.cos(a)*r,h,cz+Math.sin(a)*r*.8])}
-   for(let i=0;i<n;i++){const a=ring[i],b=ring[(i+1)%n];tri([cx,h,cz],b,a,top);const a0=[a[0],-.5,a[2]],b0=[b[0],-.5,b[2]];tri(a,b,b0,side);tri(a,b0,a0,side)}}
-  const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(P,3));g.setAttribute("color",new T.Float32BufferAttribute(C,3));g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));m.frustumCulled=false;G.add(m)}
+ /* ledové kry: s úrovní mrazu jich přibývá a rostou (0 = pár malých, 5 = moře u břehu skoro zamrzlé) */
+ {const KRY=1800,top=new T.Color("#f6fbff"),side=new T.Color("#a9d6ea"),shapes=[0,1,2].map(sv=>{const r2=rng(77+sv),n=6+sv,P=[],C=[],ring=[],tri=(a,b,c,col)=>{P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);for(let i=0;i<3;i++)C.push(col.r,col.g,col.b)};
+   for(let i=0;i<n;i++){const an=i/n*6.283185,r=.65+r2()*.5;ring.push([Math.cos(an)*r,1,Math.sin(an)*r*.85])}
+   for(let i=0;i<n;i++){const p=ring[i],p2=ring[(i+1)%n];tri([0,1,0],p2,p,top);const p0=[p[0],-.3,p[2]],p20=[p2[0],-.3,p2[2]];tri(p,p2,p20,side);tri(p,p20,p0,side)}
+   const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(P,3));g.setAttribute("color",new T.Float32BufferAttribute(C,3));g.computeVertexNormals();return g});
+  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),IM=shapes.map(g=>{const m=new T.InstancedMesh(g,mat,KRY/3);m.frustumCulled=false;G.add(m);return m}),FL=[];
+  for(let k=0;k<KRY;k++){const th=rr()*6.283185,f=1.007+Math.pow(rr(),2.2)*.2;coastPt(th,f,q);FL.push({x:q[0],z:-q[1],R:26+rr()*rr()*130,h:1.5+rr()*3,ry:rr()*6.28,t:rr()})}
+  const M4=new T.Matrix4(),Q=new T.Quaternion(),V=new T.Vector3(),Sc=new T.Vector3(),Y=new T.Vector3(0,1,0);let last=-1;
+  G.userData.frost=lv=>{if(lv===last)return;last=lv;const m=lv/5;FL.forEach((f,k)=>{const on=f.t<=.04+m*m*.96,sc=on?f.R*(.5+m*1.2):0;Q.setFromAxisAngle(Y,f.ry);V.set(f.x,0,f.z);Sc.set(sc,on?f.h:0,sc);M4.compose(V,Q,Sc);IM[k%3].setMatrixAt(k/3|0,M4)});IM.forEach(m=>m.instanceMatrix.needsUpdate=true)};G.userData.frost(0)}
  const wood=M("#9a7650"),woodD=M("#5e4630"),white=M("#f4f4f0"),box=(par,w,h,d,m,x,y,z,ry)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.y=ry||0;o.castShadow=true;par.add(o);return o};
  const boat=(x,z,ry,c)=>{const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;box(g,9,4,26,M(c),0,1.2,0);box(g,9.6,1,26.6,white,0,3.4,0);box(g,5,3.5,8,white,0,5.4,5);const mast=new T.Mesh(new T.CylinderGeometry(.5,.5,26,6),woodD);mast.position.set(0,16,-3);g.add(mast);
   const sg=new T.BufferGeometry();sg.setAttribute("position",new T.Float32BufferAttribute([0,7,-4,0,28,-4,0,7,-17],3));sg.computeVertexNormals();g.add(new T.Mesh(sg,new T.MeshLambertMaterial({color:"#fbfbf6",side:T.DoubleSide})));G.add(g)};
@@ -566,7 +570,7 @@ function applyFrost(){
  const L=FRL[Math.max(0,Math.min(5,FR.g|0))],m=L.m,sn=new T.Color(L.snow);
  // krajina: barvy plošek
  if(landMesh&&landSrc&&landSrc.k){const ca=landMesh.geometry.attributes.color,arr=ca.array,c0=landSrc.c,k=landSrc.k,tmp=new T.Color();for(let i=0;i<k.length;i++){const f=m*(FRKIND[k[i]]==null?1:FRKIND[k[i]]);tmp.setRGB(c0[i*3],c0[i*3+1],c0[i*3+2]).lerp(sn,f);arr[i*3]=tmp.r;arr[i*3+1]=tmp.g;arr[i*3+2]=tmp.b}ca.needsUpdate=true}
- ground.material.color.copy(mixC(PAL.ground,L.snow,m));if(seaMesh)seaMesh.userData.frost(m);{const nm=m>.3?null:groundTex;if(ground.material.map!==nm){ground.material.map=nm;ground.material.needsUpdate=true}}if(groundPatch)groundPatch.material.opacity=1-m*.7;
+ ground.material.color.copy(mixC(PAL.ground,L.snow,m));if(seaMesh)seaMesh.userData.frost(m);if(coastDeco)coastDeco.userData.frost(FR.g|0);{const nm=m>.3?null:groundTex;if(ground.material.map!==nm){ground.material.map=nm;ground.material.needsUpdate=true}}if(groundPatch)groundPatch.material.opacity=1-m*.7;
  if(waterMesh)waterMesh.material.color.copy(mixC(PAL.water,"#cfe3ee",Math.min(1,m*1.15)));if(shoreMesh)shoreMesh.material.color.copy(mixC(PAL.shore,L.snow,m));
  MAT.garden.color.copy(mixC(PAL.garden,L.snow,m*.8));MAT.drive.color.copy(mixC(PAL.drive,L.snow,m*.4));
  // stromy: ztmavit (násobí) a přisvětlit emisí, aby zbělely jen z části
