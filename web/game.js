@@ -831,7 +831,7 @@ function relayout(full){updTownParams();TOWNS.forEach(t=>{const c=tc(t);t.group.
  mapLand();buildRoads();TOWNS.forEach(townDecor);placeHouses(performance.now());placeStations();buildLinks();
  SIGNS.forEach(s=>{if(!s.g)s.g=bigSign(s.txt);const q=s.get();F(q[0],q[1],tmp2);s.g.position.set(tmp2[0]+(s.txt[0]==="↖"?-8:8),0,tmp2[1]+(s.txt[0]==="↖"?-8:8));s.g.lookAt(cam.position.x,0,cam.position.z)});
  if(full){sampleForest();placeForest()}
- scene.fog.near=FOGN=180*S/0.09;scene.fog.far=FOGF=2400*S/0.09;ctr.maxDistance=(OSTROV?COAST.max*S*(window.REZIE?12:2.5*Math.max(1,1.3/cam.aspect)):2400*S/0.09)}
+ scene.fog.near=FOGN=180*S/0.09;scene.fog.far=FOGF=2400*S/0.09;ctr.maxDistance=(OSTROV?COAST.max*S*(window.REZIE||QS.get("admin")?12:2.5*Math.max(1,1.3/cam.aspect)):2400*S/0.09)}
 
 /* ---------- koruna týdne (putovní) ---------- */
 let crownObj=null,crownT=null;
