@@ -10,9 +10,9 @@ const IG="https://www.instagram.com/radar_ricansko/";
 let DILURL="";const IGD=()=>DILURL||IG;const relinkIG=()=>{if(DILURL)document.querySelectorAll('a[href="'+IG+'"]').forEach(a=>a.href=DILURL)};
 const START=new Date(2026,10,16);// den 1 = po 16. 11. 2026
 const dayDate=d=>{const x=new Date(START);x.setDate(x.getDate()+d-1);return x.toLocaleDateString("cs-CZ",{weekday:"short",day:"numeric",month:"numeric"})};
-const TIERN={wood:"Osada",silver:"Ves",gold:"Městys",plat:"Město"};
+const TIERN={wood:"Plot",silver:"Zeď",gold:"Věž",plat:"Hrad"};const FORTN=n=>n>=250?"🏰 Vánoční pevnost":n>=100?"🏰 Hrad":n>=40?"🗼 Věž":n>=15?"🧱 Zeď":n>=5?"🪵 Plot":"Bez opevnění";
 const TIERC={wood:"#a8723e",silver:"#8d97a8",gold:"#d99a00",plat:"#3fb4e6"};
-const nextTier=n=>n<20?{to:20,lab:"do vsi"}:n<50?{to:50,lab:"do městyse"}:n<100?{to:100,lab:"do města"}:null;
+const nextTier=n=>n<5?{to:5,lab:"do plotu"}:n<15?{to:15,lab:"do zdi"}:n<40?{to:40,lab:"do věže"}:n<100?{to:100,lab:"do hradu"}:n<250?{to:250,lab:"do vánoční pevnosti"}:null;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const plural=(n,a,b,c)=>n===1?a:n>=2&&n<=4?b:c;
 /* příběh po dnech (scénář), doplněný o automatické hlášení z dat */
@@ -67,7 +67,7 @@ function render(t){if(t==="rank")renderRank();else if(t==="story")renderStory();
 function renderRank(){const r=GAME.ranking();const rv=GAME.revive();$("pane-rank").innerHTML=`<div class="paneHead"><b>Žebříček obcí</b><small>${r.some(t=>t.players>=rv)?"podle počtu obyvatel · zeleně přírůstek za týden":"Obec ožije při "+rv+" obyvatelích. Najdi tu svoji:"}</small></div>`+r.map((t,i)=>{
  const alive=t.players>=rv;const nt=alive?nextTier(t.players):{to:rv,lab:"do oživení"};const pct=nt?Math.min(100,t.players/nt.to*100):100;
  return`<button class="rk${alive?"":" dead"}${t.crown?" crowned":""}" data-n="${esc(t.name)}"><span class="pos">${i+1}</span>${erbImg(t.erbUrl)}<span class="nm"><b>${t.crown?"👑 ":""}${esc(t.name)}</b>
- <span class="bar"><i style="width:${pct}%;background:${alive?TIERC[t.tier]:"#b8a990"}"></i></span><small>${alive?(nt?`${t.players} obyvatel · ještě ${nt.to-t.players} ${nt.lab}`:`${t.players} obyvatel · město`):(t.players?`🏚️ chybí ${rv-t.players} do oživení`:`zatím nikdo · buď první`)}</small></span>${t.week?`<span class="wk" title="přírůstek za týden">+${t.week}</span>`:""}</button>`}).join("")+`<button class="rkMore" type="button">Grafy a čísla →</button>`;
+ <span class="bar"><i style="width:${pct}%;background:${alive?TIERC[t.tier]:"#b8a990"}"></i></span><small>${alive?(nt?`${t.players} obyvatel · ještě ${nt.to-t.players} ${nt.lab}`:`${t.players} obyvatel · vánoční pevnost`):(t.players?`🏚️ chybí ${rv-t.players} do oživení`:`zatím nikdo · buď první`)}</small></span>${t.week?`<span class="wk" title="přírůstek za týden">+${t.week}</span>`:""}</button>`}).join("")+`<button class="rkMore" type="button">Grafy a čísla →</button>`;
  $("pane-rank").querySelectorAll(".rk").forEach(b=>b.onclick=()=>{closeSheets();GAME.focusTown(b.dataset.n)});const rm=$("pane-rank").querySelector(".rkMore");if(rm)rm.onclick=()=>tab("stats")}
 
 /* ---------- příběh po dnech ---------- */
@@ -111,7 +111,7 @@ function drawChart(cv,days,series){const dpr=Math.min(2,devicePixelRatio||1);con
 /* ---------- jak hrát ---------- */
 let infoDone=false;
 function renderInfo(){if(infoDone)return;infoDone=true;const rv=GAME.revive();const jn=GAME.jobN();
- const frames=["wood","silver","gold","plat"].map(t=>{const d=ERB.E.find(e=>e[0]==="Říčany");return`<div class="lg"><img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(ERB.erb(d,t))}" alt=""><b>${TIERN[t]}</b><small>${{wood:"5–19",silver:"20–49",gold:"50–99",plat:"100+"}[t]} obyvatel</small></div>`}).join("");
+ const frames=["wood","silver","gold","plat"].map(t=>{const d=ERB.E.find(e=>e[0]==="Říčany");return`<div class="lg"><img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(ERB.erb(d,t))}" alt=""><b>${TIERN[t]}</b><small>${{wood:"5–14",silver:"15–39",gold:"40–99",plat:"100+"}[t]} obyvatel</small></div>`}).join("");
  $("pane-info").innerHTML=`<div class="paneHead"><b>Jak hrát</b></div>
  <p class="lead">Říčansko je vánoční ostrov a každý den ho zasáhne větší vánoční kalamita. <b>Kdo se přidá, dostane domek se svým nickem</b>. Přežije jediná obec.</p>
  <ol class="steps"><li><b>Sleduj @radar_ricansko</b><span>Hra běží na Instagramu Radaru.</span></li>
@@ -132,8 +132,8 @@ let curTown=null;
 GAME.onTownFocus=n=>{curTown=n;GAME.closeInfo();renderTown()};
 function renderTown(){document.body.classList.toggle("card-open",!!curTown||info.classList.contains("on"));if(!curTown)return;const t=GAME.townInfo(curTown);const rv=t.revive;const alive=t.players>=rv;const nt=nextTier(t.players);const el=$("pTown");el.hidden=false;
  const H=GAME.history();const ser=H.towns[t.name]||[];
- el.innerHTML=`<button class="x" id="pTownX" aria-label="Zavřít">×</button><div class="tHead">${erbImg(t.erbUrl,"erbL")}<div><h3>${esc(t.name)}</h3><span class="tier" style="--c:${alive?TIERC[t.tier]:"#9b8b6e"}">${alive?TIERN[t.tier]:"🏚️ Opuštěná obec"}</span></div></div>
- <div class="tStats"><div><b>${t.players}</b><span>obyvatel</span></div><div><b>${t.kal?t.kal.doplnky.length:0}</b><span>vylepšení</span></div><div><b>${alive?(nt?nt.to-t.players:"✓"):rv-t.players}</b><span>${alive?(nt?nt.lab:"už je město"):"do oživení"}</span></div></div>
+ el.innerHTML=`<button class="x" id="pTownX" aria-label="Zavřít">×</button><div class="tHead">${erbImg(t.erbUrl,"erbL")}<div><h3>${esc(t.name)}</h3><span class="tier" style="--c:${alive?TIERC[t.tier]:"#9b8b6e"}">${alive?FORTN(t.players):"🏚️ Opuštěná obec"}</span></div></div>
+ <div class="tStats"><div><b>${t.players}</b><span>obyvatel</span></div><div><b>${t.kal?t.kal.doplnky.length:0}</b><span>vylepšení</span></div><div><b>${alive?(nt?nt.to-t.players:"✓"):rv-t.players}</b><span>${alive?(nt?nt.lab:"má pevnost"):"do oživení"}</span></div></div>
  ${t.crown?`<p class="note gold">👑 <b>Koruna!</b> Největší obec Říčanska. Kdo ji předběhne?</p>`:""}
  ${alive?"":`<p class="note">🏚️ V obci stojí ${t.abandoned} ${plural(t.abandoned,"opuštěný dům","opuštěné domy","opuštěných domů")}. Každý nový obyvatel jeden opraví. Při ${rv} obyvatelích obec ožije!</p>`}
  ${t.linked&&t.linked.length?`<p class="note">🤝 Spojeno s: <b>${t.linked.map(esc).join(", ")}</b></p>`:""}
