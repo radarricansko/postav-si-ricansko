@@ -1,0 +1,35 @@
+name: Balíček hlasu pro režii (bez renderu)
+# Když render dílu uvízne, ale hlas už je hotový: vezme hlas z daného běhu a uloží balíček pro režii do větve previews.
+on:
+  workflow_dispatch:
+    inputs:
+      dil: { description: "díl (např. 1s)", required: true }
+      run: { description: "číslo běhu dil.yml s hotovým hlasem", required: true }
+permissions:
+  contents: write
+  actions: read
+jobs:
+  balik:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      DIL: ${{ inputs.dil }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: podklady, path: podklady, run-id: "${{ inputs.run }}", github-token: "${{ github.token }}" }
+      - name: Balíček
+        run: |
+          mkdir -p out
+          node -e "
+          const fs=require('fs');const def=JSON.parse(fs.readFileSync('tools/video/dily/dil-'+process.env.DIL+'.json','utf8'));
+          const h=JSON.parse(fs.readFileSync('podklady/hlas.json','utf8'));
+          const vety=def.shots.filter(s=>s.vo).map(s=>s.vo);
+          if((h.clips||[]).length!==vety.length)throw new Error('hlas má '+(h.clips||[]).length+' segmentů, scénář '+vety.length+' vět');
+          fs.writeFileSync('out/dil-'+process.env.DIL+'.rezie.json',JSON.stringify({dil:String(process.env.DIL),vznik:new Date().toISOString(),def,clips:h.clips,via:h.via,vety,svet:JSON.parse(fs.readFileSync(def.data,'utf8'))}));"
+          git config user.name "RADAR bot"; git config user.email "radar.ricansko@gmail.com"
+          cp "out/dil-$DIL.rezie.json" /tmp/b.json
+          ok=0; for i in 1 2 3 4; do
+            git fetch -q origin previews && git checkout -q -f -B previews origin/previews && mkdir -p nahledy && cp /tmp/b.json "nahledy/dil-$DIL.rezie.json" &&
+            git add "nahledy/dil-$DIL.rezie.json" && git commit -q -m "balíček dil-$DIL" && git push -q origin previews && ok=1 && break; sleep 5; done
+          [ "$ok" = 1 ]
