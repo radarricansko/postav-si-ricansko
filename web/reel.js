@@ -954,8 +954,8 @@
         tw.end = s.voStart + s.voDur;
       }
       s.words = tw.words; s.chunks = chunkWords(s.words, script.subMax);
-      var need = (s.vo ? tw.end : 0) + (s.type === 'outro' ? 600 : 260);
-      s.dur = s.voDur ? Math.max(s.durFixed || 0, Math.round(need), s.type === 'hook' ? 2000 : 1500) : (s.durFixed || Math.max(DEFAULT_DUR[s.type] || 3000, Math.round(need)));
+      var need = (s.vo ? tw.end : 0) + (s.type === 'outro' ? 600 : (script.tail != null ? script.tail : 260));
+      s.dur = s.voDur ? Math.max(s.durFixed || 0, Math.round(need), s.type === 'hook' ? 2000 : (script.minShot || 1500)) : (s.durFixed || Math.max(DEFAULT_DUR[s.type] || 3000, Math.round(need)));
       s.t0 = t; t += s.dur;
       s.idx = i;
     });
@@ -1974,6 +1974,15 @@
   SCENES.shot = {
     enter: function (s) {
       gcall('orbit', 0); gcall('camFree', true);
+      // časování podle slova hlasu: atWord = začátek slova (+ atOff ms); platí pro grafiku, přidávání domků i střihy kamery
+      var naSlovo = function (o) { if (o && o.atWord) { var w0 = wordStart(s, new RegExp(o.atWord, 'i'), null); if (w0 != null) o.at = Math.max(0, Math.round(w0 + (o.atOff || 0))); }  if (o && o.outWord) { var w1 = wordStart(s, new RegExp(o.outWord, 'i'), null); if (w1 != null) o.out = Math.round(w1); } };
+      (s.ui || []).forEach(naSlovo); naSlovo(s.add); (s.cams || []).forEach(naSlovo);
+      // další střihy kamery uvnitř jedné věty: cams: [{ at: ms | t: 0..1 | atWord, at místo, from, to, in }]
+      (s.cams || []).forEach(function (k) {
+        var kdy = k.at != null && typeof k.at === 'number' ? k.at : Math.round((k.t || 0.5) * s.dur);
+        later(function () { var T2 = camPoint(k.misto || k.lm), f2 = camPose(T2, k.from), t2 = camPose(T2, k.to || k.from), r = gcall('flyTo', f2, 0);
+          if (r && r.then) r.then(function () { return gcall('flyTo', t2, k['in'] || Math.max(600, (s.dur - kdy) * 1.25), k['in'] ? 'out' : undefined); }); if (k['in']) AU.whoosh(0.02, 0.5); }, kdy);
+      });
       var c = s.cam || {}, T = camPoint(c.at), from = camPose(T, c.from || [400, 0.7, 0]), to = camPose(T, c.to || c.from || [400, 0.7, 0]);
       if (c.hero) { to = heroPose(c.p, c.l) || to; from = c.p0 ? (heroPose(c.p0, c.l0 || c.l) || from) : to; }
       // cut:false = bez střihu, kamera plynule pokračuje z místa, kde je (dojezd delší než záběr, ať se nezastaví)
@@ -2037,6 +2046,8 @@
         if (u.k === 'slots') { drawSlots(g, u, lt, oa); return; }
         if (u.k === 'timeline') { drawTimeline(g, u, lt, oa); return; }
         if (u.k === 'title') kLine(g, up(u.text), x, y, u.size || 96, lt, at, { out: s.last ? 1e9 : out, stagger: 55, maxW: u.maxW || 940, box: u.box, solid: u.solid });
+        else if (u.k === 'img') { var im = R.imgs && R.imgs[u.src]; if (im && im.complete && im.naturalWidth) { var iw = u.w || 760, ih = iw * im.naturalHeight / im.naturalWidth, pe = 1 - Math.pow(2, -9 * prog(lt, at, at + 420)), tr = u.shake ? Math.sin(lt / 38) * u.shake * (1 - prog(lt, at, at + 700)) : 0, dy = u.rise ? (1 - pe) * u.rise : 0, sc2 = (u.from || 1.25) + (1 - (u.from || 1.25)) * pe + (u.grow || 0) * Math.max(0, lt - at) / 1000;
+          g.save(); g.globalAlpha = Math.min(1, pe * 1.6) * oa; g.translate(x + tr, y + dy); g.scale(sc2, sc2); if (u.dark) g.filter = 'brightness(' + u.dark + ')'; g.shadowColor = 'rgba(0,8,30,0.55)'; g.shadowBlur = 50; g.shadowOffsetY = 18; g.drawImage(im, -iw / 2, -ih / 2, iw, ih); g.restore(); } }
         else if (u.k === 'chip') chip(g, u.text, x, y, { size: u.size || (isKit() ? 54 : 36), solid: !!u.solid, scale: popS(p), alpha: popA(p) * oa, dot: u.dot === 'date' ? HYACC : null });
         else if (u.k === 'big') drawBigKit(g, u, lt, oa);
         else if (u.k === 'follow') drawFollowKit(g, u, lt);
@@ -2076,7 +2087,7 @@
     opts = opts || {};
     var scenes = (def.shots || []).map(function (sh, i, all) {
       var s = { type: 'shot', role: 'content', vo: sh.vo || '', cam: sh.cam, ui: sh.ui || [], add: sh.add || null, mraz: sh.mraz == null ? null : sh.mraz, walk: sh.walk || null, flags: sh.flags || null, voStart: sh.voStart == null ? 60 : sh.voStart, noSubs: !!sh.noSubs, last: i === all.length - 1,
-        hero: sh.hero || null, head: sh.head || '', headColor: sh.headColor, headSize: sh.headSize, headAt: sh.headAt };
+        cams: sh.cams || null, hero: sh.hero || null, head: sh.head || '', headColor: sh.headColor, headSize: sh.headSize, headAt: sh.headAt };
       s.headNew = !!s.head && (i === 0 || all[i - 1].head !== sh.head); s.headKeep = !!s.head && i < all.length - 1 && all[i + 1].head === sh.head;
       s.hardCut = !!(sh.cam && sh.cam.hard); s.noCut = !!(sh.cam && (sh.cam.cut === false || sh.cam.hard)); s.noCutNext = !!(all[i + 1] && all[i + 1].cam && (all[i + 1].cam.cut === false || all[i + 1].cam.hard));   // hard = ostrý střih bez zatmívačky
       if (sh.dur) s.durFixed = sh.dur;
@@ -2085,6 +2096,8 @@
     });
     if (def.styl === 'v4' && !R.logoImg) { R.logoImg = new Image(); R.logoImg.src = 'radar-logo-white.png'; }   // logo RADAR se načte předem, při výrobě snímek po snímku už na síť nečeká
     var script = { version: 2, day: def.dil || 1, hook: 'dil', title: def.title || ('Postav si Říčansko · Díl ' + (def.dil || 1)), opts: opts, scenes: scenes, styl: def.styl || '', badge: def.badge || ('DÍL ' + (def.dil || 1)), subMax: (def.styl === 'v2' || def.styl === 'v3') ? 3 : def.styl === 'v4' ? 4 : 0, subs: !!def.subs };
+    if (def.minShot) script.minShot = def.minShot; if (def.tail != null) script.tail = def.tail;
+    R.imgs = R.imgs || {}; scenes.forEach(function (s) { (s.ui || []).forEach(function (u) { if (u.k === 'img' && u.src && !R.imgs[u.src]) { var im = new Image(); im.src = u.src; R.imgs[u.src] = im; } }); });
     if (def.hero) gcall('hero', 'place', def.hero); else gcall('hero', 'hide');
     layout(script);
     return script;

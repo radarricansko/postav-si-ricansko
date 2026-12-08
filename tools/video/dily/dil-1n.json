@@ -1,0 +1,340 @@
+{
+ "styl": "v4",
+ "subs": true,
+ "hudba": "minimal",
+ "tempo": 1.18,
+ "minShot": 800,
+ "tail": 110,
+ "dil": 1,
+ "badge": "DÍL 1",
+ "title": "Vánoční kalamita · Díl 1 · B příběh",
+ "data": "tools/video/dily/prazdny-svet.json",
+ "shots": [
+  {
+   "vo": "Představ si že Říčansko je ostrov.",
+   "noSubs": true,
+   "mraz": 0,
+   "headAt": -500,
+   "head": "Říčansko je|*ostrov*",
+   "cam": {
+    "at": "center",
+    "from": [
+     40000,
+     1.45,
+     -0.3
+    ],
+    "to": [
+     21000,
+     1.28,
+     0.3
+    ],
+    "hard": true,
+    "in": 800
+   }
+  },
+  {
+   "vo": "A blíží se zima jakou nepamatujeme.",
+   "mraz": 3,
+   "cam": {
+    "at": "lm:Mnichovice",
+    "from": [
+     5200,
+     0.8,
+     1.6
+    ],
+    "to": [
+     1500,
+     0.22,
+     2.6
+    ],
+    "hard": true,
+    "in": 650
+   },
+   "cams": [
+    {
+     "t": 0.5,
+     "misto": "lm:Kamenice",
+     "from": [
+      160,
+      0.32,
+      2.0
+     ],
+     "to": [
+      420,
+      0.75,
+      2.5
+     ],
+     "in": 450
+    }
+   ]
+  },
+  {
+   "vo": "Tvoje obec tě potřebuje.",
+   "noSubs": true,
+   "mraz": 1,
+   "head": "Tvoje obec|tě *potřebuje*",
+   "cam": {
+    "at": "lm:Říčany",
+    "from": [
+     70,
+     0.3,
+     0.1
+    ],
+    "to": [
+     260,
+     0.62,
+     0.7
+    ],
+    "hard": true,
+    "in": 500
+   },
+   "ui": [
+    {
+     "k": "chip",
+     "text": "Říčany · 0 obyvatel",
+     "y": 1330,
+     "size": 64,
+     "at": 300
+    }
+   ]
+  },
+  {
+   "vo": "Napiš ji do komentáře a postaví se ti tam dům.",
+   "cam": {
+    "at": "slot:Říčany:0",
+    "from": [
+     210,
+     0.8,
+     -0.4
+    ],
+    "to": [
+     36,
+     0.3,
+     0.4
+    ],
+    "hard": true,
+    "in": 600
+   },
+   "add": {
+    "town": "Říčany",
+    "n": 1,
+    "atWord": "postaví",
+    "atOff": -200
+   },
+   "ui": [
+    {
+     "k": "chip",
+     "text": "@tvoje_jmeno",
+     "y": 760,
+     "size": 64,
+     "atWord": "dům",
+     "dot": "date"
+    }
+   ]
+  },
+  {
+   "vo": "Čím víc vás je tím líp se ubrání.",
+   "cam": {
+    "at": "lm:Říčany",
+    "from": [
+     80,
+     0.3,
+     0.6
+    ],
+    "to": [
+     300,
+     0.72,
+     2.0
+    ],
+    "hard": true,
+    "in": 500
+   },
+   "add": {
+    "town": "Říčany",
+    "n": 16,
+    "po": 3,
+    "at": 100,
+    "every": 130
+   },
+   "ui": [
+    {
+     "k": "big",
+     "text": "49",
+     "y": 560,
+     "count": true,
+     "countMs": 1800,
+     "label": "obyvatel",
+     "at": 100
+    }
+   ]
+  },
+  {
+   "vo": "Kostelec Mnichovice Kamenice a dalších čtyřicet devět obcí.",
+   "noSubs": true,
+   "head": "Odkud *jsi*?",
+   "cam": {
+    "at": "lm:Kostelec nad Černými lesy",
+    "from": [
+     520,
+     0.85,
+     -1.5
+    ],
+    "to": [
+     160,
+     0.42,
+     -1.0
+    ],
+    "hard": true,
+    "in": 380
+   },
+   "cams": [
+    {
+     "t": 0,
+     "misto": "lm:Mnichovice",
+     "from": [
+      130,
+      0.36,
+      0.2
+     ],
+     "to": [
+      330,
+      0.7,
+      0.8
+     ],
+     "in": 380,
+     "atWord": "Mnichovice"
+    },
+    {
+     "t": 0,
+     "misto": "lm:Kamenice",
+     "from": [
+      420,
+      0.8,
+      1.8
+     ],
+     "to": [
+      160,
+      0.4,
+      2.2
+     ],
+     "in": 380,
+     "atWord": "Kamenice"
+    },
+    {
+     "t": 0,
+     "misto": "center",
+     "from": [
+      9000,
+      0.9,
+      0.3
+     ],
+     "to": [
+      22000,
+      1.3,
+      0.7
+     ],
+     "in": 600,
+     "atWord": "dalších"
+    }
+   ],
+   "ui": [
+    {
+     "k": "chip",
+     "text": "Kostelec",
+     "y": 1330,
+     "size": 64,
+     "at": 80,
+     "atWord": "Kostelec",
+     "outWord": "Mnichovice"
+    },
+    {
+     "k": "chip",
+     "text": "Mnichovice",
+     "y": 1330,
+     "size": 64,
+     "atWord": "Mnichovice",
+     "outWord": "Kamenice"
+    },
+    {
+     "k": "chip",
+     "text": "Kamenice",
+     "y": 1330,
+     "size": 64,
+     "atWord": "Kamenice",
+     "outWord": "dalších"
+    },
+    {
+     "k": "chip",
+     "text": "+ 49 dalších obcí",
+     "y": 1330,
+     "size": 64,
+     "atWord": "dalších",
+     "dot": "date"
+    }
+   ]
+  },
+  {
+   "vo": "Vyhraje ta která vydrží poslední.",
+   "noSubs": true,
+   "mraz": 5,
+   "head": "Vyhraje obec,|která *vydrží*|poslední",
+   "cam": {
+    "at": "lm:Říčany",
+    "from": [
+     950,
+     1.1,
+     1.0
+    ],
+    "to": [
+     290,
+     0.42,
+     1.9
+    ],
+    "hard": true,
+    "in": 650
+   }
+  },
+  {
+   "vo": "Sleduj nás a napiš odkud jsi.",
+   "noSubs": true,
+   "dur": 3400,
+   "head": "Napiš svou *obec*",
+   "cam": {
+    "at": "center",
+    "from": [
+     9000,
+     0.9,
+     0.0
+    ],
+    "to": [
+     25000,
+     1.3,
+     0.8
+    ],
+    "hard": true,
+    "in": 800
+   },
+   "ui": [
+    {
+     "k": "follow",
+     "at": 500
+    },
+    {
+     "k": "chip",
+     "text": "💬 Říčany",
+     "y": 1330,
+     "size": 64,
+     "at": 1300
+    },
+    {
+     "k": "chip",
+     "text": "💬 Mukařov",
+     "y": 1410,
+     "size": 64,
+     "at": 1750
+    }
+   ],
+   "mraz": 5
+  }
+ ]
+}

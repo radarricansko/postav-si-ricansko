@@ -1,0 +1,347 @@
+{
+ "styl": "v4",
+ "subs": true,
+ "hudba": "minimal",
+ "tempo": 1.18,
+ "minShot": 800,
+ "tail": 110,
+ "dil": 3,
+ "badge": "DÍL 3",
+ "title": "Vánoční kalamita · Díl 3 · výsledky vánice a Bigfoot",
+ "data": "tools/video/dily/ukazka-svet.json",
+ "shots": [
+  {
+   "vo": "První vánice je za námi.",
+   "noSubs": true,
+   "mraz": 4,
+   "head": "Kdo *přežil*?",
+   "cam": {
+    "at": "center",
+    "from": [
+     40000,
+     1.45,
+     -0.3
+    ],
+    "to": [
+     21000,
+     1.28,
+     0.3
+    ],
+    "hard": true,
+    "in": 700
+   }
+  },
+  {
+   "vo": "Devět obcí to nevydrželo.",
+   "cam": {
+    "at": "lm:Kunice",
+    "from": [
+     420,
+     0.8,
+     0.4
+    ],
+    "to": [
+     150,
+     0.4,
+     0.8
+    ],
+    "hard": true,
+    "in": 400
+   },
+   "cams": [
+    {
+     "t": 0.34,
+     "misto": "lm:Tehov",
+     "from": [
+      140,
+      0.36,
+      1.4
+     ],
+     "to": [
+      340,
+      0.7,
+      1.9
+     ],
+     "in": 380
+    },
+    {
+     "t": 0.67,
+     "misto": "lm:Vyžlovka",
+     "from": [
+      400,
+      0.8,
+      -1.0
+     ],
+     "to": [
+      150,
+      0.4,
+      -0.6
+     ],
+     "in": 380
+    }
+   ],
+   "ui": [
+    {
+     "k": "big",
+     "text": "−9",
+     "y": 600,
+     "label": "obcí padlo",
+     "at": 100
+    }
+   ]
+  },
+  {
+   "vo": "Čtyřicet tři se jich drží dál.",
+   "cam": {
+    "at": "lm:Říčany",
+    "from": [
+     900,
+     1.05,
+     1.0
+    ],
+    "to": [
+     330,
+     0.5,
+     1.9
+    ],
+    "hard": true,
+    "in": 500
+   },
+   "ui": [
+    {
+     "k": "big",
+     "text": "43",
+     "y": 600,
+     "label": "obcí ve hře",
+     "at": 100
+    }
+   ]
+  },
+  {
+   "vo": "Jenže z lesa vylezl Bigfoot.",
+   "noSubs": true,
+   "head": "*BIGFOOT*",
+   "cam": {
+    "at": "lm:Jevany",
+    "from": [
+     900,
+     0.5,
+     0.4
+    ],
+    "to": [
+     380,
+     0.28,
+     0.9
+    ],
+    "hard": true,
+    "in": 600
+   },
+   "ui": [
+    {
+     "k": "img",
+     "src": "postavy3d/bigfoot.png",
+     "x": 540,
+     "y": 980,
+     "w": 820,
+     "shake": 22,
+     "atWord": "Bigfoot",
+     "atOff": -250,
+     "from": 1.6
+    }
+   ]
+  },
+  {
+   "vo": "Každý den odnese jednu obec.",
+   "cam": {
+    "at": "lm:Mnichovice",
+    "from": [
+     600,
+     0.9,
+     0.2
+    ],
+    "to": [
+     240,
+     0.45,
+     0.8
+    ],
+    "hard": true,
+    "in": 450
+   },
+   "ui": [
+    {
+     "k": "img",
+     "src": "postavy3d/bigfoot.png",
+     "x": 760,
+     "y": 1020,
+     "w": 620,
+     "at": 0,
+     "grow": 0.04,
+     "from": 1.0
+    },
+    {
+     "k": "big",
+     "text": "−1",
+     "y": 560,
+     "label": "obec denně",
+     "at": 200,
+     "x": 330
+    }
+   ]
+  },
+  {
+   "vo": "A kterou si vybere rozhodneš ty.",
+   "noSubs": true,
+   "head": "Rozhodneš *ty*",
+   "cam": {
+    "at": "lm:Kostelec nad Černými lesy",
+    "from": [
+     520,
+     0.85,
+     -1.5
+    ],
+    "to": [
+     200,
+     0.45,
+     -1.0
+    ],
+    "hard": true,
+    "in": 400
+   },
+   "cams": [
+    {
+     "t": 0.5,
+     "misto": "lm:Kamenice",
+     "from": [
+      160,
+      0.36,
+      2.0
+     ],
+     "to": [
+      380,
+      0.72,
+      2.5
+     ],
+     "in": 380
+    }
+   ],
+   "ui": [
+    {
+     "k": "chip",
+     "text": "Kostelec?",
+     "y": 1250,
+     "size": 64,
+     "at": 100
+    },
+    {
+     "k": "chip",
+     "text": "Kamenice?",
+     "y": 1340,
+     "size": 64,
+     "at": 900
+    }
+   ]
+  },
+  {
+   "vo": "Napiš do komentáře Bigfoot a název obce.",
+   "noSubs": true,
+   "head": "Napiš|*bigfoot - obec*",
+   "cam": {
+    "at": "lm:Mukařov",
+    "from": [
+     150,
+     0.36,
+     1.0
+    ],
+    "to": [
+     400,
+     0.75,
+     1.6
+    ],
+    "hard": true,
+    "in": 450
+   },
+   "ui": [
+    {
+     "k": "chip",
+     "text": "💬 bigfoot - Mnichovice",
+     "y": 1250,
+     "size": 64,
+     "at": 400,
+     "dot": "date"
+    },
+    {
+     "k": "chip",
+     "text": "💬 bigfoot - Kostelec",
+     "y": 1340,
+     "size": 64,
+     "at": 1100
+    }
+   ]
+  },
+  {
+   "vo": "Obec s nejvíc hlasy končí.",
+   "mraz": 5,
+   "cam": {
+    "at": "lm:Strančice",
+    "from": [
+     700,
+     1.0,
+     2.2
+    ],
+    "to": [
+     260,
+     0.45,
+     2.7
+    ],
+    "hard": true,
+    "in": 500
+   },
+   "ui": [
+    {
+     "k": "img",
+     "src": "postavy3d/bigfoot.png",
+     "x": 780,
+     "y": 1050,
+     "w": 560,
+     "at": 100,
+     "from": 1.3
+    }
+   ]
+  },
+  {
+   "vo": "Sleduj nás a braň tu svoji.",
+   "noSubs": true,
+   "dur": 3400,
+   "head": "Braň svoji *obec*",
+   "cam": {
+    "at": "center",
+    "from": [
+     9000,
+     0.9,
+     0.0
+    ],
+    "to": [
+     25000,
+     1.3,
+     0.8
+    ],
+    "hard": true,
+    "in": 800
+   },
+   "ui": [
+    {
+     "k": "follow",
+     "at": 500
+    },
+    {
+     "k": "chip",
+     "text": "💬 bigfoot - Mnichovice",
+     "y": 1340,
+     "size": 64,
+     "at": 1300
+    }
+   ],
+   "mraz": 4
+  }
+ ]
+}

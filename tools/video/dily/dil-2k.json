@@ -1,0 +1,327 @@
+{
+ "styl": "v4",
+ "subs": true,
+ "hudba": "minimal",
+ "tempo": 1.18,
+ "minShot": 800,
+ "tail": 110,
+ "dil": 2,
+ "badge": "DÍL 2",
+ "title": "Vánoční kalamita · Díl 2 · zima přichází",
+ "data": "tools/video/dily/ukazka-svet.json",
+ "shots": [
+  {
+   "vo": "Zima je tady.",
+   "noSubs": true,
+   "mraz": 2,
+   "head": "Zima je *tady*",
+   "cam": {
+    "at": "center",
+    "from": [
+     40000,
+     1.45,
+     -0.3
+    ],
+    "to": [
+     21000,
+     1.28,
+     0.3
+    ],
+    "hard": true,
+    "in": 700
+   }
+  },
+  {
+   "vo": "Na ostrově už bydlí přes tisíc lidí.",
+   "cam": {
+    "at": "lm:Říčany",
+    "from": [
+     700,
+     1.0,
+     0.2
+    ],
+    "to": [
+     330,
+     0.55,
+     0.9
+    ],
+    "hard": true,
+    "in": 450
+   },
+   "cams": [
+    {
+     "t": 0.5,
+     "misto": "lm:Mnichovice",
+     "from": [
+      150,
+      0.36,
+      0.2
+     ],
+     "to": [
+      360,
+      0.7,
+      0.8
+     ],
+     "in": 400
+    }
+   ],
+   "ui": [
+    {
+     "k": "big",
+     "text": "1053",
+     "y": 600,
+     "count": true,
+     "countMs": 1300,
+     "label": "obyvatel ostrova",
+     "at": 100
+    }
+   ]
+  },
+  {
+   "vo": "Jenže první vánice přijde už zítra.",
+   "mraz": 3,
+   "noSubs": true,
+   "head": "Zítra: první|*vánice*",
+   "cam": {
+    "at": "lm:Kamenice",
+    "from": [
+     5200,
+     0.8,
+     1.6
+    ],
+    "to": [
+     1500,
+     0.22,
+     2.6
+    ],
+    "hard": true,
+    "in": 650
+   }
+  },
+  {
+   "vo": "Obce bez opevnění ji nepřežijí.",
+   "cam": {
+    "at": "lm:Kunice",
+    "from": [
+     110,
+     0.34,
+     0.4
+    ],
+    "to": [
+     320,
+     0.7,
+     0.9
+    ],
+    "hard": true,
+    "in": 450
+   },
+   "ui": [
+    {
+     "k": "chip",
+     "text": "Kunice · 2 obyvatelé",
+     "y": 1330,
+     "size": 64,
+     "at": 200
+    }
+   ]
+  },
+  {
+   "vo": "Pět obyvatel postaví plot.",
+   "cam": {
+    "at": "lm:Hrusice",
+    "from": [
+     360,
+     0.8,
+     1.2
+    ],
+    "to": [
+     170,
+     0.42,
+     1.6
+    ],
+    "hard": true,
+    "in": 450
+   },
+   "ui": [
+    {
+     "k": "big",
+     "text": "5",
+     "y": 600,
+     "label": "plot",
+     "at": 100
+    }
+   ]
+  },
+  {
+   "vo": "Patnáct už zeď.",
+   "cam": {
+    "at": "lm:Světice",
+    "from": [
+     360,
+     0.8,
+     -0.6
+    ],
+    "to": [
+     190,
+     0.42,
+     -0.2
+    ],
+    "hard": true,
+    "in": 450
+   },
+   "ui": [
+    {
+     "k": "big",
+     "text": "15",
+     "y": 600,
+     "label": "zeď",
+     "at": 100
+    }
+   ]
+  },
+  {
+   "vo": "Čtyřicet věž a sto hrad.",
+   "cam": {
+    "at": "lm:Strančice",
+    "from": [
+     420,
+     0.8,
+     2.2
+    ],
+    "to": [
+     220,
+     0.45,
+     2.6
+    ],
+    "hard": true,
+    "in": 450
+   },
+   "cams": [
+    {
+     "t": 0,
+     "misto": "lm:Mnichovice",
+     "from": [
+      520,
+      0.85,
+      0.2
+     ],
+     "to": [
+      260,
+      0.48,
+      0.7
+     ],
+     "in": 450,
+     "atWord": "sto"
+    }
+   ],
+   "ui": [
+    {
+     "k": "big",
+     "text": "40",
+     "y": 600,
+     "label": "věž",
+     "at": 100,
+     "outWord": "sto"
+    },
+    {
+     "k": "big",
+     "text": "100",
+     "y": 600,
+     "label": "hrad",
+     "atWord": "sto"
+    }
+   ]
+  },
+  {
+   "vo": "Tak přiveď sousedy a napiš do komentáře svou obec.",
+   "noSubs": true,
+   "head": "Přiveď *sousedy*",
+   "cam": {
+    "at": "lm:Říčany",
+    "from": [
+     900,
+     1.05,
+     1.0
+    ],
+    "to": [
+     330,
+     0.5,
+     1.9
+    ],
+    "hard": true,
+    "in": 600
+   },
+   "ui": [
+    {
+     "k": "chip",
+     "text": "💬 Říčany",
+     "y": 1330,
+     "size": 64,
+     "at": 600
+    }
+   ]
+  },
+  {
+   "vo": "A ještě něco se k nám blíží z lesa.",
+   "noSubs": true,
+   "mraz": 3,
+   "head": "Kdo to *je*?",
+   "cam": {
+    "at": "lm:Jevany",
+    "from": [
+     900,
+     0.5,
+     0.4
+    ],
+    "to": [
+     420,
+     0.3,
+     0.9
+    ],
+    "hard": true,
+    "in": 700
+   },
+   "ui": [
+    {
+     "k": "img",
+     "src": "postavy3d/bigfoot.png",
+     "x": 540,
+     "y": 980,
+     "w": 820,
+     "dark": 0.12,
+     "rise": 260,
+     "atWord": "blíží",
+     "grow": 0.03
+    }
+   ]
+  },
+  {
+   "vo": "Sleduj nás ať o to nepřijdeš.",
+   "noSubs": true,
+   "dur": 3400,
+   "head": "Zítra: první|*vánice*",
+   "cam": {
+    "at": "center",
+    "from": [
+     9000,
+     0.9,
+     0.0
+    ],
+    "to": [
+     25000,
+     1.3,
+     0.8
+    ],
+    "hard": true,
+    "in": 800
+   },
+   "ui": [
+    {
+     "k": "follow",
+     "at": 500
+    }
+   ],
+   "mraz": 3
+  }
+ ]
+}
