@@ -1,0 +1,19 @@
+{
+ "dil": "4",
+ "data": "tools/video/dily/ukazka-svet.json",
+ "prisera": "Bigfoot",
+ "prisera_src": "postavy3d/bigfoot-chuze.png",
+ "hlasu": "312",
+ "hlasu_slovy": "tři sta dvanáct",
+ "obet": "Kamenice",
+ "misto_prichodu": "Jevany",
+ "obci_ve_hre": "42",
+ "obci_ve_hre_slovy": "čtyřicet dva",
+ "poradi_vanice": "Druhá",
+ "poradi_vanice_mala": "druhá",
+ "obec_a": "Mnichovice",
+ "top1": "Říčany",
+ "top1_opevneni": "pevnost",
+ "ohrozena_1": "Hrusice",
+ "ohrozena_2": "Louňovice"
+}

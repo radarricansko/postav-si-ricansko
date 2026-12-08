@@ -72,3 +72,14 @@ Co se dosadí, vypíše: `node tools/video/dil-data.js --dil 3`.
 - Montáž obcí: nejmíň 700 ms na obec a krátké názvy; štítek `size` kolem 70.
 - Hudba je v záběrech bez věty hlasitější (dřív tichý blok působil jako výpadek zvuku).
 - Závěrečná karta má pole široké 800 px, pravý okraj nezasahuje pod ikony Instagramu.
+
+## Styl `v4` (RADAR kit) a díly kalamity (8. 12.)
+
+- Schválený díl 1: `dil-1s.json` (hlas moderátora, krátké věty). Díl 2 a 3 ve stejném stylu: `dil-2s.json`, `dil-3s.json`.
+- `mraz` na záběru = mráz od začátku záběru; `mrazy: [{ atWord, g }]` = mráz naskočí na slovo. Zima jen tam, kde se o ní mluví.
+- `cams: [{ atWord | t, misto, from, to, in, tr }]` = další střihy kamery uvnitř jedné věty; `tr`: `whip` (švenk), `push` (průlet), `cut`.
+- `atWord` / `outWord` u grafiky, `add` a `actor` = časování podle slova hlasu. `add` může být pole (domky ve více dávkách).
+- `actor` = postava přímo v krajině (stojí na zemi, zakrývají ji stromy): `{ src, cols, rows, n, fps, h, from: [dx,dz], to: [dx,dz], ms, flip, tint }`, poloha vůči `cam.at`. Posuny se chovají předvídatelně, když má kamera směr zhruba 0,6–0,9. `actorKeep: true` na dalším záběru postavu nechá. Bigfoot má snímky chůze (`web/postavy3d/bigfoot-chuze.png`, 6×2, výroba `tools/postavy3d/bigfoot_chuze.py` + `atlas.py`); ostatní příšery jsou jeden snímek s poskokem (`hop`, `sway`).
+- Šablony dalších dílů: `tools/video/sablony/` + `node tools/video/vypln.js šablona.json hodnoty.json výstup.json`. `vysledky-vanice-prisera` (díly 3, 5, 7, 9), `vysledky-prisery-priprava` (4, 6, 8), `finale` (10); příklady hodnot `priklad-dil-N.json`. Hodnoty se zatím zadávají ručně, `dil-data.js` kalamitu nezná.
+- Když cloudový render uvízne: hlas je hotový po úloze `hlas`; `balik.yml` (vstupy `dil`, `run`) z něj udělá balíček pro režii. Video bez Macu: `node tools/video/render.js --dil N --voice-in hlas.json --out složka --scale 0.5` (hlas.json = `{clips, via}` z balíčku).
+- Při výrobě videa se svět znovu nenačítá (dřív to každé 2 minuty přepsalo mráz a opevnění uprostřed záběru).

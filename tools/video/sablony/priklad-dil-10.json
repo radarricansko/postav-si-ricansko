@@ -1,0 +1,20 @@
+{
+ "dil": "10",
+ "data": "tools/video/dily/ukazka-svet.json",
+ "prisera": "Golem",
+ "prisera_src": "postavy3d/golem-postava.png",
+ "actor": {
+  "cols": 1,
+  "rows": 1,
+  "n": 1,
+  "aspect": 0.818,
+  "hop": 4,
+  "sway": 0.05,
+  "hopHz": 1.1,
+  "foot": 0.12
+ },
+ "obet": "Kamenice",
+ "finalista_1": "Říčany",
+ "finalista_2": "Mnichovice",
+ "finalista_3": "Kostelec nad Černými lesy"
+}

@@ -1,0 +1,385 @@
+{
+ "styl": "v4",
+ "subs": true,
+ "hudba": "minimal",
+ "tempo": 1.16,
+ "minShot": 800,
+ "tail": 110,
+ "data": "{{data}}",
+ "dil": "{{dil}}",
+ "badge": "DÍL {{dil}}",
+ "title": "Vánoční kalamita · Díl {{dil}} · {{prisera}} si vybral, další vánice",
+ "shots": [
+  {
+   "vo": "{{prisera}} si vybral.",
+   "noSubs": true,
+   "mraz": 4,
+   "headAt": -700,
+   "head": "Koho *odnesl*?",
+   "cam": {
+    "at": "lm:{{misto_prichodu}}",
+    "from": [
+     460,
+     0.5,
+     0.6
+    ],
+    "to": [
+     330,
+     0.42,
+     0.9
+    ],
+    "hard": true,
+    "in": 500
+   },
+   "actor": {
+    "src": "{{prisera_src}}",
+    "cols": 6,
+    "rows": 2,
+    "n": 12,
+    "fps": 10,
+    "h": 46,
+    "from": [
+     -130,
+     -70
+    ],
+    "to": [
+     10,
+     30
+    ],
+    "ms": 3200
+   }
+  },
+  {
+   "vo": "Dostal od vás {{hlasu_slovy}} hlasů.",
+   "noSubs": true,
+   "actorKeep": true,
+   "head": "*{{hlasu}}* hlasů",
+   "cam": {
+    "at": "lm:{{misto_prichodu}}",
+    "cut": false,
+    "from": [
+     330,
+     0.42,
+     0.9
+    ],
+    "to": [
+     260,
+     0.38,
+     1.0
+    ]
+   },
+   "ui": [
+    {
+     "k": "big",
+     "text": "{{hlasu}}",
+     "y": 1180,
+     "count": true,
+     "countMs": 1100,
+     "label": "hlasů",
+     "at": 60
+    }
+   ]
+  },
+  {
+   "vo": "Nejvíc jich měla {{obet}}.",
+   "noSubs": true,
+   "head": "*{{obet}}*",
+   "cam": {
+    "at": "lm:{{obet}}",
+    "from": [
+     700,
+     0.9,
+     0.5
+    ],
+    "to": [
+     240,
+     0.4,
+     0.85
+    ],
+    "hard": true,
+    "in": 450,
+    "tr": "push"
+   },
+   "ui": [
+    {
+     "k": "chip",
+     "text": "✕ {{obet}}",
+     "y": 1330,
+     "size": 84,
+     "at": 300
+    }
+   ]
+  },
+  {
+   "vo": "Odnesl ji celou do lesa.",
+   "noSubs": true,
+   "head": "Je *pryč*",
+   "cam": {
+    "at": "lm:{{obet}}",
+    "from": [
+     320,
+     0.34,
+     0.6
+    ],
+    "to": [
+     240,
+     0.38,
+     0.85
+    ],
+    "hard": true,
+    "tr": "whip"
+   },
+   "actor": {
+    "src": "{{prisera_src}}",
+    "cols": 6,
+    "rows": 2,
+    "n": 12,
+    "fps": 10,
+    "h": 88,
+    "from": [
+     -28,
+     -6
+    ],
+    "to": [
+     -150,
+     -90
+    ],
+    "ms": 2800,
+    "flip": true
+   }
+  },
+  {
+   "vo": "Ve hře zůstává {{obci_ve_hre_slovy}} obcí.",
+   "noSubs": true,
+   "mraz": 0,
+   "head": "Zbývá *{{obci_ve_hre}}*",
+   "cam": {
+    "at": "center",
+    "from": [
+     9000,
+     0.95,
+     0.2
+    ],
+    "to": [
+     5200,
+     0.7,
+     0.8
+    ],
+    "hard": true,
+    "in": 500,
+    "tr": "whip"
+   },
+   "ui": [
+    {
+     "k": "big",
+     "text": "{{obci_ve_hre}}",
+     "y": 640,
+     "label": "obcí ve hře",
+     "at": 80
+    }
+   ]
+  },
+  {
+   "vo": "Dnes večer přijde {{poradi_vanice_mala}} vánice.",
+   "noSubs": true,
+   "mraz": 4,
+   "head": "{{poradi_vanice}} *vánice*",
+   "cam": {
+    "at": "lm:{{obec_a}}",
+    "from": [
+     4200,
+     0.7,
+     1.6
+    ],
+    "to": [
+     1400,
+     0.22,
+     2.6
+    ],
+    "hard": true,
+    "in": 500,
+    "tr": "push"
+   },
+   "ui": [
+    {
+     "k": "chip",
+     "text": "DNES 17:00",
+     "y": 1330,
+     "size": 70,
+     "at": 250,
+     "dot": "date"
+    }
+   ]
+  },
+  {
+   "vo": "Silnější než ta minulá.",
+   "noSubs": true,
+   "head": "*Silnější*",
+   "cam": {
+    "at": "lm:{{obec_a}}",
+    "cut": false,
+    "from": [
+     1400,
+     0.22,
+     2.6
+    ],
+    "to": [
+     900,
+     0.2,
+     3.0
+    ]
+   }
+  },
+  {
+   "vo": "Nejsilnější hradby má {{top1}}.",
+   "noSubs": true,
+   "mraz": 0,
+   "head": "Nejsilnější|*hradby*",
+   "cam": {
+    "at": "lm:{{top1}}",
+    "from": [
+     640,
+     0.2,
+     3.0
+    ],
+    "to": [
+     560,
+     0.26,
+     3.6
+    ],
+    "hard": true,
+    "in": 450,
+    "tr": "push"
+   },
+   "ui": [
+    {
+     "k": "chip",
+     "text": "{{top1}} · {{top1_opevneni}}",
+     "y": 1330,
+     "size": 70,
+     "at": 250
+    }
+   ]
+  },
+  {
+   "vo": "Na hraně je {{ohrozena_1}} a {{ohrozena_2}}.",
+   "noSubs": true,
+   "head": "Na *hraně*",
+   "cam": {
+    "at": "lm:{{ohrozena_1}}",
+    "from": [
+     420,
+     0.8,
+     0.2
+    ],
+    "to": [
+     180,
+     0.42,
+     0.7
+    ],
+    "hard": true,
+    "in": 400,
+    "tr": "whip"
+   },
+   "cams": [
+    {
+     "atWord": "{{ohrozena_2}}",
+     "t": 0.6,
+     "misto": "lm:{{ohrozena_2}}",
+     "from": [
+      170,
+      0.4,
+      1.4
+     ],
+     "to": [
+      340,
+      0.7,
+      1.9
+     ],
+     "tr": "whip"
+    }
+   ],
+   "ui": [
+    {
+     "k": "chip",
+     "text": "{{ohrozena_1}}",
+     "y": 1330,
+     "size": 84,
+     "at": 200,
+     "outWord": "{{ohrozena_2}}"
+    },
+    {
+     "k": "chip",
+     "text": "{{ohrozena_2}}",
+     "y": 1330,
+     "size": 84,
+     "atWord": "{{ohrozena_2}}"
+    }
+   ]
+  },
+  {
+   "vo": "Napiš svou obec a zavolej sousedy.",
+   "noSubs": true,
+   "head": "Napiš svou *obec*",
+   "cam": {
+    "at": "slot:{{top1}}:0",
+    "from": [
+     36,
+     0.3,
+     0.4
+    ],
+    "to": [
+     170,
+     0.5,
+     0.9
+    ],
+    "hard": true,
+    "tr": "push"
+   },
+   "ui": [
+    {
+     "k": "chip",
+     "text": "💬 {{top1}}",
+     "y": 1250,
+     "size": 70,
+     "at": 300,
+     "dot": "date"
+    },
+    {
+     "k": "chip",
+     "text": "💬 {{obec_a}}",
+     "y": 1390,
+     "size": 70,
+     "at": 900
+    }
+   ]
+  },
+  {
+   "vo": "Každý komentář se počítá.",
+   "noSubs": true,
+   "dur": 2500,
+   "head": "Každý se|*počítá*",
+   "cam": {
+    "at": "lm:{{top1}}",
+    "cut": false,
+    "from": [
+     170,
+     0.5,
+     0.9
+    ],
+    "to": [
+     700,
+     0.95,
+     1.5
+    ],
+    "ms": 1900
+   },
+   "ui": [
+    {
+     "k": "follow",
+     "at": 250
+    }
+   ]
+  }
+ ]
+}

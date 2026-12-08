@@ -1,0 +1,391 @@
+{
+ "styl": "v4",
+ "subs": true,
+ "hudba": "minimal",
+ "tempo": 1.16,
+ "minShot": 800,
+ "tail": 110,
+ "data": "{{data}}",
+ "dil": "{{dil}}",
+ "badge": "DÍL {{dil}}",
+ "title": "Vánoční kalamita · Díl {{dil}} · finále",
+ "shots": [
+  {
+   "vo": "Tři obce. Jeden vítěz.",
+   "noSubs": true,
+   "mraz": 4,
+   "headAt": -700,
+   "head": "*Finále*",
+   "cam": {
+    "at": "center",
+    "from": [
+     26000,
+     1.35,
+     -0.2
+    ],
+    "to": [
+     9000,
+     0.9,
+     0.3
+    ],
+    "hard": true,
+    "in": 550
+   },
+   "ui": [
+    {
+     "k": "big",
+     "text": "3",
+     "y": 900,
+     "label": "obce",
+     "at": 0,
+     "outWord": "Jeden"
+    },
+    {
+     "k": "big",
+     "text": "1",
+     "y": 900,
+     "label": "vítěz",
+     "atWord": "Jeden"
+    }
+   ]
+  },
+  {
+   "vo": "{{prisera}} rozdrtil obec {{obet}}.",
+   "noSubs": true,
+   "head": "*{{obet}}*",
+   "cam": {
+    "at": "lm:{{obet}}",
+    "from": [
+     320,
+     0.34,
+     0.6
+    ],
+    "to": [
+     240,
+     0.38,
+     0.85
+    ],
+    "hard": true,
+    "tr": "push"
+   },
+   "actor": {
+    "src": "{{prisera_src}}",
+    "cols": 6,
+    "rows": 2,
+    "n": 12,
+    "fps": 10,
+    "h": 88,
+    "from": [
+     -100,
+     -55
+    ],
+    "to": [
+     -28,
+     -6
+    ],
+    "ms": 2600
+   },
+   "ui": [
+    {
+     "k": "chip",
+     "text": "✕ {{obet}}",
+     "y": 1330,
+     "size": 84,
+     "at": 300
+    }
+   ]
+  },
+  {
+   "vo": "A odešel zpátky do moře.",
+   "noSubs": true,
+   "head": "Je *pryč*",
+   "cam": {
+    "at": "lm:{{obet}}",
+    "cut": false,
+    "from": [
+     240,
+     0.38,
+     0.85
+    ],
+    "to": [
+     420,
+     0.5,
+     1.1
+    ]
+   },
+   "actor": {
+    "src": "{{prisera_src}}",
+    "cols": 6,
+    "rows": 2,
+    "n": 12,
+    "fps": 10,
+    "h": 88,
+    "from": [
+     -28,
+     -6
+    ],
+    "to": [
+     -170,
+     -100
+    ],
+    "ms": 3000,
+    "flip": true
+   }
+  },
+  {
+   "vo": "Ve finále stojí tři obce.",
+   "noSubs": true,
+   "head": "Poslední *tři*",
+   "cam": {
+    "at": "center",
+    "from": [
+     9000,
+     0.9,
+     0.3
+    ],
+    "to": [
+     20000,
+     1.25,
+     0.7
+    ],
+    "hard": true,
+    "in": 500,
+    "tr": "whip"
+   }
+  },
+  {
+   "vo": "{{finalista_1}}. {{finalista_2}}. {{finalista_3}}.",
+   "noSubs": true,
+   "mraz": 0,
+   "head": "Kdo *vyhraje*?",
+   "cam": {
+    "at": "lm:{{finalista_1}}",
+    "from": [
+     640,
+     0.24,
+     3.0
+    ],
+    "to": [
+     540,
+     0.3,
+     3.5
+    ],
+    "hard": true,
+    "in": 400,
+    "tr": "whip"
+   },
+   "cams": [
+    {
+     "atWord": "{{finalista_2}}",
+     "t": 0.4,
+     "misto": "lm:{{finalista_2}}",
+     "from": [
+      560,
+      0.26,
+      0.4
+     ],
+     "to": [
+      460,
+      0.32,
+      0.9
+     ],
+     "tr": "whip"
+    },
+    {
+     "atWord": "{{finalista_3}}",
+     "t": 0.75,
+     "misto": "lm:{{finalista_3}}",
+     "from": [
+      520,
+      0.28,
+      1.8
+     ],
+     "to": [
+      420,
+      0.34,
+      2.3
+     ],
+     "tr": "whip"
+    }
+   ],
+   "ui": [
+    {
+     "k": "chip",
+     "text": "{{finalista_1}}",
+     "y": 1330,
+     "size": 84,
+     "at": 60,
+     "outWord": "{{finalista_2}}"
+    },
+    {
+     "k": "chip",
+     "text": "{{finalista_2}}",
+     "y": 1330,
+     "size": 84,
+     "atWord": "{{finalista_2}}",
+     "outWord": "{{finalista_3}}"
+    },
+    {
+     "k": "chip",
+     "text": "{{finalista_3}}",
+     "y": 1330,
+     "size": 84,
+     "atWord": "{{finalista_3}}"
+    }
+   ]
+  },
+  {
+   "vo": "Žádná vánice. Žádná příšera. Jen vy.",
+   "noSubs": true,
+   "head": "Jen *vy*",
+   "cam": {
+    "at": "lm:{{finalista_1}}",
+    "from": [
+     170,
+     0.5,
+     0.9
+    ],
+    "to": [
+     90,
+     0.4,
+     1.4
+    ],
+    "hard": true,
+    "tr": "push"
+   }
+  },
+  {
+   "vo": "Dnes rozhoduje celý ostrov.",
+   "noSubs": true,
+   "head": "Rozhoduješ *ty*",
+   "cam": {
+    "at": "center",
+    "from": [
+     18000,
+     1.25,
+     0.3
+    ],
+    "to": [
+     21000,
+     1.3,
+     0.9
+    ],
+    "hard": true,
+    "in": 500,
+    "tr": "push"
+   }
+  },
+  {
+   "vo": "Hlasují i ti co vypadli.",
+   "noSubs": true,
+   "head": "Hlasuje *každý*",
+   "cam": {
+    "at": "center",
+    "cut": false,
+    "from": [
+     21000,
+     1.3,
+     0.9
+    ],
+    "to": [
+     23000,
+     1.32,
+     1.3
+    ]
+   }
+  },
+  {
+   "vo": "Vítěz bude Vánoční obec roku.",
+   "noSubs": true,
+   "head": "Vánoční obec|*roku*",
+   "cam": {
+    "at": "lm:{{finalista_2}}",
+    "from": [
+     700,
+     0.9,
+     0.5
+    ],
+    "to": [
+     300,
+     0.4,
+     1.0
+    ],
+    "hard": true,
+    "in": 450,
+    "tr": "whip"
+   }
+  },
+  {
+   "vo": "Napiš do komentáře obec která má vyhrát.",
+   "noSubs": true,
+   "head": "Kdo má|*vyhrát*?",
+   "cam": {
+    "at": "lm:{{finalista_3}}",
+    "from": [
+     300,
+     0.4,
+     1.0
+    ],
+    "to": [
+     420,
+     0.55,
+     1.5
+    ],
+    "hard": true,
+    "tr": "whip"
+   },
+   "ui": [
+    {
+     "k": "chip",
+     "text": "💬 {{finalista_1}}",
+     "y": 1200,
+     "size": 70,
+     "at": 300,
+     "dot": "date"
+    },
+    {
+     "k": "chip",
+     "text": "💬 {{finalista_2}}",
+     "y": 1320,
+     "size": 70,
+     "at": 700
+    },
+    {
+     "k": "chip",
+     "text": "💬 {{finalista_3}}",
+     "y": 1440,
+     "size": 70,
+     "at": 1100
+    }
+   ]
+  },
+  {
+   "vo": "V pět je konec.",
+   "noSubs": true,
+   "dur": 2400,
+   "head": "Do *17:00*",
+   "cam": {
+    "at": "center",
+    "from": [
+     20000,
+     1.25,
+     0.7
+    ],
+    "to": [
+     24000,
+     1.3,
+     1.0
+    ],
+    "hard": true,
+    "in": 500,
+    "tr": "push"
+   },
+   "ui": [
+    {
+     "k": "follow",
+     "at": 250
+    }
+   ]
+  }
+ ]
+}

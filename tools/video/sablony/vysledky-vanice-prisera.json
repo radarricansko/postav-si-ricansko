@@ -1,0 +1,483 @@
+{
+ "styl": "v4",
+ "subs": true,
+ "hudba": "minimal",
+ "tempo": 1.16,
+ "minShot": 800,
+ "tail": 110,
+ "data": "{{data}}",
+ "dil": "{{dil}}",
+ "badge": "DÍL {{dil}}",
+ "title": "Vánoční kalamita · Díl {{dil}} · výsledky vánice a {{prisera}}",
+ "shots": [
+  {
+   "vo": "{{pocet_padlych_slovy}} obcí je pryč.",
+   "noSubs": true,
+   "mraz": 4,
+   "headAt": -700,
+   "head": "*{{pocet_padlych}}* obcí pryč",
+   "cam": {
+    "at": "center",
+    "from": [
+     26000,
+     1.35,
+     -0.2
+    ],
+    "to": [
+     9000,
+     0.9,
+     0.3
+    ],
+    "hard": true,
+    "in": 550
+   },
+   "ui": [
+    {
+     "k": "big",
+     "text": "−{{pocet_padlych}}",
+     "y": 900,
+     "at": 0
+    }
+   ]
+  },
+  {
+   "vo": "{{poradi_vanice}} vánice je zasypala sněhem.",
+   "noSubs": true,
+   "head": "Vánice *udeřila*",
+   "cam": {
+    "at": "lm:{{padla_1}}",
+    "from": [
+     1100,
+     0.4,
+     0.0
+    ],
+    "to": [
+     320,
+     0.26,
+     0.7
+    ],
+    "hard": true,
+    "in": 500,
+    "tr": "push"
+   }
+  },
+  {
+   "vo": "{{padla_1}}. {{padla_2}}. {{padla_3}}.",
+   "noSubs": true,
+   "head": "*Padly*",
+   "cam": {
+    "at": "lm:{{padla_1}}",
+    "cut": false,
+    "from": [
+     320,
+     0.26,
+     0.7
+    ],
+    "to": [
+     200,
+     0.4,
+     1.0
+    ]
+   },
+   "cams": [
+    {
+     "atWord": "{{padla_2}}",
+     "t": 0.5,
+     "misto": "lm:{{padla_2}}",
+     "from": [
+      380,
+      0.8,
+      1.4
+     ],
+     "to": [
+      170,
+      0.4,
+      1.8
+     ],
+     "tr": "whip"
+    },
+    {
+     "atWord": "{{padla_3}}",
+     "t": 0.5,
+     "misto": "lm:{{padla_3}}",
+     "from": [
+      150,
+      0.36,
+      -1.0
+     ],
+     "to": [
+      330,
+      0.7,
+      -0.6
+     ],
+     "tr": "whip"
+    }
+   ],
+   "ui": [
+    {
+     "k": "chip",
+     "text": "✕ {{padla_1}}",
+     "y": 1330,
+     "size": 84,
+     "at": 60,
+     "outWord": "{{padla_2}}"
+    },
+    {
+     "k": "chip",
+     "text": "✕ {{padla_2}}",
+     "y": 1330,
+     "size": 84,
+     "atWord": "{{padla_2}}",
+     "outWord": "{{padla_3}}"
+    },
+    {
+     "k": "chip",
+     "text": "✕ {{padla_3}}",
+     "y": 1330,
+     "size": 84,
+     "atWord": "{{padla_3}}"
+    }
+   ]
+  },
+  {
+   "vo": "Ve hře zůstává {{obci_ve_hre_slovy}} obcí.",
+   "noSubs": true,
+   "head": "Zbývá *{{obci_ve_hre}}*",
+   "cam": {
+    "at": "lm:{{top1}}",
+    "from": [
+     700,
+     0.24,
+     3.0
+    ],
+    "to": [
+     600,
+     0.32,
+     3.6
+    ],
+    "hard": true,
+    "in": 450,
+    "tr": "whip"
+   },
+   "ui": [
+    {
+     "k": "big",
+     "text": "{{obci_ve_hre}}",
+     "y": 1180,
+     "label": "obcí ve hře",
+     "at": 80
+    }
+   ]
+  },
+  {
+   "vo": "{{prichod_veta}}.",
+   "noSubs": true,
+   "head": "{{prichod_nadpis}}",
+   "cam": {
+    "at": "lm:{{misto_prichodu}}",
+    "from": [
+     460,
+     0.5,
+     0.6
+    ],
+    "to": [
+     330,
+     0.42,
+     0.9
+    ],
+    "hard": true,
+    "tr": "push"
+   },
+   "actor": {
+    "src": "{{prisera_src}}",
+    "cols": 6,
+    "rows": 2,
+    "n": 12,
+    "fps": 10,
+    "h": 46,
+    "from": [
+     -130,
+     -70
+    ],
+    "to": [
+     -10,
+     15
+    ],
+    "ms": 2800
+   }
+  },
+  {
+   "vo": "{{prisera}}.",
+   "noSubs": true,
+   "head": "*{{PRISERA}}*",
+   "cam": {
+    "at": "lm:{{misto_prichodu}}",
+    "from": [
+     230,
+     0.32,
+     0.65
+    ],
+    "to": [
+     180,
+     0.3,
+     0.8
+    ],
+    "hard": true,
+    "tr": "push"
+   },
+   "actor": {
+    "src": "{{prisera_src}}",
+    "cols": 6,
+    "rows": 2,
+    "n": 12,
+    "fps": 10,
+    "h": 46,
+    "from": [
+     -12,
+     0
+    ],
+    "to": [
+     14,
+     34
+    ],
+    "ms": 2600
+   }
+  },
+  {
+   "dur": 900,
+   "noSubs": true,
+   "actorKeep": true,
+   "head": "*{{PRISERA}}*",
+   "cam": {
+    "at": "lm:{{misto_prichodu}}",
+    "cut": false,
+    "from": [
+     180,
+     0.3,
+     0.8
+    ],
+    "to": [
+     165,
+     0.29,
+     0.85
+    ]
+   }
+  },
+  {
+   "vo": "Jde přes ostrov a hledá obec.",
+   "noSubs": true,
+   "head": "Hledá *obec*",
+   "cam": {
+    "at": "lm:{{obec_a}}",
+    "from": [
+     680,
+     0.6,
+     0.5
+    ],
+    "to": [
+     520,
+     0.48,
+     0.8
+    ],
+    "hard": true,
+    "tr": "whip"
+   },
+   "actor": {
+    "src": "{{prisera_src}}",
+    "cols": 6,
+    "rows": 2,
+    "n": 12,
+    "fps": 10,
+    "h": 96,
+    "from": [
+     -115,
+     -15
+    ],
+    "to": [
+     5,
+     95
+    ],
+    "ms": 3600
+   }
+  },
+  {
+   "vo": "Jednu obec dnes večer odnese.",
+   "noSubs": true,
+   "head": "Jednu *odnese*",
+   "cam": {
+    "at": "lm:{{obec_b}}",
+    "from": [
+     320,
+     0.34,
+     0.6
+    ],
+    "to": [
+     240,
+     0.38,
+     0.85
+    ],
+    "hard": true,
+    "tr": "whip"
+   },
+   "actor": {
+    "src": "{{prisera_src}}",
+    "cols": 6,
+    "rows": 2,
+    "n": 12,
+    "fps": 10,
+    "h": 88,
+    "from": [
+     -100,
+     -55
+    ],
+    "to": [
+     -28,
+     -6
+    ],
+    "ms": 2600
+   }
+  },
+  {
+   "vo": "Kterou? Rozhodneš ty.",
+   "noSubs": true,
+   "head": "Rozhodneš *ty*",
+   "cam": {
+    "at": "center",
+    "from": [
+     18000,
+     1.25,
+     0.3
+    ],
+    "to": [
+     21000,
+     1.3,
+     0.9
+    ],
+    "hard": true,
+    "in": 500,
+    "tr": "push"
+   },
+   "ui": [
+    {
+     "k": "chip",
+     "text": "{{ziva_1}}?",
+     "y": 1330,
+     "size": 70,
+     "at": 100,
+     "out": 600
+    },
+    {
+     "k": "chip",
+     "text": "{{ziva_2}}?",
+     "y": 1330,
+     "size": 70,
+     "at": 600,
+     "out": 1100
+    },
+    {
+     "k": "chip",
+     "text": "{{ziva_3}}?",
+     "y": 1330,
+     "size": 70,
+     "at": 1100,
+     "out": 1600
+    },
+    {
+     "k": "chip",
+     "text": "{{ziva_4}}?",
+     "y": 1330,
+     "size": 70,
+     "at": 1600
+    }
+   ]
+  },
+  {
+   "vo": "Napiš {{klic}} a obec která má zmizet.",
+   "noSubs": true,
+   "head": "Koho pošleš|*pryč*?",
+   "cam": {
+    "at": "center",
+    "cut": false,
+    "from": [
+     21000,
+     1.3,
+     0.9
+    ],
+    "to": [
+     23000,
+     1.32,
+     1.3
+    ]
+   },
+   "ui": [
+    {
+     "k": "chip",
+     "text": "💬 {{klic}} - (obec)",
+     "y": 1260,
+     "size": 84,
+     "at": 200,
+     "dot": "date"
+    },
+    {
+     "k": "chip",
+     "text": "svoji obec tam nepiš",
+     "y": 1400,
+     "size": 52,
+     "at": 900
+    }
+   ]
+  },
+  {
+   "vo": "Zítra ráno uvidíš koho odnesl.",
+   "noSubs": true,
+   "dur": 2800,
+   "head": "Zítra: koho|*odnesl*",
+   "cam": {
+    "at": "lm:{{misto_prichodu}}",
+    "from": [
+     620,
+     0.5,
+     0.9
+    ],
+    "to": [
+     720,
+     0.55,
+     1.1
+    ],
+    "hard": true,
+    "tr": "push"
+   },
+   "actor": {
+    "src": "{{prisera_src}}",
+    "cols": 6,
+    "rows": 2,
+    "n": 12,
+    "fps": 10,
+    "h": 46,
+    "from": [
+     -10,
+     0
+    ],
+    "to": [
+     -160,
+     -95
+    ],
+    "ms": 4200,
+    "flip": true
+   },
+   "ui": [
+    {
+     "k": "follow",
+     "at": 350
+    },
+    {
+     "k": "chip",
+     "text": "💬 {{klic}} - (obec)",
+     "y": 1330,
+     "size": 70,
+     "at": 600
+    }
+   ]
+  }
+ ]
+}
