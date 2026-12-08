@@ -106,13 +106,13 @@ def setup_render(w=900, h=1100, samples=48):
 def render(path):
     bpy.context.scene.render.filepath = path; bpy.ops.render.render(write_still=True)
 
-def fur(obj, count, length, colors, children=18, vgroup=None, rough=.3, name="fur", radius=.0035, clump=.25, gravity=.0):
+def fur(obj, count, length, colors, children=18, vgroup=None, rough=.3, name="fur", radius=.02, clump=.25, gravity=.0):
     obj.modifiers.new(name, "PARTICLE_SYSTEM")
     ps = obj.particle_systems[-1]; st = ps.settings; st.type = "HAIR"; st.count = max(200, int(count * PREVIEW)); st.hair_length = length
     st.hair_step = 5; st.use_advanced_hair = True
     st.child_type = "INTERPOLATED"; st.child_percent = 3; st.rendered_child_count = max(2, int(children * PREVIEW))
     st.child_radius = .07; st.clump_factor = clump; st.roughness_1 = .03; st.roughness_2 = .02; st.roughness_endpoint = .02; st.child_length = .9
-    st.root_radius = 1; st.tip_radius = .25; st.radius_scale = radius * 100
+    st.root_radius = 1; st.tip_radius = .25; st.radius_scale = radius
     if hasattr(st, "brownian_factor"): st.brownian_factor = .06
     st.effector_weights.gravity = gravity
     if vgroup: ps.vertex_group_density = vgroup
@@ -137,3 +137,15 @@ def bake(o):
     bpy.ops.object.convert(target="MESH"); 
     for p in o.data.polygons: p.use_smooth = True
     return o
+
+def fuse(name, parts, material, voxel=.025, it=6):
+    """Slije elipsoidy [(loc, scale)] do jedné hladké organické sítě (voxel remesh + vyhlazení)."""
+    objs = [ell(name, loc, sc, "#000", subs=0, material=material) for loc, sc in parts]
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs: o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    if len(objs) > 1: bpy.ops.object.join()
+    o = bpy.context.view_layer.objects.active
+    r = o.modifiers.new("r", "REMESH"); r.mode = "VOXEL"; r.voxel_size = voxel; r.use_smooth_shade = True
+    s = o.modifiers.new("s", "SMOOTH"); s.factor = .8; s.iterations = it
+    return bake(o)
