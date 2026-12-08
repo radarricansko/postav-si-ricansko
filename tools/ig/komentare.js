@@ -52,7 +52,8 @@ function hlasy(text) {
   return out;
 }
 /* „bigfoot - Mukařov“: hlas, kterou obec má Bigfoot napadnout (každý komentář = 1 hlas, spam se počítá) */
-const BIGFOOT_RE = /(^|[^\p{L}])bigfoot[\s]*[-–—:=>]*[\s]*(.+)$/iu;
+/* stejně se hlasuje i pro další příšery (sněhulák, kapr, golem); bere i „big foot“ a „bigfut“, ať se překlep nepočítá jako přihláška do obce */
+const BIGFOOT_RE = /(^|[^\p{L}])(?:big\s?f(?:oo|u)t|bikfut|sn[eě]hul[aá]k[au]?|kapr[au]?|golem[au]?)[\s]*[-–—:=>]*[\s]*(.+)$/iu;
 function bigfootHlas(text) { const m = BIGFOOT_RE.exec(String(text || '')); if (!m) return null; const p = parsuj(m[2]); return p.obec || null; }
 function parsuj(text) {
   const prvniHlas = [...String(text || '').matchAll(HLAS_RE)][0];
@@ -180,7 +181,7 @@ function zpracuj(world, komentare, opts = {}) {
     .map(c => { const ob = parsuj(c.text).obec; const n = { id: 'ig-' + c.id }; if (ob) n.obec_id = ob; return Object.assign(n, { text: zkrat(c.text, 140), autor: c.username, hlasy: c.likes, datum: c.datum }); });
   w.navrhy_dne = w.navrhy_dne.filter(n => !String(n.id).startsWith('ig-')).concat(top);
 
-  w.den_hry = denHry(opts.start || '2026-12-08', now);
+  w.den_hry = denHry(opts.start || KAL.START, now);
   const zmena = bezMeta(w) !== bezMeta(world);
   if (zmena) { w.revize = (parseInt(world.revize, 10) || 0) + 1; w.aktualizovano = now.toISOString().replace(/\.\d{3}Z$/, 'Z'); }
   return { ...prehled, world: zmena ? w : world, zmena };

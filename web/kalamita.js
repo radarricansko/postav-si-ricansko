@@ -2,19 +2,24 @@
    Vstup: world (obce[].hraci, obce[].body_dny = {den uzávěrky: počet bodů}, bigfoot = {den: {obec: hlasů}}), `ted` = čas posledního uzávěrkového řezu.
    Den plánu D: díl vyjde D v 9:00, uzávěrka je D v 17:00 a kalamita dne D zasáhne po uzávěrce (je vidět v dílu D+1). */
 (function (root, factory) { if (typeof module !== 'undefined' && module.exports) module.exports = factory(); else root.KALAMITA = factory(); })(typeof window !== 'undefined' ? window : globalThis, function () {
+// Začátek hry. Dny plánu se počítají od něj, takže posun startu = změna jednoho řádku (a START_DATE ve workflow).
+const START = '2026-12-10';
+const denPlus = n => new Date(Date.parse(START + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+/* 10 dílů: úvod, pak se střídá vánice (vyřadí nejslabší) a příšera (vyřadí přesně jednu obec, kterou vyhlasují diváci).
+   podil = jaký díl z obcí určených k vyřazení vánicemi padne v téhle vlně (roste: 17, 24, 28 %, poslední vlna zbytek).
+   Po poslední příšeře zbývají 3 obce, finále nechá 1. Co se stane večer dne D, je vidět v dílu D+1. */
 const PLAN = [
-  { den: '2026-12-08', typ: 'nabor', nazev: 'Nábor', mraz: 0 },
-  { den: '2026-12-09', typ: 'priprava', nazev: 'Příprava', mraz: 1 },
-  { den: '2026-12-10', typ: 'kalamita', nazev: 'Vánice', mraz: 1, pozustane: 0.9 },
-  { den: '2026-12-11', typ: 'bigfoot', nazev: 'Bigfoot', mraz: 2 },
-  { den: '2026-12-12', typ: 'kalamita', nazev: 'Grinch', mraz: 2, pozustane: 0.8 },
-  { den: '2026-12-13', typ: 'kalamita', nazev: 'Mráz', mraz: 3, pozustane: 0.85 },
-  { den: '2026-12-14', typ: 'kalamita', nazev: 'Závěje', mraz: 3, pozustane: 0.8 },
-  { den: '2026-12-15', typ: 'bigfoot', nazev: 'Bigfoot podruhé', mraz: 4 },
-  { den: '2026-12-16', typ: 'kalamita', nazev: 'Vánoční bouře', mraz: 4, pozustane: 0.5 },
-  { den: '2026-12-17', typ: 'kalamita', nazev: 'Apokalypsa', mraz: 5, nechat: 3 },
-  { den: '2026-12-18', typ: 'finale', nazev: 'Finále', mraz: 5, nechat: 1 },
-];
+  { typ: 'nabor', nazev: 'Nábor', mraz: 0 },
+  { typ: 'kalamita', nazev: 'První vánice', mraz: 1, podil: 0.17 },
+  { typ: 'bigfoot', prisera: 'bigfoot', nazev: 'Bigfoot', mraz: 2 },
+  { typ: 'kalamita', nazev: 'Druhá vánice', mraz: 2, podil: 0.24 },
+  { typ: 'bigfoot', prisera: 'snehulak', nazev: 'Zlý sněhulák', mraz: 3 },
+  { typ: 'kalamita', nazev: 'Třetí vánice', mraz: 3, podil: 0.28 },
+  { typ: 'bigfoot', prisera: 'kapr', nazev: 'Obří kapr', mraz: 4 },
+  { typ: 'kalamita', nazev: 'Čtvrtá vánice', mraz: 4, podil: 0.31 },
+  { typ: 'bigfoot', prisera: 'golem', nazev: 'Ledový golem', mraz: 5 },
+  { typ: 'finale', nazev: 'Finále', mraz: 5, nechat: 1 },
+].map((p, i) => ({ den: denPlus(i), ...p }));
 // Opevnění se odemyká počtem obyvatel (hráčů) obce: 1 plot, 2 zeď, 3 věž, 4 hrad, 5 vánoční pevnost. Ladí se podle skutečného počtu hráčů.
 const PRAHY = [5, 15, 40, 100, 250];
 const OPEVNENI_OCHRANA = [0, 1, 2, 4, 6, 8];   // body ochrany za úroveň opevnění 0…5
@@ -30,7 +35,7 @@ const DOPLNKY = [
   { id: 'duch', emoji: '🎅', nazev: 'Vánoční duch obce', popis: 'Sněhuláci, koledy a dobrá nálada.', zaklad: 200, naHlavu: 12, ochrana: 2 },
 ];
 const POTREBA = [0, 4, 8, 13, 19, 26];   // ochrana potřebná k odolání mrazu 1…5 (POTREBA[0] = bez mrazu)
-const BIGFOOT_PRAH = 2;                 // odolnost (úroveň mrazu, které obec odolá), od které se obec Bigfootovi ubrání
+const BIGFOOT_PRAH = 99;                // příšera vezme vyhlasovanou obec vždy (rozhodnutí 8. 12.); nižší číslo = obec s touto odolností se ubrání
 const HODINA = 17;
 
 const PRAHA = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
@@ -68,7 +73,7 @@ function stavKalamity(world, ted, opts = {}) {
   const stav = new Map(obce.map(o => [o.id, { id: o.id, body: 0, hracu: 0, vypadla: null, duvod: '' }]));
   const prvni = o => (o.hraci || []).reduce((m, h) => (!m || (h.datum && h.datum < m) ? h.datum : m), '') || '';
   const udalosti = [];
-  let vitez = null, mrazDnes = 0;
+  let vitez = null, mrazDnes = 0, bazen = null;
   const body = (o, doDne) => Object.entries(o.body_dny || {}).reduce((s, [d, n]) => s + (d <= doDne ? n : 0), 0);
   const hracuDo = (o, cas) => (o.hraci || []).filter(h => !h.datum || h.datum <= cas).length;
   const och = (o, den) => { const s = stav.get(o.id); s.body = body(o, den); s.hracu = Math.max(1, hracuDo(o, uzaverka(den))); s.ochrana = ochrana(s.hracu, s.body); return s.ochrana; };
@@ -83,10 +88,19 @@ function stavKalamity(world, ted, opts = {}) {
         const [id, n] = poradi[0], o = obce.find(x => x.id === id), lvl = odolnost(och(o, p.den));
         if (lvl < bfPrah) { stav.get(id).vypadla = p.den; stav.get(id).duvod = 'bigfoot'; udalosti.push({ den: p.den, typ: 'bigfoot', obec: id, hlasu: n, vypadla: true }); }
         else udalosti.push({ den: p.den, typ: 'bigfoot', obec: id, hlasu: n, vypadla: false });
+      } else if (zive.length > 1) {      // nikdo nehlasoval: příšera vezme nejslabší obec, ať každá příšera vyřadí právě jednu
+        const o = [...zive].sort((a, b) => stav.get(a.id).ochrana - stav.get(b.id).ochrana || stav.get(a.id).body - stav.get(b.id).body || stav.get(a.id).hracu - stav.get(b.id).hracu || a.id.localeCompare(b.id))[0];
+        stav.get(o.id).vypadla = p.den; stav.get(o.id).duvod = 'bigfoot'; udalosti.push({ den: p.den, typ: 'bigfoot', prisera: p.prisera || 'bigfoot', obec: o.id, hlasu: 0, vypadla: true });
       } else udalosti.push({ den: p.den, typ: 'bigfoot', obec: null, hlasu: 0, vypadla: false });
       continue;
     }
-    const cil = p.nechat != null ? p.nechat : p.pozustane != null ? Math.max(1, Math.min(zive.length - 1, Math.floor(zive.length * p.pozustane))) : null;
+    let cilPodil = null;
+    if (p.podil != null) {     // vlny si dělí obce určené k vyřazení: vše kromě 3 finalistů a obcí, které vezmou příšery
+      const i = plan.indexOf(p), priserPo = plan.slice(i + 1).filter(x => x.typ === 'bigfoot').length, dalsiVlna = plan.slice(i + 1).some(x => x.podil != null), dno = 3 + priserPo;
+      if (bazen == null) bazen = Math.max(0, zive.length - 3 - plan.filter(x => x.typ === 'bigfoot').length + plan.slice(0, i).filter(x => x.typ === 'bigfoot').length);
+      cilPodil = dalsiVlna ? Math.max(dno, zive.length - Math.round(bazen * p.podil)) : Math.min(zive.length, dno);
+    }
+    const cil = cilPodil != null ? cilPodil : p.nechat != null ? p.nechat : p.pozustane != null ? Math.max(1, Math.min(zive.length - 1, Math.floor(zive.length * p.pozustane))) : null;
     if (cil == null || zive.length <= cil) continue;
     // nejslabší (nejnižší body na obyvatele, pak méně hráčů, pak id) vypadnou
     const slabi = [...zive].sort((a, b) => stav.get(a.id).ochrana - stav.get(b.id).ochrana || stav.get(a.id).body - stav.get(b.id).body || stav.get(a.id).hracu - stav.get(b.id).hracu || a.id.localeCompare(b.id)).slice(0, zive.length - cil);
@@ -106,5 +120,5 @@ function stavKalamity(world, ted, opts = {}) {
   const dnes = plan.find(p => uzaverka(p.den) > ted) || null;     // nejbližší nezavřený den = co se právě připravuje
   return { dnes: dnes ? { den: dnes.den, typ: dnes.typ, nazev: dnes.nazev, mraz: dnes.mraz } : null, mraz: mrazDnes, posledni_den: posledniDen, obce: vysledek, udalosti, zivych: zijiciIds.length, vitez };
 }
-return { PLAN, PRAHY, OPEVNENI_OCHRANA, DOPLNKY, POTREBA, BIGFOOT_PRAH, uzaverka, denUzaverky, uroven, doplnky, ochrana, odolnost, stavKalamity };
+return { START, PLAN, PRAHY, OPEVNENI_OCHRANA, DOPLNKY, POTREBA, BIGFOOT_PRAH, uzaverka, denUzaverky, uroven, doplnky, ochrana, odolnost, stavKalamity };
 });

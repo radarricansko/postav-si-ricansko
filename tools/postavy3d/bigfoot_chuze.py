@@ -8,12 +8,22 @@ for o in list(bpy.data.objects):
     if getattr(o, "is_shadow_catcher", False): bpy.data.objects.remove(o)      # bez stínové plochy: kolem postavy nesmí být obdélník
 PH = float(os.environ.get("PH", 0)); TAU = 2 * math.pi
 A = math.sin(TAU * PH); Cc = math.cos(TAU * PH); BOB = .07 * abs(Cc)
-def leg(s):  a = A * s; return (-.5 * a, .24 * max(0, Cc * s))          # (dy, dz) kotníku: dopředu je -y
+MODE = os.environ.get("MODE", "chuze")       # chuze = chůze, zlost = stojí, dupe a mává rukama nad hlavou
+if MODE == "zlost": BOB = .1 * abs(Cc)
+def leg(s):
+    if MODE == "zlost": return (0, .2 * max(0, Cc * s))
+    a = A * s; return (-.5 * a, .24 * max(0, Cc * s))          # (dy, dz) kotníku: dopředu je -y
+def armx(s):                                                    # zlost: (dx, dy, dz) zápěstí
+    w = math.sin(TAU * PH * 2 + (0 if s < 0 else 1.6)); return (-s * (.25 + .25 * w), -.35, 2.75 + .3 * w + BOB)
 def arm(s):  a = -A * s; return (-.55 * a, .1 * abs(a) + BOB)
 _snap = lambda: set(o.name for o in bpy.data.objects)
-def _mv(before, dy, dz):
+def _mv(before, dy, dz, dx=0, flip=None):
+    from mathutils import Matrix
     for o in bpy.data.objects:
-        if o.name not in before: o.location.y += dy; o.location.z += dz
+        if o.name in before: continue
+        if flip:      # otočit ruku vzhůru kolem zápěstí
+            P = Vector(flip); o.matrix_world = Matrix.Translation(P) @ Matrix.Rotation(math.pi, 4, "X") @ Matrix.Translation(-P) @ o.matrix_world
+        o.location.x += dx; o.location.y += dy; o.location.z += dz
 
 FUR = "#3a2618"; FC = ("#2a1a10", "#5e3e27")
 skin = mat("kuze", "#4a3426", .55, sss=.05); dark = mat("tmava", "#150d08", .85)
@@ -30,7 +40,11 @@ J[2][1] -= .06; J[3][1] -= .1                                            # mírn
 for s_, (hip, knee, ank, toe) in ((-1, (4, 5, 6, 7)), (1, (8, 9, 10, 11))):
     dy, dz = leg(s_); J[knee][1] += dy * .55; J[knee][2] += dz * .6; J[ank][1] += dy; J[ank][2] += dz; J[toe][1] += dy; J[toe][2] += dz
 for s_, (sh, el, wr, ha) in ((-1, (12, 13, 14, 15)), (1, (16, 17, 18, 19))):
-    dy, dz = arm(s_); J[el][1] += dy * .5; J[el][2] += BOB; J[wr][1] += dy; J[wr][2] += dz; J[ha][1] += dy; J[ha][2] += dz
+    if MODE == "zlost":
+        dx, dy, dz = armx(s_); J[el][0] += s_ * .25; J[el][1] -= .15; J[el][2] += 1.25 + BOB
+        J[wr][0] += dx; J[wr][1] += dy; J[wr][2] += dz; J[ha][0] += dx; J[ha][1] += dy - .1; J[ha][2] += dz + .75
+    else:
+        dy, dz = arm(s_); J[el][1] += dy * .5; J[el][2] += BOB; J[wr][1] += dy; J[wr][2] += dz; J[ha][1] += dy; J[ha][2] += dz
 J = [tuple(j) for j in J]
 body = skin_body("telo", J, E, FUR, subs=2, bump=.07, bump_scale=1.2); bake(body); log("telo")
 vgroup(body, "srst", lambda c: 0 if c.z < .3 else (.15 if (c.z < 1.12 and abs(c.x) > 1.5) else 1))
@@ -76,7 +90,8 @@ for s in (-1, 1):
         parts += [((hx_ + dx, -.44, .7), (.058, .065, .13)), ((hx_ + dx, -.52, .52 + (1 - L) * .1), (.05, .058, .12 * L)), ((hx_ + dx, -.62, .4 + (1 - L) * .12), (.043, .07, .07))]
         cone("drap", (hx_ + dx, -.72, .33 + (1 - L) * .12), .036, .14, "#000", rot=(math.pi - 1.0, 0, 0), verts=8, material=nail)
     fuse("ruka", parts, skin, voxel=.018, it=4)
-    _mv(_b, *arm(s))
+    if MODE == "zlost": dx, dy, dz = armx(s); _mv(_b, dy, dz + .0, dx, flip=(s * 1.82, -.3, 1.35))
+    else: _mv(_b, *arm(s))
 # --- chodidla z jednoho kusu, prsty srostlé s nohou, nehty
 for s in (-1, 1):
     _b = _snap()
@@ -94,4 +109,5 @@ fuse("snih", [((-.8, .05, 3.6), (.5, .42, .15)), ((.8, .05, 3.6), (.5, .42, .15)
               ((0, .05, hz + .64), (.36, .34, .1)), ((-.5, .1, 3.68), (.25, .25, .12))], mat("snih", "#f4f9ff", .45, sss=.2), voxel=.03, it=6)
 _mv(_b, -.06, BOB)
 log("pripraveno")
-camera((6.6, -8.2, 4.6), (0, -.2, 2.05), 50); render(OUT); log("hotovo")
+CV = {"p34": ((6.6, -8.2, 4.6), (0, -.2, 2.05), 50), "zada": ((-5.2, 9.0, 4.6), (0, .2, 2.05), 50), "predek": ((1.2, -10.5, 2.4), (0, 0, 2.55), 50)}[os.environ.get("CAMV", "p34")]
+camera(*CV); render(OUT); log("hotovo")

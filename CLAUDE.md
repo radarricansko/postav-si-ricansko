@@ -26,9 +26,17 @@ Instagramová hra RADARu Říčansko (regionální médium pro mladé, Radar s.r
 - **Koruna** = největší obec. Každý díl vyzve jednu prázdnou obec.
 - **Zápis hlasů:** `název - …`, `vlajka - symbol, barvy`, `nápad - …`, `měna - …`, `jídlo - …`.
 
+## Kalamita: pravidla od 8. 12. (Maty)
+- **Start 10. 12.** (`START` ve `web/kalamita.js`, `START_DATE` ve workflow). 10 dílů do 19. 12.: úvod, pak se střídá vánice a příšera (Bigfoot, Zlý sněhulák, Obří kapr, Ledový golem), finále.
+- Vánice vyřazují nejslabší obce (podíly 17 / 24 / 28 % a zbytek), po golemovi zbývají 3, finále nechá 1.
+- **Příšera vezme vždy obec, kterou diváci vyhlasují** (žádná obrana); bez hlasů nejslabší. Hlas: `bigfoot - Obec`, stejně `sněhulák`, `kapr`, `golem`.
+- Body z dalších komentářů jdou obci, kterou účet napíše (ne domovské).
+- Schválený díl 1: `dil-1s` (styl moderátora reality show). Díly 2 a 3: `dil-2s`, `dil-3s`. Šablony dalších: `tools/video/sablony/`.
+- Zkouška večera nanečisto: `docs/zkouska-vecera-8-12.md` (otevřené: videa neberou čísla z dat, zaniklá obec dál přijímá hráče, remízy řeší abeceda, strop 200 nerozpoznaných).
+
 ## Technika
 - Hra: Three.js r128, `web/` (`game.js`, `hero.js`, `reel.js`, `namesti.js`, `doplnky.js`, `opevneni.js`, `kalamita.js`). GitHub Pages.
-- Komentáře: `node tools/ig/komentare.js`, testy `node tools/ig/test.js` (musí projít všech 20).
+- Komentáře: `node tools/ig/komentare.js`, testy `node tools/ig/test.js` (musí projít všech 28).
 - Video: `tools/video/render.js` (`--dil N`, `--sheet`, `--od/--do`, `--sfps`, `--query`, `--part k/P`), scénáře `tools/video/dily/dil-N.json`.
 - Render dílu v cloudu: `gh api -X POST repos/radarricansko/postav-si-ricansko/actions/workflows/dil.yml/dispatches -f ref=main -f 'inputs[dil]=1'` (příkaz `gh workflow run` je blokovaný). Hotové video je ve větvi `previews` jako `nahledy/dil-N.mp4`; stáhni `git fetch origin '+refs/heads/previews:refs/remotes/origin/previews'`. Trvá ~20 min.
 - Snímky hry lokálně jsou pomalé (swiftshader): pouštěj na pozadí a čekej.

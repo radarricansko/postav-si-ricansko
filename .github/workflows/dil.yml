@@ -31,7 +31,7 @@ jobs:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER_ID: ${{ vars.IG_USER_ID }}
           POSTY_OD: ${{ vars.POSTY_OD }}
-          START_DATE: '2026-12-08'
+          START_DATE: '2026-12-10'
           UZAVERKA_HODINA: ${{ vars.UZAVERKA_HODINA }}
         run: node tools/ig/komentare.js || echo "komentáře se nepodařilo načíst, renderuji z toho, co je v repu"
       - name: Hlas (jeden zátah)
