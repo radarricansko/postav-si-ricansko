@@ -2028,7 +2028,7 @@
         g.restore(); }
       var HP = (s.ui || []).some(function (u) { return u.k === 'herotag'; }) && G() && G().heroPts ? G().heroPts() : null;
       (s.ui || []).forEach(function (u) {
-        var at = u.at || 0, p = prog(lt, at, at + POP); if (p <= 0) return;
+        var at = u.at || 0, p = prog(lt, at, at + POP); if (p <= 0) return; if (u.out != null && lt >= u.out) return;
         var x = u.x == null ? W / 2 : u.x, y = u.y == null ? 620 : u.y;
         if (u.k === 'herotag') { drawHeroTag(g, u, lt, HP, u.keep ? 1 : oa); return; }
         if (u.k === 'cards') { drawCards(g, u, lt, oa); return; }
