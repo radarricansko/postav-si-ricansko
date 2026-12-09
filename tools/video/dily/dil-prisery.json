@@ -7,161 +7,250 @@
  "tail": 110,
  "dil": "prisery",
  "badge": "UKÁZKA",
- "title": "Příšery v pohybu (ukázka bez hlasu)",
+ "title": "Příšery jako 3D postavy: vynoření, jméno, cesta do vsi (ukázka bez hlasu)",
  "data": "tools/video/dily/ukazka-svet.json",
  "shots": [
   {
-   "dur": 2600,
+   "dur": 3200,
    "noSubs": true,
-   "head": "Zlý *sněhulák*",
+   "head": "Z lesa *někdo*|vyšel",
    "cam": {
     "at": "lm:Jevany",
+    "hard": true,
     "from": [
-     460,
-     0.5,
+     330,
+     0.3,
      0.6
     ],
     "to": [
-     330,
-     0.42,
-     0.9
+     230,
+     0.25,
+     0.85
     ],
-    "hard": true,
     "tr": "push"
    },
-   "actor": {
-    "src": "postavy3d/snehulak-chuze.png",
-    "cols": 4,
-    "rows": 2,
-    "n": 8,
-    "fps": 8,
-    "h": 38,
+   "actor3d": {
+    "model": "bigfoot",
+    "h": 46,
     "from": [
-     -130,
-     -70
+     -150,
+     -85
     ],
     "to": [
-     10,
-     30
+     -10,
+     12
     ],
-    "loop": true,
-    "ms": 3400
+    "vynor": "les",
+    "ms": 2400,
+    "potom": "zlost"
    },
    "mraz": 4
   },
   {
    "dur": 2400,
    "noSubs": true,
-   "head": "Zlý *sněhulák*",
+   "head": "*BIGFOOT*",
    "cam": {
     "at": "lm:Jevany",
-    "from": [
-     260,
-     0.3,
-     0.65
-    ],
-    "to": [
-     170,
-     0.24,
-     0.8
-    ],
     "hard": true,
-    "tr": "push",
-    "in": 500
-   },
-   "actor": {
-    "src": "postavy3d/snehulak-zlost.png",
-    "cols": 4,
-    "rows": 2,
-    "n": 8,
-    "fps": 8,
-    "h": 32.3,
     "from": [
-     4,
-     22
+     230,
+     0.2,
+     0.25
     ],
     "to": [
-     4,
-     22
+     179.4,
+     0.17,
+     0.95
     ],
-    "loop": true,
-    "foot": 0.14
+    "tr": "push"
+   },
+   "actor3d": {
+    "model": "bigfoot",
+    "h": 46,
+    "from": [
+     -10,
+     12
+    ],
+    "to": [
+     -10,
+     12
+    ],
+    "anim": "zlost"
    }
   },
   {
-   "dur": 2200,
+   "dur": 3200,
    "noSubs": true,
-   "head": "Zlý *sněhulák*",
+   "head": "Jde do *vsi*",
    "cam": {
-    "at": "lm:Jevany",
+    "at": "lm:Mnichovice",
+    "hard": true,
     "from": [
-     420,
-     0.48,
-     0.8
+     680,
+     0.6,
+     0.5
     ],
     "to": [
      520,
-     0.52,
-     1.0
+     0.48,
+     0.8
     ],
-    "hard": true,
     "tr": "whip"
    },
-   "actor": {
-    "src": "postavy3d/snehulak-zada.png",
-    "cols": 4,
-    "rows": 2,
-    "n": 8,
-    "fps": 8,
-    "h": 38,
+   "actor3d": {
+    "model": "bigfoot",
+    "h": 80,
     "from": [
-     -10,
-     0
+     -150,
+     -45
     ],
     "to": [
-     -150,
-     -90
+     -5,
+     90
     ],
-    "loop": true,
-    "ms": 3200
+    "ms": 2600,
+    "potom": "zlost"
    }
   },
   {
-   "dur": 2600,
+   "dur": 3000,
    "noSubs": true,
-   "head": "Obří *kapr*",
+   "head": "Na poli se|*něco hýbe*",
    "cam": {
-    "at": "lm:Jevany",
+    "at": "lm:Kunice",
+    "hard": true,
     "from": [
-     460,
-     0.5,
-     0.6
+     260,
+     0.3,
+     0.7
     ],
     "to": [
-     330,
-     0.42,
+     190,
+     0.24,
      0.9
     ],
-    "hard": true,
     "tr": "push"
    },
-   "actor": {
-    "src": "postavy3d/kapr-chuze.png",
-    "cols": 4,
-    "rows": 2,
-    "n": 8,
-    "fps": 8,
-    "h": 36,
+   "actor3d": {
+    "model": "snehulak",
+    "h": 40,
     "from": [
-     -130,
-     -70
+     10,
+     30
     ],
     "to": [
      10,
      30
     ],
-    "loop": true,
-    "ms": 3400
+    "vynor": "zeme",
+    "vynorMs": 700,
+    "anim": "zlost",
+    "at": 900
+   }
+  },
+  {
+   "dur": 2400,
+   "noSubs": true,
+   "head": "Zlý *sněhulák*",
+   "cam": {
+    "at": "lm:Kunice",
+    "hard": true,
+    "from": [
+     210,
+     0.2,
+     0.25
+    ],
+    "to": [
+     163.8,
+     0.17,
+     0.95
+    ],
+    "tr": "push"
+   },
+   "actor3d": {
+    "model": "snehulak",
+    "h": 40,
+    "from": [
+     10,
+     30
+    ],
+    "to": [
+     10,
+     30
+    ],
+    "anim": "zlost"
+   }
+  },
+  {
+   "dur": 3200,
+   "noSubs": true,
+   "head": "Skáče do *vsi*",
+   "cam": {
+    "at": "lm:Světice",
+    "hard": true,
+    "from": [
+     680,
+     0.6,
+     0.5
+    ],
+    "to": [
+     520,
+     0.48,
+     0.8
+    ],
+    "tr": "whip"
+   },
+   "actor3d": {
+    "model": "snehulak",
+    "h": 60,
+    "from": [
+     -150,
+     -45
+    ],
+    "to": [
+     -5,
+     90
+    ],
+    "ms": 2600,
+    "potom": "zlost"
+   }
+  },
+  {
+   "dur": 3200,
+   "noSubs": true,
+   "head": "V rybníce|*něco je*",
+   "cam": {
+    "at": "rybnik:Jevany",
+    "hard": true,
+    "from": [
+     280,
+     0.34,
+     0.6
+    ],
+    "to": [
+     210,
+     0.28,
+     0.85
+    ],
+    "tr": "push"
+   },
+   "actor3d": {
+    "model": "kapr",
+    "h": 36,
+    "from": [
+     0,
+     0
+    ],
+    "to": [
+     45,
+     55
+    ],
+    "vynor": "voda",
+    "vynorMs": 1200,
+    "ms": 1200,
+    "potom": "zlost",
+    "at": 900
    }
   },
   {
@@ -169,114 +258,111 @@
    "noSubs": true,
    "head": "Obří *kapr*",
    "cam": {
-    "at": "lm:Jevany",
-    "from": [
-     260,
-     0.3,
-     0.65
-    ],
-    "to": [
-     170,
-     0.24,
-     0.8
-    ],
+    "at": "rybnik:Jevany",
     "hard": true,
-    "tr": "push",
-    "in": 500
-   },
-   "actor": {
-    "src": "postavy3d/kapr-zlost.png",
-    "cols": 4,
-    "rows": 2,
-    "n": 8,
-    "fps": 8,
-    "h": 30.599999999999998,
     "from": [
-     4,
-     22
+     190,
+     0.2,
+     0.25,
+     [
+      45,
+      55
+     ]
     ],
     "to": [
-     4,
-     22
+     148,
+     0.17,
+     0.95,
+     [
+      45,
+      55
+     ]
     ],
-    "loop": true,
-    "foot": 0.14
+    "tr": "push"
+   },
+   "actor3d": {
+    "model": "kapr",
+    "h": 36,
+    "from": [
+     45,
+     55
+    ],
+    "to": [
+     45,
+     55
+    ],
+    "anim": "zlost"
    }
   },
   {
-   "dur": 2200,
+   "dur": 3200,
    "noSubs": true,
-   "head": "Obří *kapr*",
+   "head": "Běží do *vsi*",
    "cam": {
     "at": "lm:Jevany",
+    "hard": true,
     "from": [
-     420,
-     0.48,
-     0.8
+     680,
+     0.6,
+     0.5
     ],
     "to": [
      520,
-     0.52,
-     1.0
+     0.48,
+     0.8
     ],
-    "hard": true,
     "tr": "whip"
    },
-   "actor": {
-    "src": "postavy3d/kapr-zada.png",
-    "cols": 4,
-    "rows": 2,
-    "n": 8,
-    "fps": 8,
-    "h": 36,
+   "actor3d": {
+    "model": "kapr",
+    "h": 52,
     "from": [
-     -10,
-     0
+     -150,
+     -45
     ],
     "to": [
-     -150,
-     -90
+     -5,
+     90
     ],
-    "loop": true,
-    "ms": 3200
+    "ms": 2600,
+    "tempo": 1.6,
+    "potom": "zlost"
    }
   },
   {
-   "dur": 2600,
+   "dur": 3800,
    "noSubs": true,
-   "head": "Ledový *golem*",
+   "head": "Z moře *něco*|leze",
    "cam": {
-    "at": "lm:Jevany",
+    "at": "more:Kostelec nad Černými lesy:1.0",
+    "hard": true,
+    "tr": "push",
+    "azK": "centrum",
     "from": [
-     460,
-     0.5,
-     0.6
+     420,
+     0.2,
+     -0.35
     ],
     "to": [
      330,
-     0.42,
-     0.9
-    ],
-    "hard": true,
-    "tr": "push"
+     0.17,
+     0.25
+    ]
    },
-   "actor": {
-    "src": "postavy3d/golem-chuze.png",
-    "cols": 4,
-    "rows": 2,
-    "n": 8,
-    "fps": 8,
-    "h": 58,
+   "actor3d": {
+    "model": "golem",
+    "h": 80,
     "from": [
-     -130,
-     -70
+     0,
+     0
     ],
-    "to": [
-     10,
-     30
-    ],
-    "loop": true,
-    "ms": 3400
+    "kCentru": 170,
+    "vynor": "more",
+    "vynorMs": 2400,
+    "ms": 3400,
+    "at": 300,
+    "tempo": 0.7,
+    "misto": "more:Kostelec nad Černými lesy:1.035"
    }
   },
   {
@@ -284,76 +370,71 @@
    "noSubs": true,
    "head": "Ledový *golem*",
    "cam": {
-    "at": "lm:Jevany",
-    "from": [
-     260,
-     0.3,
-     0.65
-    ],
-    "to": [
-     170,
-     0.24,
-     0.8
-    ],
+    "at": "more:Kostelec nad Černými lesy:0.99",
     "hard": true,
     "tr": "push",
-    "in": 500
-   },
-   "actor": {
-    "src": "postavy3d/golem-zlost.png",
-    "cols": 4,
-    "rows": 2,
-    "n": 8,
-    "fps": 8,
-    "h": 49.3,
+    "azK": "centrum",
     "from": [
-     4,
-     22
+     400,
+     0.2,
+     -0.3
     ],
     "to": [
-     4,
-     22
-    ],
-    "loop": true,
-    "foot": 0.14
-   }
-  },
-  {
-   "dur": 2200,
-   "noSubs": true,
-   "head": "Ledový *golem*",
-   "cam": {
-    "at": "lm:Jevany",
-    "from": [
-     420,
-     0.48,
-     0.8
-    ],
-    "to": [
-     520,
-     0.52,
-     1.0
-    ],
-    "hard": true,
-    "tr": "whip"
+     320,
+     0.17,
+     0.3
+    ]
    },
-   "actor": {
-    "src": "postavy3d/golem-zada.png",
-    "cols": 4,
-    "rows": 2,
-    "n": 8,
-    "fps": 8,
-    "h": 58,
+   "actor3d": {
+    "model": "golem",
+    "h": 80,
     "from": [
-     -10,
+     0,
      0
     ],
     "to": [
-     -150,
-     -90
+     0,
+     0
     ],
-    "loop": true,
-    "ms": 3200
+    "anim": "zlost",
+    "tempo": 0.8,
+    "misto": "more:Kostelec nad Černými lesy:0.99",
+    "face": "cam"
+   }
+  },
+  {
+   "dur": 3400,
+   "noSubs": true,
+   "head": "Jde do *vsi*",
+   "cam": {
+    "at": "lm:Kostelec nad Černými lesy",
+    "hard": true,
+    "from": [
+     680,
+     0.6,
+     0.5
+    ],
+    "to": [
+     520,
+     0.48,
+     0.8
+    ],
+    "tr": "whip"
+   },
+   "actor3d": {
+    "model": "golem",
+    "h": 110,
+    "from": [
+     -150,
+     -45
+    ],
+    "to": [
+     -5,
+     90
+    ],
+    "ms": 2800,
+    "tempo": 0.7,
+    "potom": "zlost"
    }
   }
  ]

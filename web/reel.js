@@ -1950,10 +1950,62 @@
         a.m.rotation.y = Math.atan2(cam.position.x - x, cam.position.z - z); a.m.scale.x = a.o.flip ? -1 : 1;
       });
     } };
-  window.__actorTick = function (now) { try { ACT.tick(now); } catch (e) {} };
+  /* 3D postavy (modely .glb z Blenderu, části těla jako uzly): stojí ve scéně, vrhají stín, kamera je může obcházet.
+     actor3d: { model: 'bigfoot'|'snehulak'|'kapr'|'golem', h, misto, from: [dx,dz], to: [dx,dz], ms, anim: 'chuze'|'zlost'|'stoj',
+                vynor: 'zeme'|'voda'|'more'|'les', vynorMs, yaw | face: 'cam', at | atWord } */
+  var A3 = { list: [], cache: {}, parts: [], VYSKA: { bigfoot: 4.7, snehulak: 3.95, kapr: 2.75, golem: 4.9 },
+    load: function (m) { var T = G() && G().THREE; if (!T || !T.GLTFLoader) return null; if (!A3.cache[m]) { A3.cache[m] = { scene: null }; new T.GLTFLoader().load('postavy3d/' + m + '.glb', function (g) { A3.cache[m].scene = g.scene; }); } return A3.cache[m]; },
+    clear: function () { var L = G() && G().look && G().look(); A3.list.forEach(function (a) { if (L && a.root) L.scene.remove(a.root); }); A3.parts.forEach(function (p) { if (L) L.scene.remove(p.m); }); A3.list = []; A3.parts = []; },
+    start: function (o, s) { var P = camPoint(o.misto || (s.cam && s.cam.at)), f = o.from || [0, 0], t = o.to || f; A3.load(o.model);
+      if (o.kCentru) { var C0 = camPoint('center'), ux = C0.x - (P.x + f[0]), uz = C0.z - (P.z + f[1]), ul = Math.sqrt(ux * ux + uz * uz) || 1; t = [f[0] + ux / ul * o.kCentru, f[1] + uz / ul * o.kCentru]; }   // jít směrem do vnitrozemí
+      A3.list.push({ o: o, root: null, n: {}, x0: P.x + f[0], z0: P.z + f[1], x1: P.x + t[0], z1: P.z + t[1], ms: o.ms || Math.max(600, s.dur - (o.at || 0)), t0: null, vy: o.vynor ? (o.vynorMs || 900) : 0, burst: 0 }); },
+    make: function (a) { var T = G().THREE, L = G().look(), src = A3.cache[a.o.model]; if (!src || !src.scene) return false;
+      var root = new T.Group(), mdl = src.scene.clone(true), sc = (a.o.h || 40) / (A3.VYSKA[a.o.model] || 4), clip = new T.Plane(new T.Vector3(0, 1, 0), -(a.o.clipY == null ? 0.25 : a.o.clipY));
+      L.R.localClippingEnabled = true; mdl.scale.setScalar(sc); root.add(mdl);
+      mdl.traverse(function (x) { if (x.isMesh) { x.castShadow = true; x.material = x.material.clone(); x.material.clippingPlanes = [clip]; x.material.metalness = 0; x.material.roughness = Math.max(0.55, x.material.roughness || 0.8); if (a.o.model === 'golem' && x.material.color) { x.material.color.lerp(new T.Color(0xcfeaff), 0.45); x.material.emissive = new T.Color(0x16407a); x.material.emissiveIntensity = 0.35; x.material.flatShading = true; } if (a.o.tint != null && x.material.color) { x.material.color.setHex(a.o.tint); if (x.material.emissive) x.material.emissive.setHex(0); x.material.vertexColors = false; } if (a.o.model === 'bigfoot') x.material.side = T.DoubleSide; a.n[x.parent && x.parent !== mdl && x.parent.name ? x.parent.name : x.name] = a.n[x.name] = x; } else if (x.name) a.n[x.name] = x; });
+      ['telo', 'hlava', 'ruka_L', 'ruka_R', 'noha_L', 'noha_R', 'ocas', 'zavej'].forEach(function (k) { var nd = mdl.getObjectByName(k); if (nd) a.n[k] = nd; });
+      if (a.n.zavej) a.n.zavej.visible = a.o.vynor === 'zeme';
+      a.root = root; a.mdl = mdl; a.sc = sc; L.scene.add(root); return true; },
+    puf: function (x, y, z, n, barva, sila, vel) { var T = G().THREE, L = G().look(); A3.geo = A3.geo || new T.IcosahedronGeometry(1, 0);
+      for (var i = 0; i < n; i++) { var m = new T.Mesh(A3.geo, new T.MeshLambertMaterial({ color: barva, transparent: true })), an = Math.random() * 6.283, v = sila * (0.4 + Math.random() * 0.8), r = vel * (0.5 + Math.random());
+        m.scale.setScalar(r); m.position.set(x, y, z); L.scene.add(m); A3.parts.push({ m: m, vx: Math.cos(an) * v * 0.55, vz: Math.sin(an) * v * 0.55, vy: v * (0.8 + Math.random() * 0.9), t: 0, zivot: 0.9 + Math.random() * 0.7, r: r }); } },
+    tick: function (now) { var L = G() && G().look && G().look(); if (!L) return; var S = Math.sin, dt = A3.last == null ? 0 : Math.min(0.1, (now - A3.last) / 1000); A3.last = now;
+      for (var i = A3.parts.length - 1; i >= 0; i--) { var p = A3.parts[i]; p.t += dt; p.vy -= 60 * dt; p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt; var k = 1 - p.t / p.zivot; p.m.material.opacity = Math.max(0, k); p.m.scale.setScalar(p.r * (0.6 + 0.4 * k)); if (p.t > p.zivot || p.m.position.y < -2) { L.scene.remove(p.m); A3.parts.splice(i, 1); } }
+      A3.list.forEach(function (a) {
+        if (!a.root && !A3.make(a)) return; if (a.t0 == null) a.t0 = now;
+        var o = a.o, el = now - a.t0, ts = el / 1000, k = Math.min(1, el / a.ms), x = a.x0 + (a.x1 - a.x0) * k, z = a.z0 + (a.z1 - a.z0) * k, H = o.h || 40, y = 0, jde = k < 1 && (a.x0 !== a.x1 || a.z0 !== a.z1);
+        var yaw = o.yaw != null ? o.yaw : (o.face === 'cam' || !jde && !(a.x0 !== a.x1 || a.z0 !== a.z1)) ? Math.atan2(L.cam.position.x - x, L.cam.position.z - z) : Math.atan2(a.x1 - a.x0, a.z1 - a.z0);
+        var n = a.n, anim = jde ? (o.anim && o.anim !== 'stoj' ? o.anim : 'chuze') : (o.anim === 'chuze' || !o.anim ? (o.potom || 'stoj') : o.anim), w = ts * (o.tempo || 1) * 6.283, pitch = 0, roll = 0, sq = 1;
+        // vynoření
+        var v = a.vy ? Math.min(1, el / a.vy) : 1, eb = function (u) { var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); };
+        if (o.vynor === 'zeme') { y = -H * 1.05 * (1 - eb(v)); sq = 1 + 0.18 * S(Math.min(1, v) * 3.14) ; if (!a.burst && v > 0.12) { a.burst = 1; A3.puf(x, 0.5, z, 46, 0xffffff, H * 0.9, H * 0.045); } }
+        else if (o.vynor === 'voda') { var u = Math.min(1, el / a.vy); y = -H * 0.9 + (H * 0.9) * Math.min(1, u * 2.2) + H * 1.05 * S(Math.min(1, u) * 3.14) * (u < 1 ? 1 : 0); pitch = -(0.7 - 1.3 * u) * (u < 1 ? 1 : 0); if (!a.burst && u > 0.06) { a.burst = 1; A3.puf(a.x0, 0.4, a.z0, 54, 0xcfeaf7, H * 1.0, H * 0.04); } if (a.burst === 1 && u >= 1) { a.burst = 2; A3.puf(x, 0.4, z, 26, 0xffffff, H * 0.5, H * 0.035); } }
+        else if (o.vynor === 'more') { y = -H * 0.92 * (1 - v) * (1 - v * 0.15); if (a.burst < 3 && el > a.burst * 380) { a.burst++; A3.puf(x, 0.4, z, 22, 0xe8f6fb, H * 0.45, H * 0.035); } }
+        else if (o.vynor === 'les') { roll = 0.12 * S(w * 0.5) * (1 - v * 0.5); }
+        // pohyby částí těla
+        var rx = function (nd, r) { if (nd) nd.rotation.x = r; }, rz = function (nd, r) { if (nd) nd.rotation.z = r; }, ry = function (nd, r) { if (nd) nd.rotation.y = r; };
+        if (anim === 'chuze') {
+          if (o.model === 'snehulak') { y += Math.abs(S(w * 0.5)) * H * 0.16; sq *= 1 - 0.07 * S(w); roll += 0.1 * S(w * 0.5); rz(n.ruka_L, 0.35 * S(w)); rz(n.ruka_R, 0.35 * S(w)); rx(n.hlava, 0.06 * S(w)); }
+          else if (o.model === 'kapr') { rx(n.noha_L, 0.55 * S(w)); rx(n.noha_R, -0.55 * S(w)); ry(n.ocas, 0.5 * S(w + 1)); roll += 0.1 * S(w); y += Math.abs(S(w)) * H * 0.03; }
+          else { rx(n.noha_L, 0.5 * S(w)); rx(n.noha_R, -0.5 * S(w)); rx(n.ruka_L, -0.55 * S(w)); rx(n.ruka_R, 0.55 * S(w)); rz(n.ruka_L, 0); rz(n.ruka_R, 0); roll += 0.06 * S(w); y += Math.abs(S(w)) * H * 0.025; rx(n.hlava, 0.05 * S(w * 2)); }
+        } else if (anim === 'zlost') { var q = w * 1.6;
+          if (o.model === 'kapr') { pitch += -0.35 - 0.12 * S(q); ry(n.ocas, 0.7 * S(q)); rx(n.noha_L, 0.3 * S(q)); rx(n.noha_R, -0.3 * S(q)); y += Math.abs(S(q)) * H * 0.08; }
+          else if (o.model === 'snehulak') { rz(n.ruka_L, -(0.5 + 0.45 * S(q))); rz(n.ruka_R, 0.5 + 0.45 * S(q + 1.7)); rx(n.hlava, 0.16 * S(q)); y += Math.abs(S(q * 0.5)) * H * 0.1; roll += 0.06 * S(q * 0.5); }
+          else { rx(n.ruka_L, 0); rx(n.ruka_R, 0); rz(n.ruka_L, -(2.5 + 0.3 * S(q))); rz(n.ruka_R, 2.5 + 0.3 * S(q + 1.5)); rx(n.noha_L, 0); rx(n.noha_R, 0); if (n.noha_L) n.noha_L.position.y = (n.noha_L.userData.y0 == null ? (n.noha_L.userData.y0 = n.noha_L.position.y) : n.noha_L.userData.y0) + Math.max(0, S(q)) * 0.25; if (n.noha_R) n.noha_R.position.y = (n.noha_R.userData.y0 == null ? (n.noha_R.userData.y0 = n.noha_R.position.y) : n.noha_R.userData.y0) + Math.max(0, -S(q)) * 0.25; rx(n.hlava, -0.15 + 0.1 * S(q)); roll += 0.05 * S(q); }
+        } else { rx(n.hlava, 0.04 * S(w * 0.5)); roll += 0.02 * S(w * 0.4); if (o.model === 'kapr') ry(n.ocas, 0.25 * S(w * 0.6)); }
+        a.root.position.set(x, y, z); a.root.rotation.order = 'YXZ'; a.root.rotation.set(pitch, yaw, roll); a.mdl.scale.set(a.sc / Math.sqrt(sq), a.sc * sq, a.sc / Math.sqrt(sq));
+      });
+    } };
+  window.__A3 = A3;
+  window.__actorTick = function (now) { try { ACT.tick(now); } catch (e) {} try { A3.tick(now); } catch (e) { if (!A3.err) { A3.err = 1; console.warn('A3', e); } } };
 
   function camPoint(at) {
     var st = safeState(), p = String(at || 'region').split(':'), t = (st.towns || []).filter(function (x) { return x.name === p[1]; })[0];
+    if ((p[0] === 'rybnik' || p[0] === 'more') && t && G() && G().look) { var L0 = G().look(), bx = t.center.x, bz = t.center.z;
+      if (p[0] === 'rybnik' && L0.waterMesh) { var wa = L0.waterMesh.geometry.attributes.position.array, bi = -1, bd = 1e18, R2 = Math.pow(+p[2] || 90, 2);
+        for (var wi = 0; wi < wa.length; wi += 3) { var d0 = Math.pow(wa[wi] - bx, 2) + Math.pow(wa[wi + 2] - bz, 2); if (d0 < bd) { bd = d0; bi = wi; } }
+        if (bi >= 0) { var cx0 = wa[bi], cz0 = wa[bi + 2]; for (var it = 0; it < 4; it++) { var sx = 0, sz = 0, nn = 0; for (wi = 0; wi < wa.length; wi += 3) { if (Math.pow(wa[wi] - cx0, 2) + Math.pow(wa[wi + 2] - cz0, 2) < R2) { sx += wa[wi]; sz += wa[wi + 2]; nn++; } } if (nn) { cx0 = sx / nn; cz0 = sz / nn; } } return { x: cx0, y: 0, z: cz0 }; } }
+      if (p[0] === 'more' && G().coast && G().mapS) { var CO = G().coast.C, S0 = G().mapS(), th = Math.atan2(-bz / S0 - CO.cy, bx / S0 - CO.cx), rr = CO.R(th) * (+p[2] || 1.012); return { x: (CO.cx + Math.cos(th) * rr) * S0, y: 0, z: -(CO.cy + Math.sin(th) * rr) * S0 }; } }
     if (p[0] === 'center' && G() && G().center) { var c = G().center(); if (c && c.x != null) return { x: c.x, y: 8, z: c.z }; }
     if (p[0] === 'slot' && G() && G().slot) { var q = G().slot(p[1], +p[2] || 0); if (q) return { x: q.x, y: 1.5, z: q.z }; }
     if (p[0] === 'stavba' && G() && G().specialPos) { var sp = G().specialPos(p[1]); if (sp) return { x: sp.x, y: 3, z: sp.z }; }
@@ -2025,7 +2077,8 @@
       var naSlovo = function (o) { if (o && o.atWord) { var w0 = wordStart(s, new RegExp(o.atWord, 'i'), null); if (w0 != null) o.at = Math.max(0, Math.round(w0 + (o.atOff || 0))); }  if (o && o.outWord) { var w1 = wordStart(s, new RegExp(o.outWord, 'i'), null); if (w1 != null) o.out = Math.round(w1); } };
       (s.ui || []).forEach(naSlovo); [].concat(s.add || []).forEach(naSlovo); (s.cams || []).forEach(naSlovo); (s.mrazy || []).forEach(naSlovo);
       (s.mrazy || []).forEach(function (m) { later(function () { gcall('setFrost', m.g, 0); }, m.at || 0); });
-      if (!s.actorKeep) ACT.clear();
+      if (!s.actorKeep) { ACT.clear(); A3.clear(); }
+      if (s.actor3d) [].concat(s.actor3d).forEach(function (a) { naSlovo(a); later(function () { A3.start(a, s); }, a.at || 0); });
       if (s.actor) [].concat(s.actor).forEach(function (a) { naSlovo(a); later(function () { ACT.start(a, s); }, a.at || 0); });
       s._cuts = (s.cams || []).map(function (k) { return { t: k.at != null && typeof k.at === 'number' ? k.at : Math.round((k.t || 0.5) * s.dur), tr: k.tr || 'whip' }; });
       // další střihy kamery uvnitř jedné věty: cams: [{ at: ms | t: 0..1 | atWord, at místo, from, to, in }]
@@ -2034,7 +2087,9 @@
         later(function () { var T2 = camPoint(k.misto || k.lm), f2 = camPose(T2, k.from), t2 = camPose(T2, k.to || k.from), r = gcall('flyTo', f2, 0);
           if (r && r.then) r.then(function () { return gcall('flyTo', t2, k['in'] || Math.max(600, (s.dur - kdy) * 1.25), k['in'] ? 'out' : undefined); }); if (k['in']) AU.whoosh(0.02, 0.5); }, kdy);
       });
-      var c = s.cam || {}, T = camPoint(c.at), from = camPose(T, c.from || [400, 0.7, 0]), to = camPose(T, c.to || c.from || [400, 0.7, 0]);
+      var c = s.cam || {}, T = camPoint(c.at);
+      if (c.azK === 'centrum' && !c._az) { var CC = camPoint('center'), baz = Math.atan2(CC.x - T.x, CC.z - T.z); c._az = 1; if (c.from) c.from = [c.from[0], c.from[1], (c.from[2] || 0) + baz]; if (c.to) c.to = [c.to[0], c.to[1], (c.to[2] || 0) + baz]; }   // kamera stojí ve vnitrozemí a dívá se k moři
+      var from = camPose(T, c.from || [400, 0.7, 0]), to = camPose(T, c.to || c.from || [400, 0.7, 0]);
       if (c.hero) { to = heroPose(c.p, c.l) || to; from = c.p0 ? (heroPose(c.p0, c.l0 || c.l) || from) : to; }
       // cut:false = bez střihu, kamera plynule pokračuje z místa, kde je (dojezd delší než záběr, ať se nezastaví)
       var p = c.cut === false ? null : gcall('flyTo', from, 0);   // střih: kamera skočí hned, pak jede do cílové pozice
@@ -2139,7 +2194,7 @@
     opts = opts || {};
     var scenes = (def.shots || []).map(function (sh, i, all) {
       var s = { type: 'shot', role: 'content', vo: sh.vo || '', cam: sh.cam, ui: sh.ui || [], add: sh.add || null, mraz: sh.mraz == null ? null : sh.mraz, walk: sh.walk || null, flags: sh.flags || null, voStart: sh.voStart == null ? 60 : sh.voStart, noSubs: !!sh.noSubs, last: i === all.length - 1,
-        actor: sh.actor || null, actorKeep: !!sh.actorKeep, cams: sh.cams || null, mrazy: sh.mrazy || null, tr: sh.tr || (sh.cam && sh.cam.tr) || '', hero: sh.hero || null, head: sh.head || '', headColor: sh.headColor, headSize: sh.headSize, headAt: sh.headAt };
+        actor3d: sh.actor3d || null, actor: sh.actor || null, actorKeep: !!sh.actorKeep, cams: sh.cams || null, mrazy: sh.mrazy || null, tr: sh.tr || (sh.cam && sh.cam.tr) || '', hero: sh.hero || null, head: sh.head || '', headColor: sh.headColor, headSize: sh.headSize, headAt: sh.headAt };
       s.headNew = !!s.head && (i === 0 || all[i - 1].head !== sh.head); s.headKeep = !!s.head && i < all.length - 1 && all[i + 1].head === sh.head;
       s.hardCut = !!(sh.cam && sh.cam.hard); s.noCut = !!(sh.cam && (sh.cam.cut === false || sh.cam.hard)); s.noCutNext = !!(all[i + 1] && all[i + 1].cam && (all[i + 1].cam.cut === false || all[i + 1].cam.hard));   // hard = ostrý střih bez zatmívačky
       if (sh.dur) s.durFixed = sh.dur;
@@ -2149,7 +2204,7 @@
     if (def.styl === 'v4' && !R.logoImg) { R.logoImg = new Image(); R.logoImg.src = 'radar-logo-white.png'; }   // logo RADAR se načte předem, při výrobě snímek po snímku už na síť nečeká
     var script = { version: 2, day: def.dil || 1, hook: 'dil', title: def.title || ('Postav si Říčansko · Díl ' + (def.dil || 1)), opts: opts, scenes: scenes, styl: def.styl || '', badge: def.badge || ('DÍL ' + (def.dil || 1)), subMax: (def.styl === 'v2' || def.styl === 'v3') ? 3 : def.styl === 'v4' ? 4 : 0, subs: !!def.subs };
     if (def.minShot) script.minShot = def.minShot; if (def.tail != null) script.tail = def.tail;
-    scenes.forEach(function (s) { if (s.actor) [].concat(s.actor).forEach(function (a) { ACT.tex(a.src); }); });
+    scenes.forEach(function (s) { if (s.actor) [].concat(s.actor).forEach(function (a) { ACT.tex(a.src); }); if (s.actor3d) [].concat(s.actor3d).forEach(function (a) { A3.load(a.model); }); });
     R.imgs = R.imgs || {}; scenes.forEach(function (s) { (s.ui || []).forEach(function (u) { if (u.k === 'img' && u.src && !R.imgs[u.src]) { var im = new Image(); im.src = u.src; R.imgs[u.src] = im; } }); });
     if (def.hero) gcall('hero', 'place', def.hero); else gcall('hero', 'hide');
     layout(script);
@@ -2721,7 +2776,7 @@
     if (g && g.setAspect && opts.setAspect !== false) {
       try { R._prevSize = g.canvas ? [g.canvas.clientWidth || g.canvas.width, g.canvas.clientHeight || g.canvas.height] : null; g.setAspect(W, H); } catch (e) {}
     }
-    ACT.clear();
+    ACT.clear(); A3.clear();
     // další běh téhož dílu začíná se stejným světem jako první (domky přidané minulým během zmizí)
     if (g && g.snapPlayers && g.trimPlayers) { try { if (!R._snap) R._snap = g.snapPlayers(); else g.trimPlayers(R._snap); } catch (e) {} }
     AU.init();
