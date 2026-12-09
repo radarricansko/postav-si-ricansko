@@ -21,18 +21,31 @@ const PLAN = [
   { typ: 'finale', nazev: 'Finále', mraz: 5, nechat: 1 },
 ].map((p, i) => ({ den: denPlus(i), ...p }));
 // Opevnění se odemyká počtem obyvatel (hráčů) obce: 1 plot, 2 zeď, 3 věž, 4 hrad, 5 vánoční pevnost. Ladí se podle skutečného počtu hráčů.
-const PRAHY = [5, 15, 40, 100, 250];
+/* Stupně obce: jediné místo, kde jsou prahy a názvy (hra, aplikace i počítání vánic berou odsud).
+   První tři prahy platí od začátku. Hrad a pevnost se určí až po prvním dni podle zájmu:
+   zítra večer stačí přepsat dvě poslední čísla v PRAHY_PLNE a PRAHY_ZNAME dát na 5. */
+const PRAHY_PLNE = [5, 15, 40, 100, 250];
+const PRAHY_ZNAME = 3;                                   // kolik prahů je už vyhlášených
+const PRAHY = PRAHY_PLNE.map((p, i) => (i < PRAHY_ZNAME ? p : Infinity));
+const STUPNE = [
+  { typ: 'Opuštěná obec', opevneni: 'Bez opevnění', ram: 'šedý erb', klic: 'wood' },
+  { typ: 'Osada', opevneni: 'Plot', ram: 'dřevěný rám', klic: 'wood' },
+  { typ: 'Vesnice', opevneni: 'Zeď', ram: 'bronzový rám', klic: 'bronze' },
+  { typ: 'Městys', opevneni: 'Tvrz', ram: 'stříbrný rám', klic: 'silver' },
+  { typ: 'Město', opevneni: 'Hrad', ram: 'zlatý rám', klic: 'gold' },
+  { typ: 'Velkoměsto', opevneni: 'Pevnost', ram: 'diamantový rám', klic: 'plat' },
+];
 const OPEVNENI_OCHRANA = [0, 1, 2, 4, 6, 8];   // body ochrany za úroveň opevnění 0…5
 // Doplňky se odemykají komentáři (body obce) v tomto pořadí; cena = zaklad + naHlavu × obyvatel. Každý dává body ochrany.
 const DOPLNKY = [
-  { id: 'bundy', emoji: '🧥', nazev: 'Bundy pro všechny', popis: 'Každý obyvatel dostane péřovku.', zaklad: 10, naHlavu: 1, ochrana: 2 },
-  { id: 'zatepleni', emoji: '🧱', nazev: 'Zateplení domů', popis: 'Izolace do střech a oken.', zaklad: 20, naHlavu: 2, ochrana: 3 },
-  { id: 'ohen', emoji: '🔥', nazev: 'Oheň v každém domě', popis: 'Z komínů se kouří, v oknech svítí.', zaklad: 35, naHlavu: 3, ochrana: 3 },
-  { id: 'svarak', emoji: '🍷', nazev: 'Společný svařák', popis: 'Hrnky pro celou obec.', zaklad: 50, naHlavu: 4, ochrana: 2 },
-  { id: 'svetla', emoji: '✨', nazev: 'Vánoční světýlka', popis: 'Světelné řetězy mezi domky.', zaklad: 70, naHlavu: 5, ochrana: 2 },
-  { id: 'freza', emoji: '🚜', nazev: 'Sněhová fréza', popis: 'Silnice zůstanou průjezdné.', zaklad: 100, naHlavu: 7, ochrana: 3 },
-  { id: 'kamna', emoji: '🪵', nazev: 'Kamna na návsi', popis: 'Místo, kde se ohřeje celá obec.', zaklad: 140, naHlavu: 9, ochrana: 3 },
-  { id: 'duch', emoji: '🎅', nazev: 'Vánoční duch obce', popis: 'Sněhuláci, koledy a dobrá nálada.', zaklad: 200, naHlavu: 12, ochrana: 2 },
+  { id: 'bundy', emoji: '🧥', nazev: 'Bundy', popis: 'Každý obyvatel dostane péřovku.', zaklad: 10, naHlavu: 1, ochrana: 2 },
+  { id: 'zatepleni', emoji: '🧱', nazev: 'Zateplení', popis: 'Izolace do střech a oken.', zaklad: 20, naHlavu: 2, ochrana: 3 },
+  { id: 'ohen', emoji: '🔥', nazev: 'Oheň', popis: 'Z komínů se kouří, v oknech svítí.', zaklad: 35, naHlavu: 3, ochrana: 3 },
+  { id: 'svarak', emoji: '🍷', nazev: 'Svařák', popis: 'Hrnky pro celou obec.', zaklad: 50, naHlavu: 4, ochrana: 2 },
+  { id: 'svetla', emoji: '✨', nazev: 'Světýlka', popis: 'Světelné řetězy mezi domky.', zaklad: 70, naHlavu: 5, ochrana: 2 },
+  { id: 'freza', emoji: '🚜', nazev: 'Rolba', popis: 'Silnice zůstanou průjezdné.', zaklad: 100, naHlavu: 7, ochrana: 3 },
+  { id: 'kamna', emoji: '🏕️', nazev: 'Táborák', popis: 'Oheň na návsi, kde se ohřeje celá obec.', zaklad: 140, naHlavu: 9, ochrana: 3 },
+  { id: 'duch', emoji: '🌟', nazev: 'Betlém', popis: 'Betlém na návsi, koledy a dobrá nálada.', zaklad: 200, naHlavu: 12, ochrana: 2 },
 ];
 const POTREBA = [0, 4, 8, 13, 19, 26];   // ochrana potřebná k odolání mrazu 1…5 (POTREBA[0] = bez mrazu)
 const BIGFOOT_PRAH = 99;                // příšera vezme vyhlasovanou obec vždy (rozhodnutí 8. 12.); nižší číslo = obec s touto odolností se ubrání
@@ -120,5 +133,5 @@ function stavKalamity(world, ted, opts = {}) {
   const dnes = plan.find(p => uzaverka(p.den) > ted) || null;     // nejbližší nezavřený den = co se právě připravuje
   return { dnes: dnes ? { den: dnes.den, typ: dnes.typ, nazev: dnes.nazev, mraz: dnes.mraz } : null, mraz: mrazDnes, posledni_den: posledniDen, obce: vysledek, udalosti, zivych: zijiciIds.length, vitez };
 }
-return { START, PLAN, PRAHY, OPEVNENI_OCHRANA, DOPLNKY, POTREBA, BIGFOOT_PRAH, uzaverka, denUzaverky, uroven, doplnky, ochrana, odolnost, stavKalamity };
+return { START, PLAN, PRAHY, PRAHY_PLNE, PRAHY_ZNAME, STUPNE, OPEVNENI_OCHRANA, DOPLNKY, POTREBA, BIGFOOT_PRAH, uzaverka, denUzaverky, uroven, doplnky, ochrana, odolnost, stavKalamity };
 });

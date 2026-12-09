@@ -141,10 +141,11 @@ const E=[
 ];
 
 const TIERS=[
- {k:"wood",n:"Dřevo",r:"do 20 hráčů",g:["#c08a4f","#6b4120","#a8723e"]},
- {k:"silver",n:"Stříbro",r:"20–50 hráčů",g:["#f3f5f8","#8c95a3","#d6dbe3"]},
- {k:"gold",n:"Zlato",r:"50–100 hráčů",g:["#fff0a0","#c48a10","#f6cc3b"]},
- {k:"plat",n:"Platina",r:"100+ hráčů",g:["#e8fbff","#7fd8ff","#c9b5ff"]},
+ {k:"wood",n:"Dřevo",r:"osada",g:["#b98a58","#5a3a1e","#8f6a43"]},
+ {k:"bronze",n:"Bronz",r:"vesnice",g:["#f2b27a","#8c4a1c","#cf7d3f"]},
+ {k:"silver",n:"Stříbro",r:"městys",g:["#f3f5f8","#8c95a3","#d6dbe3"]},
+ {k:"gold",n:"Zlato",r:"město",g:["#fff0a0","#c48a10","#f6cc3b"]},
+ {k:"plat",n:"Diamant",r:"velkoměsto",g:["#ffffff","#6fdcff","#b7c8ff"]},
 ];
 let uid=0;
 function erb(d,tier){
@@ -156,7 +157,7 @@ function erb(d,tier){
   <clipPath id="${id}c"><path d="${SH}"/></clipPath>
   <linearGradient id="${id}s" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
   <radialGradient id="${id}v" cx=".5" cy=".35" r=".8"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient></defs>`;
- const gems=tier==="gold"||tier==="plat"?`<circle cx="50" cy="5" r="4" fill="${tier==="plat"?"#bff3ff":"#ff4f6a"}" stroke="url(#${id}g)" stroke-width="2"/>`:"";
+ const gems=tier==="bronze"?`<circle cx="50" cy="5" r="3" fill="#ffd9a8" stroke="url(#${id}g)" stroke-width="2"/>`:tier==="gold"||tier==="plat"?`<circle cx="50" cy="5" r="4" fill="${tier==="plat"?"#bff3ff":"#ff4f6a"}" stroke="url(#${id}g)" stroke-width="2"/>`:"";
  const grain=tier==="wood"?`<path d="${SH}" fill="none" stroke="#3d240f" stroke-width="1" stroke-dasharray="6 4" opacity=".6"/>`:"";
  const plat=tier==="plat"?`<path class="plat" d="${SH}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="10 50" stroke-linecap="round"/>`:"";
  return `<svg xmlns="http://www.w3.org/2000/svg" class="erb" viewBox="-4 -4 108 128" role="img" aria-label="Erb ${name}">${frame}

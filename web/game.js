@@ -533,7 +533,7 @@ function initInstanced(){const hr=MODELS.b.r;[...HOUSE,ABAND,GARDEN,DRIVE,YARD,L
  YARD=V2?new T.InstancedMesh(TREEGEO[3],treeMat,MAXH):new T.InstancedMesh(MODELS.p.treeS.geo,MODELS.p.treeS.mat,MAXH);YARD.castShadow=true;YARD.frustumCulled=false;scene.add(YARD);
  LAMPS=new T.InstancedMesh(MODELS.p.lamp.geo,MODELS.p.lamp.mat,MAXH);LAMPS.castShadow=true;LAMPS.frustumCulled=false;scene.add(LAMPS);houseShadow=true}
 const born=new Map();
-const FORT_PRAHY=[5,15,40,100,250];
+const FORT_PRAHY=(window.KALAMITA&&!(QS.get("rezie")||QS.get("render")))?KALAMITA.PRAHY:[5,15,40,100,250];/* ve hře platí vyhlášené prahy z kalamita.js; při výrobě videa celý žebřík */
 let KAL_STATE=null;const KAL_ID={};
 const DEMO={pts:3,dop:null,fort:null};const IDS8=window.KALAMITA?KALAMITA.DOPLNKY.map(d=>d.id):["bundy","zatepleni","ohen","svarak","svetla","freza","kamna","duch"];
 function doplOf(t){if(!t.players.length||t.dead)return[];const q=QS.get("dopl");if(q!==null)return IDS8.slice(0,Math.max(0,Math.min(8,parseInt(q,10)||0)));if(DEMO.dop!==null)return IDS8.slice(0,DEMO.dop);const r=KAL_STATE&&KAL_ID[t.n]&&KAL_STATE.obce[KAL_ID[t.n]];if(r)return r.zije?r.doplnky:[];if(QS.get("admin")&&window.KALAMITA)return KALAMITA.doplnky(t.players.length*DEMO.pts,t.players.length);return[]}
@@ -709,7 +709,7 @@ const capN=t=>t.slots.length;
 function townRadius(t){return t.Rlay||14}
 
 /* ---------- erby, mlha, popisky ---------- */
-const tierOf=n=>n>=100?"plat":n>=40?"gold":n>=15?"silver":"wood";   // rámeček erbu podle opevnění: plot, zeď, věž, hrad
+const tierOf=n=>["wood","wood","bronze","silver","gold","plat"][FORT_PRAHY.reduce((k,x)=>k+(n>=x?1:0),0)];   // rámeček erbu podle opevnění: plot, zeď, věž, hrad
 function erbTexture(name,tier,gray){return new Promise(ok=>{const d=ERB.E.find(e=>e[0]===name)||ERB.E.find(e=>e[0]==="Křížkový Újezdec");const svg=ERB.erb(d,tier);const url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
  const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=216;c.height=256;const g=c.getContext("2d");if(gray)g.filter="grayscale(1) brightness(1.15) opacity(.85)";g.drawImage(img,0,0,216,256);const t=new T.CanvasTexture(c);ok({t,url})};img.onerror=()=>ok({t:null,url});img.src=url})}
 const fogTex=canvasTex(128,128,(g,w,h)=>{const r=g.createRadialGradient(64,64,4,64,64,62);r.addColorStop(0,"rgba(255,255,255,.95)");r.addColorStop(.6,"rgba(240,244,248,.55)");r.addColorStop(1,"rgba(240,244,248,0)");g.fillStyle=r;g.fillRect(0,0,w,h)});
@@ -903,7 +903,7 @@ canvas.addEventListener("pointerup",e=>{if(!downAt||Math.hypot(e.clientX-downAt[
  if(h.object.isInstancedMesh){const ri=HOUSE.indexOf(h.object);const ref=houseRef[ri][h.instanceId];if(ref)selectItem(ref.t,ref.idx)}else{let o=h.object;while(o&&!o.userData.ref)o=o.parent;if(o)selectItem(o.userData.ref.t,o.userData.ref.idx)}});
 function badge(c,t){return`<span class="b ${c}">${t}</span>`}
 function selectItem(t,idx){const it=t.items[idx],s=itemPos(t,idx);if(!it||!s)return;const c=tc(t);ring.position.set(c.x+s.x,.12,c.z+s.z);ring.visible=true;ring.userData.t0=performance.now();
- const tierN={wood:"S plotem",silver:"Se zdí",gold:"S věží",plat:"S hradem"}[tierOf(t.players.length)];
+ const tierN={wood:"Osada s plotem",bronze:"Vesnice se zdí",silver:"Městys s tvrzí",gold:"Město s hradem",plat:"Velkoměsto s pevností"}[tierOf(t.players.length)];
  let html;if(it.k==="h"){const p=it.p;const rank=t.players.indexOf(p)+1;const b=[];if(p.first)b.push(badge("gold","⭐ Zakladatel obce"));if(p.no<=100)b.push(badge("blue","🏅 Prvních 100"));if(p.job)b.unshift(badge("gold",`${JOBS[p.job].e} ${JOBS[p.job].n}`));/* jen odznaky, kterým hráč rozumí a které jsou pravda (sledování se neověřuje) */
   html=`<div class="top"><div class="av">${CONFIG.SHOW_NICKS?p.nick.slice(1,3).toUpperCase():"#"}</div><div><h3>${shown(p)}</h3><div class="sub">${CONFIG.SHOW_NICKS?"Obyvatel č. "+String(p.no).padStart(4,"0")+" · ":""}${p.local}. obyvatel obce ${t.n} · na mapě od dne ${p.day}</div></div></div>${b.length?`<div class="badges">${b.join("")}</div>`:""}${CONFIG.SHOW_NICKS?`<button type="button" class="shareMine" data-nick="${String(p.nick).replace(/[^\w.@]/g,"")}">Sdílet tenhle domek</button>`:""}`}
  else{const c2=SPECIALS.CAT.find(x=>x.id===it.id);html=`<div class="top"><div class="av" style="background:${c2.color}">${c2.emoji}</div><div><h3>${it.text}</h3><div class="sub">${c2.name} · ${t.n}</div></div></div><div class="badges">${badge("gold","🏗️ Speciální budova")}${badge("",`odemčeno od ${c2.th} obyvatel`)}</div>

@@ -533,7 +533,8 @@ test('kalamita: uzávěrka a den komentáře (po 17:00 patří k dalšímu dni)'
   assert.strictEqual(KAL.uzaverka('2026-12-10'), '2026-12-10T16:00:00Z');
 });
 test('kalamita: opevnění podle obyvatel, doplňky podle bodů, ochrana a odolnost', () => {
-  assert.deepStrictEqual([0, 4, 5, 15, 40, 100, 250, 999].map(x => KAL.uroven(x)), [0, 0, 1, 2, 3, 4, 5, 5]);
+  assert.deepStrictEqual([0, 4, 5, 15, 40, 100, 250, 999].map(x => KAL.uroven(x, KAL.PRAHY_PLNE)), [0, 0, 1, 2, 3, 4, 5, 5]);
+  assert.deepStrictEqual([39, 40, 100, 250, 999].map(x => KAL.uroven(x)), KAL.PRAHY_ZNAME === 3 ? [2, 3, 3, 3, 3] : [2, 3, 4, 5, 5]);   // nevyhlášené prahy se nepočítají
   assert.deepStrictEqual(KAL.doplnky(0, 10), []);
   assert.deepStrictEqual(KAL.doplnky(20, 10), ['bundy']);                    // bundy stojí 10 + 1×10
   assert.deepStrictEqual(KAL.doplnky(20 + 40, 10), ['bundy', 'zatepleni']);  // zateplení 20 + 2×10

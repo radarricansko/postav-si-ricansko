@@ -10,15 +10,17 @@ const IG="https://www.instagram.com/radar_ricansko/";
 let DILURL="";const IGD=()=>DILURL||IG;const relinkIG=()=>{if(DILURL)document.querySelectorAll('a[href="'+IG+'"]').forEach(a=>a.href=DILURL)};
 const START=new Date(2026,10,16);// den 1 = po 16. 11. 2026
 const dayDate=d=>{const x=new Date(START);x.setDate(x.getDate()+d-1);return x.toLocaleDateString("cs-CZ",{weekday:"short",day:"numeric",month:"numeric"})};
-const TIERN={wood:"Plot",silver:"Zeď",gold:"Věž",plat:"Hrad"};const FORTN=n=>n>=250?"🏰 Vánoční pevnost":n>=100?"🏰 Hrad":n>=40?"🗼 Věž":n>=15?"🧱 Zeď":n>=5?"🪵 Plot":"Bez opevnění";
-const TIERC={wood:"#a8723e",silver:"#8d97a8",gold:"#d99a00",plat:"#3fb4e6"};
-const nextTier=n=>n<5?{to:5,lab:"do plotu"}:n<15?{to:15,lab:"do zdi"}:n<40?{to:40,lab:"do věže"}:n<100?{to:100,lab:"do hradu"}:n<250?{to:250,lab:"do vánoční pevnosti"}:null;
+const KP=(window.KALAMITA&&KALAMITA.PRAHY_PLNE)||[5,15,40,100,250],KZ=(window.KALAMITA&&KALAMITA.PRAHY_ZNAME)||5,KLVL=n=>KP.reduce((k,p,i)=>k+(i<KZ&&n>=p?1:0),0);
+const TIERN={wood:"Osada",bronze:"Vesnice",silver:"Městys",gold:"Město",plat:"Velkoměsto"};const FORTN=n=>["Bez opevnění","🪵 Plot","🧱 Zeď","🛡️ Tvrz","🏰 Hrad","🏰 Pevnost"][KLVL(n)];
+const TIERC={wood:"#8f6a43",bronze:"#cf7d3f",silver:"#8d97a8",gold:"#d99a00",plat:"#3fb4e6"};
+/* další stupeň: {to, lab}; to=null = práh ještě není vyhlášený (hrad a pevnost se určí po prvním dni) */
+const nextTier=n=>{const k=KLVL(n),L=["do plotu","do zdi","do tvrze","do hradu","do pevnosti"];if(k>=5)return null;return k<KZ?{to:KP[k],lab:L[k]}:{to:null,lab:["","","","hrad","pevnost"][k]}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const plural=(n,a,b,c)=>n===1?a:n>=2&&n<=4?b:c;
 /* příběh po dnech (scénář), doplněný o automatické hlášení z dat */
 const STORY={
  1:{t:"Vánoční ostrov",x:"Říčansko je ostrov a blíží se zima, jakou jsme ještě nezažili. Napiš do komentáře obec, ve které bydlíš, a postaví se ti tam dům. Čím víc vás bude, tím silnější opevnění. Přežije jediná obec."},
- 2:{t:"První vánice",x:"Večer přijde první vánice a nejslabší obce vypadnou. Pět obyvatel postaví plot, patnáct zeď, čtyřicet věž a sto hrad. Kdo už dům má, píše svou obec znovu: každý komentář je bod na doplňky."},
+ 2:{t:"První vánice",x:"Večer přijde první vánice a nejslabší obce vypadnou. Pět obyvatel postaví plot, patnáct zeď a čtyřicet tvrz. Kolik je potřeba na hrad a pevnost, se dozvíš v dílu 2. Kdo už dům má, píše svou obec znovu: každý komentář je bod na doplňky."},
  3:{t:"Bigfoot",x:"První vánice je za námi a z lesa vyšel Bigfoot. Komentářem „bigfoot - obec“ rozhodnete, kterou obec večer odnese."},
  4:{t:"Druhá vánice",x:"Bigfoot si vybral. Večer přijde druhá vánice, silnější než ta první. Napiš svou obec a zavolej sousedy."},
  5:{t:"Zlý sněhulák",x:"Druhá vánice je za námi a na poli ožil Zlý sněhulák. Komentářem „sněhulák - obec“ rozhodnete, kterou obec večer zasype."},
@@ -68,9 +70,9 @@ function render(t){if(t==="rank")renderRank();else if(t==="story")renderStory();
 
 /* ---------- obce ---------- */
 function renderRank(){const r=GAME.ranking();const rv=GAME.revive();$("pane-rank").innerHTML=`<div class="paneHead"><b>Žebříček obcí</b><small>${r.some(t=>t.players>=rv)?"podle počtu obyvatel · zeleně přírůstek za týden":"Obec ožije při "+rv+" obyvatelích. Najdi tu svoji:"}</small></div>`+r.map((t,i)=>{
- const alive=t.players>=rv;const nt=alive?nextTier(t.players):{to:rv,lab:"do oživení"};const pct=nt?Math.min(100,t.players/nt.to*100):100;
+ const alive=t.players>=rv;const nt=alive?nextTier(t.players):{to:rv,lab:"do oživení"};const pct=nt&&nt.to?Math.min(100,t.players/nt.to*100):100;
  return`<button class="rk${alive?"":" dead"}${t.crown?" crowned":""}" data-n="${esc(t.name)}"><span class="pos">${i+1}</span>${erbImg(t.erbUrl)}<span class="nm"><b>${t.crown?"👑 ":""}${esc(t.name)}</b>
- <span class="bar"><i style="width:${pct}%;background:${alive?TIERC[t.tier]:"#b8a990"}"></i></span><small>${alive?(nt?`${t.players} obyvatel · ještě ${nt.to-t.players} ${nt.lab}`:`${t.players} obyvatel · vánoční pevnost`):(t.players?`🏚️ chybí ${rv-t.players} do oživení`:`zatím nikdo · buď první`)}</small></span>${t.week?`<span class="wk" title="přírůstek za týden">+${t.week}</span>`:""}</button>`}).join("")+`<button class="rkMore" type="button">Grafy a čísla →</button>`;
+ <span class="bar"><i style="width:${pct}%;background:${alive?TIERC[t.tier]:"#b8a990"}"></i></span><small>${alive?(nt?(nt.to?`${t.players} obyvatel · ještě ${nt.to-t.players} ${nt.lab}`:`${t.players} obyvatel · další je ${nt.lab}, práh oznámíme v dílu 2`):`${t.players} obyvatel · pevnost`):(t.players?`🏚️ chybí ${rv-t.players} do oživení`:`zatím nikdo · buď první`)}</small></span>${t.week?`<span class="wk" title="přírůstek za týden">+${t.week}</span>`:""}</button>`}).join("")+`<button class="rkMore" type="button">Grafy a čísla →</button>`;
  $("pane-rank").querySelectorAll(".rk").forEach(b=>b.onclick=()=>{closeSheets();GAME.focusTown(b.dataset.n)});const rm=$("pane-rank").querySelector(".rkMore");if(rm)rm.onclick=()=>tab("stats")}
 
 /* ---------- příběh po dnech ---------- */
@@ -89,7 +91,7 @@ function renderStory(){const d0=GAME.info().day;let h=`<div class="paneHead"><b>
 
 /* ---------- vylepšení obce ---------- */
 function renderBuild(){const D=(window.KALAMITA&&KALAMITA.DOPLNKY)||[];const P=(window.KALAMITA&&KALAMITA.PRAHY)||[];const el=$("pane-build");
- el.innerHTML=`<div class="paneHead"><b>Vylepšení obce</b><small>Každý komentář s názvem obce je bod. Obec si za body odemyká vylepšení v tomto pořadí a každé dává ochranu proti mrazu.</small></div><div class="cgrid">`+D.map((d,k)=>`<div class="cit"><div class="av" style="font-size:34px;width:54px;text-align:center">${d.emoji||"✨"}</div><div><b>${k+1}. ${esc(d.nazev)}</b><span class="th">+${d.ochrana} ochrany</span><small>${esc(d.popis||"")} Cena: ${d.zaklad} bodů + ${d.naHlavu} za obyvatele.</small></div></div>`).join("")+`</div><p class="next">Opevnění roste podle počtu obyvatel: plot (od ${P[0]||5}), zeď (${P[1]||15}), věž (${P[2]||40}), hrad (${P[3]||100}), vánoční pevnost (${P[4]||250}).</p>`}
+ el.innerHTML=`<div class="paneHead"><b>Vylepšení obce</b><small>Každý komentář s názvem obce je bod. Obec si za body odemyká vylepšení v tomto pořadí a každé dává ochranu proti mrazu.</small></div><div class="cgrid">`+D.map((d,k)=>`<div class="cit"><div class="av" style="font-size:34px;width:54px;text-align:center">${d.emoji||"✨"}</div><div><b>${k+1}. ${esc(d.nazev)}</b><span class="th">+${d.ochrana} ochrany</span><small>${esc(d.popis||"")} Cena: ${d.zaklad} bodů + ${d.naHlavu} za obyvatele.</small></div></div>`).join("")+`</div><p class="next">Obec roste podle počtu obyvatel: osada s plotem (od ${KP[0]}), vesnice se zdí (${KP[1]}), městys s tvrzí (${KP[2]}), ${KZ>3?`město s hradem (${KP[3]})`:"město s hradem"} a ${KZ>4?`velkoměsto s pevností (${KP[4]})`:"velkoměsto s pevností"}.${KZ<5?" Prahy pro hrad a pevnost oznámíme v dílu 2.":""}</p>`}
 
 /* ---------- čísla ---------- */
 function renderStats(){const H=GAME.history();const r=GAME.ranking();const i=GAME.info();const rv=GAME.revive();
@@ -114,18 +116,18 @@ function drawChart(cv,days,series){const dpr=Math.min(2,devicePixelRatio||1);con
 /* ---------- jak hrát ---------- */
 let infoDone=false;
 function renderInfo(){if(infoDone)return;infoDone=true;const rv=GAME.revive();const jn=GAME.jobN();
- const frames=["wood","silver","gold","plat"].map(t=>{const d=ERB.E.find(e=>e[0]==="Říčany");return`<div class="lg"><img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(ERB.erb(d,t))}" alt=""><b>${TIERN[t]}</b><small>${{wood:"5–14",silver:"15–39",gold:"40–99",plat:"100+"}[t]} obyvatel</small></div>`}).join("");
+ const frames=["wood","bronze","silver","gold","plat"].map(t=>{const d=ERB.E.find(e=>e[0]==="Říčany");return`<div class="lg"><img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(ERB.erb(d,t))}" alt=""><b>${TIERN[t]}</b><small>${{wood:`${KP[0]}–${KP[1]-1} obyvatel · plot`,bronze:`${KP[1]}–${KP[2]-1} obyvatel · zeď`,silver:KZ>3?`${KP[2]}–${KP[3]-1} obyvatel · tvrz`:`od ${KP[2]} obyvatel · tvrz`,gold:KZ>3?`od ${KP[3]} obyvatel · hrad`:"hrad · práh oznámíme",plat:KZ>4?`od ${KP[4]} obyvatel · pevnost`:"pevnost · práh oznámíme"}[t]}</small></div>`}).join("");
  $("pane-info").innerHTML=`<div class="paneHead"><b>Jak hrát</b></div>
  <p class="lead">Říčansko je vánoční ostrov a každý den ho zasáhne větší vánoční kalamita. <b>Kdo se přidá, dostane domek se svým nickem</b>. Přežije jediná obec.</p>
  <ol class="steps"><li><b>Sleduj @radar_ricansko</b><span>Hra běží na Instagramu Radaru.</span></li>
- <li><b>Připoj se: „Chci bydlet v Mukařově“</b><span>První komentář s obcí ti postaví domek. Jeden účet = jeden domek.</span></li>
+ <li><b>Připoj se: napiš obec, kde bydlíš</b><span>První komentář s obcí ti postaví domek. Jeden účet = jeden domek.</span></li>
  <li><b>Pak piš jen název obce</b><span>Každý další komentář („Mukařov, Mukařov…“) je bod pro obec: z bodů roste opevnění a doplňky proti mrazu. Čím víc, tím líp.</span></li>
  <li><b>Ráno v 9 najdi svůj domek</b><span>Mapa se mění jednou denně, s novým dílem. Kdo napíše do 17:00, je tam hned další ráno. Hledej podle nicku.</span></li></ol>
  <h5>🏚️ Opuštěné obce</h5><p>Pod ${rv} obyvatel je obec opuštěná: šedé domy, šedý erb. Každý nový obyvatel jeden dům opraví, při ${rv} obec <b>ožije</b>.</p>
  <h5>🛡️ Z osady město</h5><p>Obec roste s počtem obyvatel a s ní i rámeček erbu.</p><div class="lgs">${frames}</div>
  <h5>👑 Koruna</h5><p>Vznáší se nad obcí s <b>nejvíc obyvateli</b>. Kdo ji předběhne, ten ji vezme.</p>
  <h5>🏅 Zakladatelé</h5><p>Prvních 5 obyvatel každé obce jsou její zakladatelé.</p>
- <h5>🧊 Mráz a kalamity</h5><p>Každý večer po 17:00 zasáhne ostrov kalamita. Mráz sílí od jinovatky po zasypané Říčansko. Obec s opevněním (plot, zeď, věž, hrad, pevnost) a doplňky vydrží víc.</p>
+ <h5>🧊 Mráz a kalamity</h5><p>Každý večer po 17:00 zasáhne ostrov kalamita. Mráz sílí od jinovatky po zasypané Říčansko. Obec s opevněním (plot, zeď, tvrz, hrad, pevnost) a doplňky vydrží víc.</p>
  <h5>🦶 Bigfoot</h5><p>V některé dny se objeví Bigfoot. Napiš „bigfoot - Mukařov“ a hlasuješ, kterou obec napadne. Slabě opevněná obec zmizí.</p>
  <a class="cta" href="${IGD()}" target="_blank" rel="noopener">Hrát na Instagramu</a>
  <p class="fine">Nechceš být ve hře? Napiš nám DM a domek odstraníme. Hra je fikce a zábava: bez cen. Mapa © OpenStreetMap.</p>`}
@@ -136,7 +138,7 @@ GAME.onTownFocus=n=>{curTown=n;GAME.closeInfo();renderTown()};
 function renderTown(){document.body.classList.toggle("card-open",!!curTown||info.classList.contains("on"));if(!curTown)return;const t=GAME.townInfo(curTown);const rv=t.revive;const alive=t.players>=rv;const nt=nextTier(t.players);const el=$("pTown");el.hidden=false;
  const H=GAME.history();const ser=H.towns[t.name]||[];
  el.innerHTML=`<button class="x" id="pTownX" aria-label="Zavřít">×</button><div class="tHead">${erbImg(t.erbUrl,"erbL")}<div><h3>${esc(t.name)}</h3><span class="tier" style="--c:${alive?TIERC[t.tier]:"#9b8b6e"}">${alive?FORTN(t.players):"🏚️ Opuštěná obec"}</span></div></div>
- <div class="tStats"><div><b>${t.players}</b><span>obyvatel</span></div><div><b>${t.kal?t.kal.doplnky.length:0}</b><span>vylepšení</span></div><div><b>${alive?(nt?nt.to-t.players:"✓"):rv-t.players}</b><span>${alive?(nt?nt.lab:"má pevnost"):"do oživení"}</span></div></div>
+ <div class="tStats"><div><b>${t.players}</b><span>obyvatel</span></div><div><b>${t.kal?t.kal.doplnky.length:0}</b><span>vylepšení</span></div><div><b>${alive?(nt?(nt.to?nt.to-t.players:"?"):"✓"):rv-t.players}</b><span>${alive?(nt?(nt.to?nt.lab:"další je "+nt.lab):"má pevnost"):"do oživení"}</span></div></div>
  ${t.crown?`<p class="note gold">👑 <b>Koruna!</b> Největší obec Říčanska. Kdo ji předběhne?</p>`:""}
  ${alive?"":`<p class="note">🏚️ V obci stojí ${t.abandoned} ${plural(t.abandoned,"opuštěný dům","opuštěné domy","opuštěných domů")}. Každý nový obyvatel jeden opraví. Při ${rv} obyvatelích obec ožije!</p>`}
  ${t.linked&&t.linked.length?`<p class="note">🤝 Spojeno s: <b>${t.linked.map(esc).join(", ")}</b></p>`:""}
@@ -197,7 +199,7 @@ function showDecChip(){const d=decToday();if(!d||$("pDec"))return;document.body.
   const el=document.createElement("div");el.id="pWelcome";el.setAttribute("role","dialog");el.setAttribute("aria-label","Jak to funguje");
   const late=pragueHour()>=17;
   el.innerHTML=`<div class="wCard"><small>#postavsiricansko</small><h2>Vánoční kalamita na Říčansku</h2>
-   <ol><li><b>Napiš „Chci bydlet v ...“</b><span>a svou obec, do komentáře pod nejnovější díl na Instagramu @radar_ricansko. Postavíme ti tam domek.</span></li>
+   <ol><li><b>Napiš obec, kde bydlíš</b><span>do komentáře pod nejnovější díl na Instagramu @radar_ricansko. Postavíme ti tam domek.</span></li>
    <li><b>${late?"Pozítří":"Zítra"} ráno tu stojí tvůj domek</b><span>${late?"dnešní uzávěrka v 17:00 už byla":"stačí napsat dnes do 17:00"}, mapa se mění jednou denně po 9:00</span></li>
    <li><b>Pak piš jen název obce</b><span>každý komentář je bod: obec se opevní a přežije vánoční kalamitu</span></li></ol>
    <a class="wGo" href="${IGD()}" target="_blank" rel="noopener">Napsat obec pod díl</a><button class="wFind" type="button">Už mám napsáno · najít můj domek</button><button class="wSkip" type="button">Jen se rozhlédnu</button></div>`;

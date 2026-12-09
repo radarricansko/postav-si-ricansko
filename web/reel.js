@@ -29,7 +29,7 @@
   // styl v4 = RADAR kit (design systém 23. 11.): Mona Sans, jedno žluté slovo, focus pull, logo vlevo nahoře, sklo, FOLLOW pilulka, bez zoom-through
   function isKit() { return !!(R && R.script && R.script.styl === 'v4'); }
   var FONT_K = '"Mona Sans", "Archivo", "Inter", "Segoe UI", Roboto, Arial, sans-serif';
-  var TIERS = { wood: { label: 'osada' }, silver: { label: 'ves' }, gold: { label: 'městys' }, plat: { label: 'město' } };
+  var TIERS = { wood: { label: 'osada' }, bronze: { label: 'vesnice' }, silver: { label: 'městys' }, gold: { label: 'město' }, plat: { label: 'velkoměsto' } };
 
   // ------------------------------------------------------------------ utility
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
