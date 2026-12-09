@@ -2,16 +2,12 @@
  "dil": "10",
  "data": "tools/video/dily/ukazka-svet.json",
  "prisera": "Golem",
- "prisera_src": "postavy3d/golem-postava.png",
+ "prisera_src": "postavy3d/golem-chuze.png",
  "actor": {
-  "cols": 1,
-  "rows": 1,
-  "n": 1,
-  "aspect": 0.818,
-  "hop": 4,
-  "sway": 0.05,
-  "hopHz": 1.1,
-  "foot": 0.12
+  "cols": 4,
+  "rows": 2,
+  "n": 8,
+  "fps": 8
  },
  "obet": "Kamenice",
  "finalista_1": "Říčany",

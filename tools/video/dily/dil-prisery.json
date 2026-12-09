@@ -1,0 +1,360 @@
+{
+ "styl": "v4",
+ "subs": false,
+ "hudba": "minimal",
+ "tempo": 1.1,
+ "minShot": 800,
+ "tail": 110,
+ "dil": "prisery",
+ "badge": "UKÁZKA",
+ "title": "Příšery v pohybu (ukázka bez hlasu)",
+ "data": "tools/video/dily/ukazka-svet.json",
+ "shots": [
+  {
+   "dur": 2600,
+   "noSubs": true,
+   "head": "Zlý *sněhulák*",
+   "cam": {
+    "at": "lm:Jevany",
+    "from": [
+     460,
+     0.5,
+     0.6
+    ],
+    "to": [
+     330,
+     0.42,
+     0.9
+    ],
+    "hard": true,
+    "tr": "push"
+   },
+   "actor": {
+    "src": "postavy3d/snehulak-chuze.png",
+    "cols": 4,
+    "rows": 2,
+    "n": 8,
+    "fps": 8,
+    "h": 38,
+    "from": [
+     -130,
+     -70
+    ],
+    "to": [
+     10,
+     30
+    ],
+    "loop": true,
+    "ms": 3400
+   },
+   "mraz": 4
+  },
+  {
+   "dur": 2400,
+   "noSubs": true,
+   "head": "Zlý *sněhulák*",
+   "cam": {
+    "at": "lm:Jevany",
+    "from": [
+     260,
+     0.3,
+     0.65
+    ],
+    "to": [
+     170,
+     0.24,
+     0.8
+    ],
+    "hard": true,
+    "tr": "push",
+    "in": 500
+   },
+   "actor": {
+    "src": "postavy3d/snehulak-zlost.png",
+    "cols": 4,
+    "rows": 2,
+    "n": 8,
+    "fps": 8,
+    "h": 32.3,
+    "from": [
+     4,
+     22
+    ],
+    "to": [
+     4,
+     22
+    ],
+    "loop": true,
+    "foot": 0.14
+   }
+  },
+  {
+   "dur": 2200,
+   "noSubs": true,
+   "head": "Zlý *sněhulák*",
+   "cam": {
+    "at": "lm:Jevany",
+    "from": [
+     420,
+     0.48,
+     0.8
+    ],
+    "to": [
+     520,
+     0.52,
+     1.0
+    ],
+    "hard": true,
+    "tr": "whip"
+   },
+   "actor": {
+    "src": "postavy3d/snehulak-zada.png",
+    "cols": 4,
+    "rows": 2,
+    "n": 8,
+    "fps": 8,
+    "h": 38,
+    "from": [
+     -10,
+     0
+    ],
+    "to": [
+     -150,
+     -90
+    ],
+    "loop": true,
+    "ms": 3200
+   }
+  },
+  {
+   "dur": 2600,
+   "noSubs": true,
+   "head": "Obří *kapr*",
+   "cam": {
+    "at": "lm:Jevany",
+    "from": [
+     460,
+     0.5,
+     0.6
+    ],
+    "to": [
+     330,
+     0.42,
+     0.9
+    ],
+    "hard": true,
+    "tr": "push"
+   },
+   "actor": {
+    "src": "postavy3d/kapr-chuze.png",
+    "cols": 4,
+    "rows": 2,
+    "n": 8,
+    "fps": 8,
+    "h": 36,
+    "from": [
+     -130,
+     -70
+    ],
+    "to": [
+     10,
+     30
+    ],
+    "loop": true,
+    "ms": 3400
+   }
+  },
+  {
+   "dur": 2400,
+   "noSubs": true,
+   "head": "Obří *kapr*",
+   "cam": {
+    "at": "lm:Jevany",
+    "from": [
+     260,
+     0.3,
+     0.65
+    ],
+    "to": [
+     170,
+     0.24,
+     0.8
+    ],
+    "hard": true,
+    "tr": "push",
+    "in": 500
+   },
+   "actor": {
+    "src": "postavy3d/kapr-zlost.png",
+    "cols": 4,
+    "rows": 2,
+    "n": 8,
+    "fps": 8,
+    "h": 30.599999999999998,
+    "from": [
+     4,
+     22
+    ],
+    "to": [
+     4,
+     22
+    ],
+    "loop": true,
+    "foot": 0.14
+   }
+  },
+  {
+   "dur": 2200,
+   "noSubs": true,
+   "head": "Obří *kapr*",
+   "cam": {
+    "at": "lm:Jevany",
+    "from": [
+     420,
+     0.48,
+     0.8
+    ],
+    "to": [
+     520,
+     0.52,
+     1.0
+    ],
+    "hard": true,
+    "tr": "whip"
+   },
+   "actor": {
+    "src": "postavy3d/kapr-zada.png",
+    "cols": 4,
+    "rows": 2,
+    "n": 8,
+    "fps": 8,
+    "h": 36,
+    "from": [
+     -10,
+     0
+    ],
+    "to": [
+     -150,
+     -90
+    ],
+    "loop": true,
+    "ms": 3200
+   }
+  },
+  {
+   "dur": 2600,
+   "noSubs": true,
+   "head": "Ledový *golem*",
+   "cam": {
+    "at": "lm:Jevany",
+    "from": [
+     460,
+     0.5,
+     0.6
+    ],
+    "to": [
+     330,
+     0.42,
+     0.9
+    ],
+    "hard": true,
+    "tr": "push"
+   },
+   "actor": {
+    "src": "postavy3d/golem-chuze.png",
+    "cols": 4,
+    "rows": 2,
+    "n": 8,
+    "fps": 8,
+    "h": 58,
+    "from": [
+     -130,
+     -70
+    ],
+    "to": [
+     10,
+     30
+    ],
+    "loop": true,
+    "ms": 3400
+   }
+  },
+  {
+   "dur": 2400,
+   "noSubs": true,
+   "head": "Ledový *golem*",
+   "cam": {
+    "at": "lm:Jevany",
+    "from": [
+     260,
+     0.3,
+     0.65
+    ],
+    "to": [
+     170,
+     0.24,
+     0.8
+    ],
+    "hard": true,
+    "tr": "push",
+    "in": 500
+   },
+   "actor": {
+    "src": "postavy3d/golem-zlost.png",
+    "cols": 4,
+    "rows": 2,
+    "n": 8,
+    "fps": 8,
+    "h": 49.3,
+    "from": [
+     4,
+     22
+    ],
+    "to": [
+     4,
+     22
+    ],
+    "loop": true,
+    "foot": 0.14
+   }
+  },
+  {
+   "dur": 2200,
+   "noSubs": true,
+   "head": "Ledový *golem*",
+   "cam": {
+    "at": "lm:Jevany",
+    "from": [
+     420,
+     0.48,
+     0.8
+    ],
+    "to": [
+     520,
+     0.52,
+     1.0
+    ],
+    "hard": true,
+    "tr": "whip"
+   },
+   "actor": {
+    "src": "postavy3d/golem-zada.png",
+    "cols": 4,
+    "rows": 2,
+    "n": 8,
+    "fps": 8,
+    "h": 58,
+    "from": [
+     -10,
+     0
+    ],
+    "to": [
+     -150,
+     -90
+    ],
+    "loop": true,
+    "ms": 3200
+   }
+  }
+ ]
+}

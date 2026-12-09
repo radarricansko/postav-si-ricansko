@@ -14,7 +14,7 @@
  "prisera": "Zlý sněhulák",
  "PRISERA": "ZLÝ SNĚHULÁK",
  "klic": "sněhulák",
- "prisera_src": "postavy3d/snehulak-postava.png",
+ "prisera_src": "postavy3d/snehulak-chuze.png",
  "top1": "Říčany",
  "misto_prichodu": "Jevany",
  "obec_a": "Mnichovice",
@@ -24,15 +24,11 @@
  "ziva_3": "Mukařov",
  "ziva_4": "Světice",
  "actor": {
-  "cols": 1,
-  "rows": 1,
-  "n": 1,
-  "aspect": 0.818,
-  "hop": 7,
-  "sway": 0.07,
-  "hopHz": 2.2,
-  "foot": 0.12
+  "cols": 4,
+  "rows": 2,
+  "n": 8,
+  "fps": 8
  },
- "prisera_zlost_src": "postavy3d/snehulak-postava.png",
- "prisera_zada_src": "postavy3d/snehulak-postava.png"
+ "prisera_zlost_src": "postavy3d/snehulak-zlost.png",
+ "prisera_zada_src": "postavy3d/snehulak-zada.png"
 }

@@ -14,7 +14,7 @@
  "prisera": "Ledový golem",
  "PRISERA": "LEDOVÝ GOLEM",
  "klic": "golem",
- "prisera_src": "postavy3d/golem-postava.png",
+ "prisera_src": "postavy3d/golem-chuze.png",
  "top1": "Říčany",
  "misto_prichodu": "Jevany",
  "obec_a": "Mnichovice",
@@ -24,15 +24,11 @@
  "ziva_3": "Mukařov",
  "ziva_4": "Světice",
  "actor": {
-  "cols": 1,
-  "rows": 1,
-  "n": 1,
-  "aspect": 0.818,
-  "hop": 4,
-  "sway": 0.05,
-  "hopHz": 1.1,
-  "foot": 0.12
+  "cols": 4,
+  "rows": 2,
+  "n": 8,
+  "fps": 8
  },
- "prisera_zlost_src": "postavy3d/golem-postava.png",
- "prisera_zada_src": "postavy3d/golem-postava.png"
+ "prisera_zlost_src": "postavy3d/golem-zlost.png",
+ "prisera_zada_src": "postavy3d/golem-zada.png"
 }
