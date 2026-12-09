@@ -124,7 +124,7 @@ function renderInfo(){if(infoDone)return;infoDone=true;const rv=GAME.revive();co
  <li><b>Pak piš jen název obce</b><span>Každý další komentář („Mukařov, Mukařov…“) je bod pro obec: z bodů roste opevnění a doplňky proti mrazu. Čím víc, tím líp.</span></li>
  <li><b>Ráno v 9 najdi svůj domek</b><span>Mapa se mění jednou denně, s novým dílem. Kdo napíše do 17:00, je tam hned další ráno. Hledej podle nicku.</span></li></ol>
  <h5>🏚️ Opuštěné obce</h5><p>Pod ${rv} obyvatel je obec opuštěná: šedé domy, šedý erb. Každý nový obyvatel jeden dům opraví, při ${rv} obec <b>ožije</b>.</p>
- <h5>🛡️ Z osady město</h5><p>Obec roste s počtem obyvatel a s ní i rámeček erbu.</p><div class="lgs">${frames}</div>
+ <h5>🛡️ Z osady velkoměsto</h5><p>Obec roste s počtem obyvatel a s ní i rámeček erbu.</p><div class="lgs">${frames}</div>
  <h5>👑 Koruna</h5><p>Vznáší se nad obcí s <b>nejvíc obyvateli</b>. Kdo ji předběhne, ten ji vezme.</p>
  <h5>🏅 Zakladatelé</h5><p>Prvních 5 obyvatel každé obce jsou její zakladatelé.</p>
  <h5>🧊 Mráz a kalamity</h5><p>Každý večer po 17:00 zasáhne ostrov kalamita. Mráz sílí od jinovatky po zasypané Říčansko. Obec s opevněním (plot, zeď, tvrz, hrad, pevnost) a doplňky vydrží víc.</p>
