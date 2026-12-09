@@ -1935,11 +1935,12 @@
       sh.rotation.x = -Math.PI / 2; sh.renderOrder = 3; m.renderOrder = 4;
       var P = camPoint(o.misto || (s.cam && s.cam.at)), f = o.from || [0, 0], t = o.to || f;
       L.scene.add(sh); L.scene.add(m);
-      ACT.list.push({ m: m, sh: sh, tex: tex, o: o, cols: cols, rows: rows, n: o.n || cols * rows, x0: P.x + f[0], z0: P.z + f[1], x1: P.x + t[0], z1: P.z + t[1], y: o.y || 0.4, ms: o.ms || Math.max(600, s.dur - (o.at || 0)), t0: null });
+      ACT.list.push({ m: m, sh: sh, tex: tex, base: base, o: o, cols: cols, rows: rows, n: o.n || cols * rows, x0: P.x + f[0], z0: P.z + f[1], x1: P.x + t[0], z1: P.z + t[1], y: o.y || 0.4, ms: o.ms || Math.max(600, s.dur - (o.at || 0)), t0: null });
     },
     tick: function (now) {
       if (!ACT.list.length) return; var L = G() && G().look && G().look(); if (!L) return; var cam = L.cam;
       ACT.list.forEach(function (a) {
+        if (a.base.image && a.tex.image !== a.base.image) { a.tex.image = a.base.image; a.tex.needsUpdate = true; }   // atlas se dočetl až po vzniku postavy
         if (a.t0 == null) a.t0 = now; var el = now - a.t0, k = Math.min(1, el / a.ms), x = a.x0 + (a.x1 - a.x0) * k, z = a.z0 + (a.z1 - a.z0) * k;
         var moving = k < 1 && (a.x0 !== a.x1 || a.z0 !== a.z1), fr = moving || a.o.loop ? Math.floor(el / 1000 * (a.o.fps || 10)) % a.n : (a.o.still || 0);
         a.tex.offset.set((fr % a.cols) / a.cols, 1 - (Math.floor(fr / a.cols) + 1) / a.rows);
